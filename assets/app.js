@@ -178,7 +178,11 @@
       return arr.map(x => x.trim().toUpperCase()).filter(Boolean).sort().join('');
     }
     if (q.type === 'fill') {
-      return String(val).trim().replace(/\s+/g, ' ').toLowerCase();
+      return String(val)
+        .trim()
+        .replace(/[　\s]*[、；;,，]+[　\s]*/g, ' ')
+        .replace(/[　\s]+/g, ' ')
+        .toLowerCase();
     }
     return String(val).trim().toUpperCase();
   }
@@ -1013,7 +1017,8 @@
     const sc = exp.sc || exp.shortcut || '';
     const st = exp.st || exp.standard || q.raw_expl || '';
     const kp = Array.isArray(exp.kp || exp.keypoints) ? (exp.kp || exp.keypoints) : [];
-    const ansDisplay = isCodingType(q.type) ? '' : (q.type === 'boolean' ? (q.answer === 'A' ? '正确（✓）' : '错误（×）') : String(q.answer || ''));
+    const rawFillAns = Array.isArray(q.answer) ? q.answer[0] : String(q.answer || '').split('|')[0];
+    const ansDisplay = isCodingType(q.type) ? '' : (q.type === 'boolean' ? (q.answer === 'A' ? '正确（✓）' : '错误（×）') : (q.type === 'fill' ? rawFillAns : String(q.answer || '')));
     const starred = isFav(q.uid);
 
     return `
@@ -1060,11 +1065,12 @@
         </div>
       `;
     } else {
-      const letters = ['A', 'B', 'C', 'D', 'E'];
+      const letters = ['A', 'B', 'C', 'D', 'E', 'F'];
       const correctStr = normalizeAns(q, q.answer);
       const userStr = normalizeAns(q, userVal);
+      const hasTableOpt = (q.options || []).some(o => /<table/i.test(String(o || '')));
 
-      inputHtml = `<div class="option-list">` + (q.options || []).map((opt, idx) => {
+      inputHtml = `<div class="option-list${hasTableOpt ? ' option-grid-2' : ''}">` + (q.options || []).map((opt, idx) => {
         const L = letters[idx];
         const isSel = q.type === 'multiple'
           ? (Array.isArray(userVal) && userVal.indexOf(L) !== -1)
@@ -1079,10 +1085,10 @@
           cls.push('selected');
         }
         return `
-          <button class="${cls.join(' ')}" data-opt="${L}" ${isConfirmed ? 'disabled' : ''}>
+          <div class="${cls.join(' ')}" role="button" tabindex="${isConfirmed ? '-1' : '0'}" aria-disabled="${isConfirmed ? 'true' : 'false'}" data-opt="${L}">
             <span class="opt-key">${L}</span>
-            <span class="opt-content">${opt}</span>
-          </button>
+            <div class="opt-content">${opt}</div>
+          </div>
         `;
       }).join('') + `</div>`;
     }
@@ -1303,7 +1309,7 @@
     // Objective options
     if (!isCodingType(q.type) && !isConfirmed) {
       root.querySelectorAll('[data-opt]').forEach(btn => {
-        btn.onclick = () => {
+        const pick = () => {
           const L = btn.dataset.opt;
           if (q.type === 'multiple') {
             const cur = Array.isArray(s.selected[q.uid]) ? s.selected[q.uid].slice() : [];
@@ -1315,6 +1321,13 @@
             s.selected[q.uid] = L;
           }
           render();
+        };
+        btn.onclick = pick;
+        btn.onkeydown = e => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            pick();
+          }
         };
       });
 
