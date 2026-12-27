@@ -99,12 +99,16 @@ window.CRunner = (function () {
         elapsed: Math.round(performance.now() - t0)
       };
     } catch (e) {
+      const rawMsg = String(e && e.message ? e.message : e);
+      const hint = /Parsing Failure|does not exist|not defined|Memory overflow|cannot initialize|unacceptable array|must return/i.test(rawMsg)
+        ? '\n（提示：离线 JSCPP 引擎仅支持基础 C 语法，涉及复杂结构体/fgets/qsort/动态内存时请切换上方“在线 GCC 14.2”运行）'
+        : '';
       return {
         ok: false,
         engine: '本地 JSCPP（离线）',
-        compileError: String(e && e.message ? e.message : e),
+        compileError: rawMsg + hint,
         stdout: '',
-        stderr: String(e && e.message ? e.message : e),
+        stderr: rawMsg + hint,
         elapsed: Math.round(performance.now() - t0)
       };
     }

@@ -370,22 +370,26 @@
             earned: got,
             max: pts
           };
+          recordResult(q.uid, tcr.passed === tcr.total, `${tcr.passed}/${tcr.total}`);
         } else {
           itemGrades[q.uid] = { status: 'wrong', earned: 0, max: pts };
         }
       } else {
         objCount++;
         objTotal += pts;
+        const userAns = normalizeAns(q, s.selected[q.uid]);
         const ok = checkObjectiveCorrect(q, s.selected[q.uid]);
         if (ok) {
           objCorrect++;
           objEarned += pts;
           earnedScore += pts;
           itemGrades[q.uid] = { status: 'correct', earned: pts, max: pts };
-          recordResult(q.uid, true, normalizeAns(q, s.selected[q.uid]));
+          recordResult(q.uid, true, userAns);
         } else {
           itemGrades[q.uid] = { status: 'wrong', earned: 0, max: pts };
-          recordResult(q.uid, false, normalizeAns(q, s.selected[q.uid]));
+          if (userAns) {
+            recordResult(q.uid, false, userAns);
+          }
         }
       }
     });
@@ -1098,10 +1102,12 @@
       let verdictHtml = `<span class="verdict-info">背题解析</span>`;
       if (!isRecite) {
         const ok = checkObjectiveCorrect(q, userVal);
-        const uShow = normalizeAns(q, userVal) || '未作答';
+        const uShow = normalizeAns(q, userVal);
         verdictHtml = ok
           ? `<span class="verdict-ok">✓ 回答正确</span>`
-          : `<span class="verdict-err">✗ 回答错误（你的选择：${escHtml(uShow)}）</span>`;
+          : (uShow
+            ? `<span class="verdict-err">✗ 回答错误（你的选择：${escHtml(uShow)}）</span>`
+            : `<span class="verdict-err">✗ 未作答</span>`);
       }
       explHtml = renderExplanationBox(q, verdictHtml, false);
     }
