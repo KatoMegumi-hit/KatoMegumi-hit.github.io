@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>哈工大计算机复试机试刷题库</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <header class="topbar" id="topbar">
+    <div class="topbar-inner">
+      <div class="brand" id="brandHome" title="返回首页">
+        <span class="brand-mark">HIT</span>
+        <div class="brand-text">
+          <div class="brand-title">哈工大计算机复试机试刷题库</div>
+          <div class="brand-sub">MOOC 专项 · 历年真题 · 错题收藏</div>
+        </div>
+      </div>
+
+      <div class="exam-timer-bar hidden" id="examTimerBar">
+        <span class="timer-dot"></span>
+        <span class="timer-label">考试剩余</span>
+        <span class="timer-clock" id="examTimerClock">02:00:00</span>
+      </div>
+
+      <nav class="nav-tabs" id="mainNav">
+        <button class="nav-tab active" data-tab="mooc">MOOC 练习</button>
+        <button class="nav-tab" data-tab="exams">历年真题</button>
+        <button class="nav-tab" data-tab="notebook">错题与收藏 <span class="nav-badge" id="navNotebookCount">0</span></button>
+      </nav>
+
+      <div class="exam-actions hidden" id="examActions">
+        <button class="btn btn-outline-danger btn-sm" id="btnExitExam">退出考试</button>
+        <button class="btn btn-primary btn-sm" id="btnFinishExam">交卷结束</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-container" id="appRoot">
+    <div class="loading-box">正在加载题库数据…</div>
+  </main>
+
+  <div class="modal-backdrop hidden" id="modalBackdrop">
+    <div class="modal-card">
+      <h3 class="modal-title" id="modalTitle">提示</h3>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-footer" id="modalFooter"></div>
+    </div>
+  </div>
+
+  <!-- Data globals (loaded via script tags for 100% file:// offline + HTTPS compatibility) -->
+  <script>
+    window.MOOC_BANKS = {};
+    window.EXAM_PAPERS = {};
+  </script>
+  <script src="assets/jscpp.bundle.js"></script>
+  <script src="assets/c_runner.js"></script>
+  <script src="data/mooc_db.js"></script>
+  <script src="data/mooc_set.js"></script>
+  <script src="data/mooc_graph.js"></script>
+  <script src="data/mooc_algebra.js"></script>
+  <script src="data/exams_2011_2016.js"></script>
+  <script src="data/exams_2017_2025.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>
