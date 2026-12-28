@@ -87,7 +87,7 @@
 
   /* ================= Indexing Data ================= */
   function buildIndex() {
-    const moocOrder = ['db', 'set', 'graph', 'algebra'];
+    const moocOrder = ['db', 'set', 'graph', 'algebra', 'coding', 'bugfix'];
     for (const sk of moocOrder) {
       const bank = window.MOOC_BANKS && window.MOOC_BANKS[sk];
       if (!bank) continue;
@@ -98,8 +98,8 @@
           q.sourceType = 'mooc';
           q.subjectKey = sk;
           q.subjectName = bank.name;
-          q.sourceLabel = `${bank.name} · ${ch.title}`;
-          q.score = q.score || 2;
+          q.sourceLabel = q.sourceLabelOverride || `${bank.name} · ${ch.title}`;
+          q.score = q.score || (isCodingType(q.type) ? 20 : 2);
           Q_INDEX[uid] = q;
         });
       });
@@ -449,13 +449,17 @@
 
   /* ================= View: MOOC Home ================= */
   function renderMoocHome(root) {
-    const subjects = ['db', 'set', 'graph', 'algebra'].map(k => window.MOOC_BANKS[k]).filter(Boolean);
-    let totalQ = 0, masteredQ = 0;
-    subjects.forEach(s => {
-      s.chapters.forEach(c => c.questions.forEach(q => {
-        totalQ++;
-        if (store.done[q.uid] === 'correct') masteredQ++;
-      }));
+    const theoryKeys = ['db', 'set', 'graph', 'algebra'];
+    const codeKeys = ['coding', 'bugfix'];
+    const subjects = [...theoryKeys, ...codeKeys].map(k => window.MOOC_BANKS[k]).filter(Boolean);
+    let theoryQ = 0, codeQ = 0;
+    theoryKeys.forEach(k => {
+      const s = window.MOOC_BANKS[k];
+      if (s) s.chapters.forEach(c => { theoryQ += c.questions.length; });
+    });
+    codeKeys.forEach(k => {
+      const s = window.MOOC_BANKS[k];
+      if (s) s.chapters.forEach(c => { codeQ += c.questions.length; });
     });
     const mCnt = Object.keys(store.mistakes).filter(u => Q_INDEX[u]).length;
     const fCnt = store.favorites.filter(u => Q_INDEX[u]).length;
@@ -469,11 +473,19 @@
         if (store.done[q.uid] === 'correct') sOk++;
       }));
       const pct = sTot ? Math.round((sOk * 100) / sTot) : 0;
+      const metaPill = s.flat
+        ? `${s.highlightPill ? `<span class="pill pill-26">${escHtml(s.highlightPill)}</span>` : ''}<span class="pill">${sTot} 题</span>`
+        : `<span class="pill">${s.chapters.length} 章节 · ${sTot} 题</span>`;
+      const flatBtns = s.flat ? `
+          <div class="subject-flat-actions">
+            <button class="btn btn-primary btn-sm" data-flat-subj="${s.id}" data-flat-mode="practice">做题模式</button>
+            <button class="btn btn-soft btn-sm" data-flat-subj="${s.id}" data-flat-mode="recite">背题模式</button>
+          </div>` : '';
       cardsHtml += `
         <div class="subject-card" data-subj="${s.id}">
           <div class="subject-top">
             <div class="subject-name">${escHtml(s.name)}</div>
-            <span class="pill">${s.chapters.length} 章节 · ${sTot} 题</span>
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">${metaPill}</div>
           </div>
           <p class="subject-desc">${escHtml(s.desc)}</p>
           <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
@@ -481,6 +493,7 @@
             <span>已掌握 ${sOk} / ${sTot} 题</span>
             <span>进度 ${pct}%</span>
           </div>
+          ${flatBtns}
         </div>
       `;
     });
@@ -488,19 +501,19 @@
     root.innerHTML = `
       <div class="page-head">
         <div>
-          <h1 class="page-title">MOOC 专项刷题</h1>
-          <p class="page-desc">按知识点章节精刷数据库、集合论、图论与近世代数（单选/判断，含机考速解技巧与常规完整做法）</p>
+          <h1 class="page-title">MOOC 与代码专项刷题</h1>
+          <p class="page-desc">按章节精刷数据库、集合论、图论与近世代数，并汇总历年 C 语言编程题（含 26 真题）与改错题统一刷题</p>
         </div>
       </div>
 
       <div class="stats-strip">
         <div class="stat-card">
-          <div class="stat-label">MOOC 题库总量</div>
-          <div class="stat-val">${totalQ}<span>题</span></div>
+          <div class="stat-label">MOOC 客观题</div>
+          <div class="stat-val">${theoryQ}<span>题</span></div>
         </div>
         <div class="stat-card">
-          <div class="stat-label">MOOC 已答对</div>
-          <div class="stat-val">${masteredQ}<span>题</span></div>
+          <div class="stat-label">C 语言编程 / 改错</div>
+          <div class="stat-val">${codeQ}<span>题</span></div>
         </div>
         <div class="stat-card">
           <div class="stat-label">历年机试真题</div>
@@ -515,9 +528,42 @@
       <div class="subject-grid">${cardsHtml}</div>
     `;
 
+    root.querySelectorAll('[data-flat-subj]').forEach(btn => {
+      btn.onclick = e => {
+        e.stopPropagation();
+        const sid = btn.dataset.flatSubj;
+        const mode = btn.dataset.flatMode;
+        const bank = window.MOOC_BANKS[sid];
+        if (!bank) return;
+        const allQs = bank.chapters.flatMap(c => c.questions);
+        startSession({
+          mode,
+          title: `${bank.name} · ${mode === 'recite' ? '背题模式' : '做题模式'}`,
+          subtitle: '历年真题汇编',
+          questions: allQs,
+          orderMode: 'seq',
+          backFn: () => { ui.view = 'list'; ui.tab = 'mooc'; render(); }
+        });
+      };
+    });
+
     root.querySelectorAll('.subject-card').forEach(el => {
       el.onclick = () => {
-        ui.moocSubject = el.dataset.subj;
+        const sid = el.dataset.subj;
+        const bank = window.MOOC_BANKS[sid];
+        if (bank && bank.flat) {
+          const allQs = bank.chapters.flatMap(c => c.questions);
+          startSession({
+            mode: 'practice',
+            title: `${bank.name} · 做题模式`,
+            subtitle: '历年真题汇编',
+            questions: allQs,
+            orderMode: 'seq',
+            backFn: () => { ui.view = 'list'; ui.tab = 'mooc'; render(); }
+          });
+          return;
+        }
+        ui.moocSubject = sid;
         ui.view = 'chapters';
         render();
       };
@@ -734,6 +780,7 @@
               <div class="q-badges">
                 <span class="pill pill-muted">${escHtml(q.sourceLabel)}</span>
                 <span class="pill">${typeLabel(q.type)}</span>
+                ${q.customBadge ? `<span class="pill pill-26">${escHtml(q.customBadge)}</span>` : ''}
                 ${q.isSimulated ? `<span class="pill pill-sim">非真题原题</span>` : ''}
                 ${ui.notebookSub === 'mistakes' && mInfo ? `<span class="pill" style="background:var(--err-bg);color:var(--err);border-color:var(--err-border);">错 ${mInfo.count} 次</span>` : ''}
               </div>
@@ -773,6 +820,8 @@
             <option value="set" ${ui.notebookFilter === 'set' ? 'selected' : ''}>集合论 MOOC</option>
             <option value="graph" ${ui.notebookFilter === 'graph' ? 'selected' : ''}>图论 MOOC</option>
             <option value="algebra" ${ui.notebookFilter === 'algebra' ? 'selected' : ''}>近世代数 MOOC</option>
+            <option value="coding" ${ui.notebookFilter === 'coding' ? 'selected' : ''}>C 语言编程题</option>
+            <option value="bugfix" ${ui.notebookFilter === 'bugfix' ? 'selected' : ''}>C 语言改错题</option>
             <option value="exam" ${ui.notebookFilter === 'exam' ? 'selected' : ''}>历年机试真题</option>
           </select>
         </div>
@@ -925,7 +974,7 @@
     }
 
     function renderGrid(entries) {
-      return `<div class="q-grid">${entries.map(({ item, i }) => `<button class="${dotClass(item, i)}" data-jump="${i}" title="第 ${i + 1} 题">${i + 1}</button>`).join('')}</div>`;
+      return `<div class="q-grid">${entries.map(({ item, i }) => `<button class="${dotClass(item, i)}" data-jump="${i}" title="第 ${i + 1} 题${item.customBadge ? ' · ' + escHtml(item.customBadge) : ''}">${i + 1}</button>`).join('')}</div>`;
     }
 
     let sidebarInner = `
@@ -1213,6 +1262,7 @@
             <span class="q-num-badge">第 ${s.index + 1} 题</span>
             <span class="pill">${typeLabel(q.type)}</span>
             <span class="pill pill-muted">${q.score || 20} 分</span>
+            ${q.customBadge ? `<span class="pill pill-26">${escHtml(q.customBadge)}</span>` : ''}
             ${q.isSimulated ? `<span class="pill pill-sim">非真题原题</span>` : ''}
           </div>
           <span style="font-size:12.5px;color:var(--muted);">${escHtml(q.sourceLabel || '')}</span>

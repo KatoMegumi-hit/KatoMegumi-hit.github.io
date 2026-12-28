@@ -391,6 +391,20 @@ html, body {
   border: 1px solid #93c5fd;
   font-weight: 600;
 }
+.pill-26 {
+  background: linear-gradient(135deg, #2563eb, #1d4ed8);
+  color: #ffffff;
+  border-color: #1d4ed8;
+  font-weight: 700;
+}
+.subject-flat-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 2px;
+}
+.subject-flat-actions .btn {
+  flex: 1;
+}
 .subject-desc {
   font-size: 13.5px;
   color: var(--muted);
