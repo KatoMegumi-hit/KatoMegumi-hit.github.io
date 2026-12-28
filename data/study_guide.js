@@ -14,7 +14,7 @@ window.STUDY_GUIDE = {
       priorityBadge: '拿分主力 · 尽量拿满',
       shortDesc: '考试基本只考原题，二倍速看网课 + 刷 MOOC 课后题即可稳拿高分。',
       roadmap: [
-        '打开下方 B 站 23 讲网课，配合《数据库 23 讲跳过时间表》二倍速过一遍，看一节立刻写一节对应的 MOOC 课后题。',
+        '打开下方 B 站 23 讲网课，二倍速只看一遍，看一节立刻写一节对应的 MOOC 课后题。',
         '很多偏难的内容压根不考，能看懂最好，看不懂直接跳过，把精力聚焦在题目涉及的知识点上。',
         '写 MOOC 题时优先理解；实在理解不了的也不用死磕，多刷几遍把题干和答案记牢就足够拿满。'
       ],
@@ -25,19 +25,11 @@ window.STUDY_GUIDE = {
         {
           title: '哈工大 · 数据库系统（全 23 讲）',
           platform: 'Bilibili',
-          note: '二倍速只看一遍，配合跳过时间表，看一节做一节 MOOC 课后题',
+          note: '二倍速只看一遍，看一节做一节 MOOC 课后题',
           url: 'https://www.bilibili.com/video/BV1NMUwBiEEE/?spm_id_from=333.1391.0.0'
         }
       ],
       docs: [
-        {
-          title: '数据库 23 讲跳过时间表',
-          tag: '必看',
-          meta: 'PDF · 2 页 · 0.38 MB',
-          desc: '标注网课中可跳过的不考片段，大幅节省二倍速看课时间',
-          url: 'docs/db_skip_schedule.pdf',
-          downloadName: '数据库23讲跳过时间表.pdf'
-        },
         {
           title: '数据库上（第 1～10 讲）整理版 PPT',
           tag: '整合PPT',
