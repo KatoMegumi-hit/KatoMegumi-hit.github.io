@@ -1018,12 +1018,30 @@
 
   function renderExplanationBox(q, verdictHtml, includeRefCode) {
     const exp = q.explanation || {};
-    const sc = exp.sc || exp.shortcut || '';
-    const st = exp.st || exp.standard || q.raw_expl || '';
+    const isCode = isCodingType(q.type);
+    const sc = isCode ? '' : String(exp.sc || exp.shortcut || '').trim();
+    const st = String(exp.st || exp.standard || q.raw_expl || '').trim();
     const kp = Array.isArray(exp.kp || exp.keypoints) ? (exp.kp || exp.keypoints) : [];
     const rawFillAns = Array.isArray(q.answer) ? q.answer[0] : String(q.answer || '').split('|')[0];
-    const ansDisplay = isCodingType(q.type) ? '' : (q.type === 'boolean' ? (q.answer === 'A' ? '正确（✓）' : '错误（×）') : (q.type === 'fill' ? rawFillAns : String(q.answer || '')));
+    const ansDisplay = isCode ? '' : (q.type === 'boolean' ? (q.answer === 'A' ? '正确（✓）' : '错误（×）') : (q.type === 'fill' ? rawFillAns : String(q.answer || '')));
     const starred = isFav(q.uid);
+
+    let mainExplHtml = '';
+    if (isCode) {
+      const idea = st || String(exp.sc || exp.shortcut || '').trim();
+      if (idea) {
+        mainExplHtml = `<div class="expl-block"><span class="expl-label lbl-idea">解题思路</span>${idea}</div>`;
+      }
+    } else if (sc && st) {
+      mainExplHtml = `
+        <div class="expl-block"><span class="expl-label lbl-shortcut">速解 / 特例</span>${escHtml(sc)}</div>
+        <div class="expl-block"><span class="expl-label lbl-standard">常规完整做法</span>${st}</div>
+      `;
+    } else if (st) {
+      mainExplHtml = `<div class="expl-block"><span class="expl-label lbl-ans">答案解析</span>${st}</div>`;
+    } else if (sc) {
+      mainExplHtml = `<div class="expl-block"><span class="expl-label lbl-ans">答案解析</span>${escHtml(sc)}</div>`;
+    }
 
     return `
       <div class="expl-box">
@@ -1036,8 +1054,7 @@
             ${starred ? '★ 已收藏本题' : '☆ 收藏题目'}
           </button>
         </div>
-        ${sc ? `<div class="expl-block"><span class="expl-label lbl-shortcut">速解 / 特例</span>${escHtml(sc)}</div>` : ''}
-        ${st ? `<div class="expl-block"><span class="expl-label lbl-standard">常规完整做法</span>${st}</div>` : ''}
+        ${mainExplHtml}
         ${kp.length ? `
           <div class="expl-block">
             <span class="expl-label lbl-kp">相关知识点</span>

@@ -968,7 +968,80 @@ html, body {
 }
 .lbl-shortcut { background: #dbeafe; color: #1d4ed8; }
 .lbl-standard { background: #e2e8f0; color: #334155; }
+.lbl-ans { background: #e0ecff; color: #1e3a8a; }
+.lbl-idea { background: #dbeafe; color: #1e40af; }
 .lbl-kp { background: #eff6ff; color: #2563eb; border: 1px solid #bfdbfe; }
+
+/* Visual diagrams & tables inside explanations */
+.expl-fig {
+  margin: 10px 0 6px 0;
+  padding: 12px 14px;
+  background: #ffffff;
+  border: 1px solid #dbeafe;
+  border-radius: 9px;
+  overflow-x: auto;
+  text-align: center;
+}
+.expl-fig svg {
+  max-width: 100%;
+  height: auto;
+  display: inline-block;
+  vertical-align: middle;
+}
+.expl-cap {
+  margin-top: 6px;
+  font-size: 12.5px;
+  color: var(--muted);
+  text-align: center;
+}
+.expl-tbl-wrap {
+  margin: 10px 0 6px 0;
+  overflow-x: auto;
+}
+.expl-box .tbl {
+  background: #ffffff;
+  margin: 4px 0;
+  font-size: 13px;
+}
+.expl-box .tbl th {
+  background: #eff6ff;
+  color: var(--navy);
+}
+.expl-box .tbl td.hl-ok, .expl-box .tbl th.hl-ok {
+  background: #dcfce7;
+  color: #166534;
+  font-weight: 700;
+}
+.expl-box .tbl td.hl-bad, .expl-box .tbl th.hl-bad {
+  background: #fee2e2;
+  color: #991b1b;
+  font-weight: 700;
+}
+.expl-box .tbl td.hl-blue {
+  background: #dbeafe;
+  color: #1e40af;
+  font-weight: 700;
+}
+.expl-dual {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 10px 0 6px 0;
+}
+.expl-dual > div {
+  background: #ffffff;
+  border: 1px solid #dbeafe;
+  border-radius: 8px;
+  padding: 10px;
+  overflow-x: auto;
+}
+.expl-dual-title {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--navy);
+  margin-bottom: 6px;
+  text-align: center;
+}
 .kp-list {
   display: inline-flex;
   flex-wrap: wrap;
@@ -1236,7 +1309,7 @@ html, body {
   .io-grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 640px) {
-  .subject-grid, .chapter-grid, .exam-grid, .option-list.option-grid-2 { grid-template-columns: 1fr; }
+  .subject-grid, .chapter-grid, .exam-grid, .option-list.option-grid-2, .expl-dual { grid-template-columns: 1fr; }
   .stats-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .brand-sub { display: none; }
   .topbar-inner { padding: 0 12px; }
