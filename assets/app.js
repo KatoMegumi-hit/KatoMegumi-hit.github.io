@@ -12,8 +12,9 @@
 
   // Current UI view state
   const ui = {
-    tab: 'mooc',          // 'mooc' | 'exams' | 'notebook'
-    view: 'list',         // 'list' | 'chapters' | 'workspace'
+    tab: 'study',         // 'study' | 'mooc' | 'exams' | 'notebook'
+    view: 'list',         // 'list' | 'study_detail' | 'chapters' | 'workspace'
+    studySubject: null,   // 'db' | 'set_graph' | 'algebra_logic' | 'algo'
     moocSubject: null,    // 'db' | 'set' | 'graph' | 'algebra'
     orderMode: 'seq',     // 'seq' | 'random'
     notebookSub: 'mistakes', // 'mistakes' | 'favorites'
@@ -434,7 +435,13 @@
       renderWorkspace(root);
       return;
     }
-    if (ui.tab === 'mooc') {
+    if (ui.tab === 'study') {
+      if (ui.view === 'study_detail' && ui.studySubject) {
+        renderStudyDetail(root, ui.studySubject);
+      } else {
+        renderStudyHome(root);
+      }
+    } else if (ui.tab === 'mooc') {
       if (ui.view === 'chapters' && ui.moocSubject) {
         renderMoocChapters(root, ui.moocSubject);
       } else {
@@ -445,6 +452,234 @@
     } else if (ui.tab === 'notebook') {
       renderNotebook(root);
     }
+  }
+
+  /* ================= View: Study Guide (基础学习) ================= */
+  function renderStudyHome(root) {
+    const guide = window.STUDY_GUIDE;
+    if (!guide) {
+      ui.tab = 'mooc';
+      renderMoocHome(root);
+      return;
+    }
+    const ov = guide.overview || {};
+    const cardsHtml = (guide.subjects || []).map((s, idx) => {
+      const vCnt = (s.videos || []).length;
+      const dCnt = (s.docs || []).length;
+      return `
+        <div class="study-card" data-study-subj="${escHtml(s.id)}">
+          <div class="study-card-top">
+            <div class="study-card-title">
+              <span class="study-step-num">${idx + 1}</span>
+              <span>${escHtml(s.name)}</span>
+            </div>
+            <span class="pill">${escHtml(s.scoreBadge)}</span>
+          </div>
+          <div class="study-card-priority">${escHtml(s.priorityBadge)}</div>
+          <p class="study-card-desc">${escHtml(s.shortDesc)}</p>
+          <div class="study-card-foot">
+            <div class="study-card-counts">
+              <span>${vCnt ? `${vCnt} 个推荐网课` : '考前速成路线'}</span>
+              <span>·</span>
+              <span>${dCnt} 份在线资料</span>
+            </div>
+            <span class="study-card-arrow">查看路线与资料 →</span>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    root.innerHTML = `
+      <div class="page-head">
+        <div>
+          <h1 class="page-title">基础学习 · 机试路线与资料</h1>
+          <p class="page-desc">按科目整理学习路线、B 站配套网课与整合版复习资料（PPT 均已转成高清 PDF，点开即可在线查看）</p>
+        </div>
+      </div>
+
+      <div class="study-overview-card">
+        <div class="study-ov-title">${escHtml(ov.title || '')}</div>
+        <p class="study-ov-text">${escHtml(ov.summary || '')}</p>
+        <div class="study-ov-coding">
+          <span class="expl-label lbl-idea">编程建议</span>
+          <span>${escHtml(ov.codingTip || '')}</span>
+          ${ov.sseUrl ? `<a class="study-inline-link" href="${escHtml(ov.sseUrl)}" target="_blank" rel="noopener">打开哈工大作业系统 (SSE) ↗</a>` : ''}
+        </div>
+        <div class="study-ov-actions">
+          <button class="btn btn-primary btn-sm" id="btnStudyGoMooc">前往 MOOC 与专项刷题</button>
+          <button class="btn btn-soft btn-sm" id="btnStudyGoCode">直达 C 语言编程题（含 26 真题）</button>
+          <button class="btn btn-sm" id="btnStudyGoExams">前往历年真题模考</button>
+        </div>
+      </div>
+
+      <div class="study-grid">${cardsHtml}</div>
+    `;
+
+    root.querySelectorAll('.study-card').forEach(el => {
+      el.onclick = () => {
+        ui.studySubject = el.dataset.studySubj;
+        ui.view = 'study_detail';
+        render();
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      };
+    });
+
+    const goMooc = document.getElementById('btnStudyGoMooc');
+    if (goMooc) goMooc.onclick = () => { ui.tab = 'mooc'; ui.view = 'list'; render(); };
+    const goExams = document.getElementById('btnStudyGoExams');
+    if (goExams) goExams.onclick = () => { ui.tab = 'exams'; ui.view = 'list'; render(); };
+    const goCode = document.getElementById('btnStudyGoCode');
+    if (goCode) goCode.onclick = () => {
+      const bank = window.MOOC_BANKS && window.MOOC_BANKS.coding;
+      if (!bank) return;
+      ui.tab = 'mooc';
+      startSession({
+        mode: 'practice',
+        title: `${bank.name} · 做题模式`,
+        subtitle: '历年真题汇编',
+        questions: bank.chapters.flatMap(c => c.questions),
+        orderMode: 'seq',
+        backFn: () => { ui.tab = 'study'; ui.view = 'list'; render(); }
+      });
+    };
+  }
+
+  function renderStudyDetail(root, subjId) {
+    const guide = window.STUDY_GUIDE;
+    const subjects = (guide && guide.subjects) || [];
+    const s = subjects.find(x => x.id === subjId);
+    if (!s) {
+      ui.view = 'list';
+      renderStudyHome(root);
+      return;
+    }
+
+    const switchPills = subjects.map(x => `
+      <button class="seg-btn ${x.id === s.id ? 'active' : ''}" data-study-switch="${escHtml(x.id)}">${escHtml(x.name)}</button>
+    `).join('');
+
+    const stepsHtml = (s.roadmap || []).map((step, i) => `
+      <div class="roadmap-step">
+        <span class="roadmap-idx">${i + 1}</span>
+        <div class="roadmap-text">${escHtml(step)}</div>
+      </div>
+    `).join('');
+
+    const practiceBtnsHtml = (s.practiceLinks || []).map((pl, i) => `
+      <button class="btn btn-soft btn-sm" data-study-prac="${i}">${escHtml(pl.label)} →</button>
+    `).join('');
+
+    const videosHtml = (s.videos || []).length
+      ? (s.videos || []).map(v => `
+          <a class="resource-card resource-video" href="${escHtml(v.url)}" target="_blank" rel="noopener">
+            <div class="res-icon res-icon-video">▶</div>
+            <div class="res-body">
+              <div class="res-title">${escHtml(v.title)} <span class="pill pill-muted" style="margin-left:6px;">${escHtml(v.platform || 'Bilibili')}</span></div>
+              <div class="res-desc">${escHtml(v.note || '')}</div>
+            </div>
+            <span class="btn btn-primary btn-xs">打开网课 ↗</span>
+          </a>
+        `).join('')
+      : `<div class="study-empty-video">本模块无需额外刷长网课，考前精读下方《复试纯概念速成手册》并刷完本站算法真题专项即可高效拿分。</div>`;
+
+    const docsHtml = (s.docs || []).map(d => `
+      <div class="resource-card resource-doc">
+        <a class="res-main-link" href="${escHtml(d.url)}" target="_blank" rel="noopener">
+          <div class="res-icon res-icon-pdf">PDF</div>
+          <div class="res-body">
+            <div class="res-title">
+              ${escHtml(d.title)}
+              ${d.tag ? `<span class="pill ${d.tag.includes('必看') ? 'pill-26' : ''}" style="margin-left:6px;">${escHtml(d.tag)}</span>` : ''}
+            </div>
+            <div class="res-meta">${escHtml(d.meta || '')}${d.desc ? ' · ' + escHtml(d.desc) : ''}</div>
+          </div>
+        </a>
+        <div class="res-actions">
+          <a class="btn btn-primary btn-xs" href="${escHtml(d.url)}" target="_blank" rel="noopener">在线查看</a>
+          <a class="btn btn-xs" href="${escHtml(d.url)}" download="${escHtml(d.downloadName || d.title + '.pdf')}">下载</a>
+        </div>
+      </div>
+    `).join('');
+
+    root.innerHTML = `
+      <div class="page-head">
+        <div>
+          <h1 class="page-title">${escHtml(s.name)} · 学习路线与资料</h1>
+          <p class="page-desc">${escHtml(s.scoreBadge)} · ${escHtml(s.priorityBadge)}</p>
+        </div>
+        <button class="btn btn-sm" id="btnBackStudy">← 返回基础学习</button>
+      </div>
+
+      <div class="toolbar-card">
+        <div style="font-size:13.5px;color:var(--text-2);font-weight:600;">快速切换科目：</div>
+        <div class="segmented">${switchPills}</div>
+      </div>
+
+      <div class="study-section-card">
+        <div class="study-sec-head">
+          <h2>一、怎么学（备考路线）</h2>
+          <span class="pill">${escHtml(s.scoreBadge)}</span>
+        </div>
+        <div class="roadmap-list">${stepsHtml}</div>
+        ${practiceBtnsHtml ? `<div class="study-prac-row">${practiceBtnsHtml}</div>` : ''}
+      </div>
+
+      <div class="study-section-card">
+        <div class="study-sec-head">
+          <h2>二、推荐网课链接</h2>
+          <span class="pill pill-muted">点击新标签页播放</span>
+        </div>
+        <div class="resource-list">${videosHtml}</div>
+      </div>
+
+      <div class="study-section-card">
+        <div class="study-sec-head">
+          <h2>三、复习资料（点开即可在线查看）</h2>
+          <span class="pill pill-muted">共 ${(s.docs || []).length} 份 PDF</span>
+        </div>
+        <div class="resource-list">${docsHtml}</div>
+      </div>
+    `;
+
+    document.getElementById('btnBackStudy').onclick = () => {
+      ui.view = 'list';
+      ui.studySubject = null;
+      render();
+    };
+
+    root.querySelectorAll('[data-study-switch]').forEach(btn => {
+      btn.onclick = () => {
+        ui.studySubject = btn.dataset.studySwitch;
+        render();
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      };
+    });
+
+    root.querySelectorAll('[data-study-prac]').forEach(btn => {
+      btn.onclick = () => {
+        const pl = (s.practiceLinks || [])[Number(btn.dataset.studyPrac)];
+        if (!pl) return;
+        if (pl.action === 'mooc_chapters') {
+          ui.tab = 'mooc';
+          ui.moocSubject = pl.target;
+          ui.view = 'chapters';
+          render();
+          window.scrollTo({ top: 0, behavior: 'instant' });
+        } else if (pl.action === 'mooc_flat') {
+          const bank = window.MOOC_BANKS && window.MOOC_BANKS[pl.target];
+          if (!bank) return;
+          ui.tab = 'mooc';
+          startSession({
+            mode: 'practice',
+            title: `${bank.name} · 做题模式`,
+            subtitle: '历年真题汇编',
+            questions: bank.chapters.flatMap(c => c.questions),
+            orderMode: 'seq',
+            backFn: () => { ui.tab = 'study'; ui.view = 'study_detail'; ui.studySubject = s.id; render(); }
+          });
+        }
+      };
+    });
   }
 
   /* ================= View: MOOC Home ================= */
@@ -1537,8 +1772,9 @@
     document.getElementById('brandHome').onclick = () => {
       if (ui.session && ui.session.mode === 'exam' && !ui.session.examSubmitted) return;
       stopExamTimer();
-      ui.tab = 'mooc';
+      ui.tab = 'study';
       ui.view = 'list';
+      ui.studySubject = null;
       ui.session = null;
       render();
     };
