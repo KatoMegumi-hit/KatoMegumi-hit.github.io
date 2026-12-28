@@ -1,28 +1,30 @@
 :root {
-  --bg: #f4f7fc;
-  --card: #ffffff;
+  --bg: #e7ebf2;
+  --card: #f3f5f9;
+  --surface-sub: #edf0f6;
+  --surface-tint: #e8eef8;
   --primary: #2563eb;
   --primary-hover: #1d4ed8;
-  --primary-soft: #eff6ff;
-  --primary-border: #bfdbfe;
+  --primary-soft: #e3ecfb;
+  --primary-border: #b6cef7;
   --navy: #1e3a5f;
-  --text: #1e293b;
-  --text-2: #475569;
+  --text: #222e3e;
+  --text-2: #46556a;
   --muted: #64748b;
-  --border: #e2e8f0;
-  --border-strong: #cbd5e1;
-  --ok: #16a34a;
-  --ok-bg: #f0fdf4;
-  --ok-border: #bbf7d0;
+  --border: #d5dde9;
+  --border-strong: #bfcada;
+  --ok: #15803d;
+  --ok-bg: #e6f5ec;
+  --ok-border: #a7dcbc;
   --err: #dc2626;
-  --err-bg: #fef2f2;
-  --err-border: #fecaca;
-  --warn: #d97706;
-  --warn-bg: #fffbeb;
-  --warn-border: #fde68a;
+  --err-bg: #fae8e8;
+  --err-border: #f3b8b8;
+  --warn: #c27803;
+  --warn-bg: #f8f0d8;
+  --warn-border: #ebd08a;
   --radius: 10px;
   --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
-  --shadow-md: 0 4px 14px rgba(37, 99, 235, 0.08);
+  --shadow-md: 0 4px 14px rgba(37, 99, 235, 0.09);
   --font-sans: "Noto Sans SC", "Microsoft YaHei", "PingFang SC", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: "Cascadia Mono", "Consolas", "Fira Code", "Courier New", monospace;
 }
@@ -47,10 +49,10 @@ html, body {
   position: sticky;
   top: 0;
   z-index: 100;
-  background: rgba(255, 255, 255, 0.96);
+  background: rgba(243, 245, 249, 0.95);
   backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--border);
-  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
 }
 .topbar-inner {
   max-width: 1280px;
@@ -213,7 +215,7 @@ html, body {
   justify-content: center;
   gap: 6px;
   border: 1px solid var(--border-strong);
-  background: #fff;
+  background: var(--card);
   color: var(--text);
   font-family: inherit;
   font-size: 14px;
@@ -267,7 +269,7 @@ html, body {
 .btn-outline-danger {
   border-color: var(--err-border);
   color: var(--err);
-  background: #fff;
+  background: var(--card);
 }
 .btn-outline-danger:hover:not(:disabled) {
   background: var(--err-bg);
@@ -381,12 +383,12 @@ html, body {
   border: 1px solid var(--primary-border);
 }
 .pill-muted {
-  background: #f1f5f9;
+  background: var(--surface-sub);
   color: var(--text-2);
   border-color: var(--border);
 }
 .pill-sim {
-  background: #ffffff;
+  background: var(--card);
   color: #3b5998;
   border: 1px solid #93c5fd;
   font-weight: 600;
@@ -444,7 +446,7 @@ html, body {
 }
 .segmented {
   display: inline-flex;
-  background: #f1f5f9;
+  background: var(--bg);
   padding: 3px;
   border-radius: 8px;
   gap: 2px;
@@ -461,7 +463,7 @@ html, body {
   cursor: pointer;
 }
 .seg-btn.active {
-  background: #fff;
+  background: var(--card);
   color: var(--primary);
   box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
 }
@@ -612,7 +614,7 @@ html, body {
   height: 32px;
   border-radius: 7px;
   border: 1px solid var(--border-strong);
-  background: #fff;
+  background: var(--surface-sub);
   color: var(--text-2);
   font-family: var(--font-mono);
   font-size: 12.5px;
@@ -747,7 +749,7 @@ html, body {
 }
 .q-stem-body p { margin: 0 0 8px 0; }
 .q-stem-body pre, .q-card pre.code-block {
-  background: #f8fafc;
+  background: var(--surface-sub);
   border: 1px solid var(--border);
   border-radius: 8px;
   padding: 10px 12px;
@@ -760,7 +762,7 @@ html, body {
 .q-stem-body code, .expl-box code {
   font-family: var(--font-mono);
   font-size: 0.9em;
-  background: #f1f5f9;
+  background: var(--bg);
   padding: 1px 5px;
   border-radius: 4px;
 }
@@ -772,14 +774,14 @@ html, body {
   margin: 8px 0;
   border-radius: 6px;
   border: 1px solid var(--border);
-  background: #fff;
+  background: var(--card);
   padding: 4px;
 }
 .diagram {
   text-align: center;
   margin: 10px 0;
   padding: 8px;
-  background: #fff;
+  background: var(--card);
   border: 1px solid var(--border);
   border-radius: 8px;
   overflow-x: auto;
@@ -796,9 +798,9 @@ html, body {
   padding: 5px 10px;
   text-align: center;
 }
-.tbl th { background: #f1f5f9; font-weight: 700; }
+.tbl th { background: var(--surface-sub); font-weight: 700; }
 .io-box {
-  background: #f8fafc;
+  background: var(--surface-sub);
   border: 1px solid var(--border);
   border-radius: 8px;
   padding: 10px 12px;
@@ -835,7 +837,7 @@ html, body {
 .opt-btn {
   width: 100%;
   text-align: left;
-  background: #fff;
+  background: var(--surface-sub);
   border: 1.5px solid var(--border);
   border-radius: 10px;
   padding: 11px 14px;
@@ -852,7 +854,7 @@ html, body {
 }
 .opt-btn:hover:not(.locked) {
   border-color: var(--primary);
-  background: #f8fbff;
+  background: var(--surface-tint);
 }
 .opt-btn.selected {
   border-color: var(--primary);
@@ -873,7 +875,7 @@ html, body {
   height: 26px;
   border-radius: 50%;
   border: 1.5px solid var(--border-strong);
-  background: #fff;
+  background: var(--card);
   color: var(--text-2);
   font-weight: 700;
   font-size: 13px;
@@ -899,7 +901,7 @@ html, body {
 }
 .opt-content { flex: 1; min-width: 0; overflow-x: auto; }
 .opt-content .q-img { max-height: 180px; margin: 4px 0 0 0; }
-.opt-content .tbl { margin: 2px 0; background: #fff; }
+.opt-content .tbl { margin: 2px 0; background: var(--card); }
 
 /* Fill-in Input */
 .fill-input-row {
@@ -912,6 +914,8 @@ html, body {
   padding: 10px 14px;
   border: 1.5px solid var(--border-strong);
   border-radius: 8px;
+  background: var(--surface-sub);
+  color: var(--text);
   font-family: inherit;
   font-size: 15px;
   outline: none;
@@ -939,7 +943,7 @@ html, body {
 /* Explanation Panel */
 .expl-box {
   margin-top: 16px;
-  background: #f8fbff;
+  background: var(--surface-tint);
   border: 1px solid var(--primary-border);
   border-radius: 10px;
   padding: 16px 18px;
@@ -990,8 +994,8 @@ html, body {
 .expl-fig {
   margin: 10px 0 6px 0;
   padding: 12px 14px;
-  background: #ffffff;
-  border: 1px solid #dbeafe;
+  background: var(--card);
+  border: 1px solid var(--primary-border);
   border-radius: 9px;
   overflow-x: auto;
   text-align: center;
@@ -1013,12 +1017,12 @@ html, body {
   overflow-x: auto;
 }
 .expl-box .tbl {
-  background: #ffffff;
+  background: var(--card);
   margin: 4px 0;
   font-size: 13px;
 }
 .expl-box .tbl th {
-  background: #eff6ff;
+  background: var(--primary-soft);
   color: var(--navy);
 }
 .expl-box .tbl td.hl-ok, .expl-box .tbl th.hl-ok {
@@ -1043,8 +1047,8 @@ html, body {
   margin: 10px 0 6px 0;
 }
 .expl-dual > div {
-  background: #ffffff;
-  border: 1px solid #dbeafe;
+  background: var(--card);
+  border: 1px solid var(--primary-border);
   border-radius: 8px;
   padding: 10px;
   overflow-x: auto;
@@ -1066,7 +1070,7 @@ html, body {
   font-size: 12px;
   padding: 2px 9px;
   border-radius: 999px;
-  background: #fff;
+  background: var(--card);
   border: 1px solid var(--primary-border);
   color: var(--navy);
 }
@@ -1077,10 +1081,10 @@ html, body {
   border: 1px solid var(--border-strong);
   border-radius: 10px;
   overflow: hidden;
-  background: #fff;
+  background: var(--card);
 }
 .code-toolbar {
-  background: #f1f5f9;
+  background: var(--bg);
   padding: 8px 12px;
   border-bottom: 1px solid var(--border);
   display: flex;
@@ -1103,7 +1107,7 @@ html, body {
   padding: 3px 8px;
   border: 1px solid var(--border-strong);
   border-radius: 6px;
-  background: #fff;
+  background: var(--card);
   color: var(--text);
 }
 .code-editor {
@@ -1116,14 +1120,14 @@ html, body {
   font-family: var(--font-mono);
   font-size: 13.5px;
   line-height: 1.55;
-  color: #0f172a;
-  background: #fafcff;
+  color: var(--text);
+  background: #f0f3f8;
   tab-size: 4;
 }
 .io-panel {
   border-top: 1px solid var(--border);
   padding: 12px 14px;
-  background: #fff;
+  background: var(--card);
 }
 .io-grid {
   display: grid;
@@ -1148,7 +1152,8 @@ html, body {
   font-size: 13px;
   line-height: 1.45;
   resize: vertical;
-  background: #f8fafc;
+  background: var(--surface-sub);
+  color: var(--text);
 }
 .io-output {
   min-height: 92px;
@@ -1160,7 +1165,8 @@ html, body {
   font-family: var(--font-mono);
   font-size: 13px;
   line-height: 1.45;
-  background: #f8fafc;
+  background: var(--surface-sub);
+  color: var(--text);
   white-space: pre-wrap;
   word-break: break-all;
 }
@@ -1191,7 +1197,7 @@ html, body {
   border: 1px solid var(--border);
   border-radius: 8px;
   padding: 9px 10px;
-  background: #f8fafc;
+  background: var(--surface-sub);
   font-size: 12.5px;
 }
 .tc-card.pass {
@@ -1212,7 +1218,7 @@ html, body {
 .tc-pre {
   margin: 2px 0 6px 0;
   padding: 4px 6px;
-  background: rgba(255, 255, 255, 0.85);
+  background: rgba(243, 245, 249, 0.85);
   border: 1px solid var(--border);
   border-radius: 5px;
   font-family: var(--font-mono);
@@ -1224,7 +1230,7 @@ html, body {
 
 /* Exam Summary Banner */
 .summary-card {
-  background: linear-gradient(135deg, #eff6ff 0%, #ffffff 70%);
+  background: linear-gradient(135deg, var(--primary-soft) 0%, var(--card) 70%);
   border: 1px solid var(--primary-border);
   border-radius: 12px;
   padding: 18px 22px;
@@ -1292,7 +1298,7 @@ html, body {
 
 /* Study Guide Module (基础学习) */
 .study-overview-card {
-  background: linear-gradient(135deg, #ffffff 0%, #f4f8ff 100%);
+  background: linear-gradient(135deg, var(--card) 0%, var(--surface-tint) 100%);
   border: 1px solid var(--primary-border);
   border-radius: 12px;
   padding: 18px 20px;
@@ -1312,8 +1318,8 @@ html, body {
   color: var(--text);
 }
 .study-ov-coding {
-  background: #ffffff;
-  border: 1px solid #dbeafe;
+  background: var(--surface-sub);
+  border: 1px solid var(--primary-border);
   border-radius: 8px;
   padding: 9px 12px;
   font-size: 13.5px;
@@ -1488,7 +1494,7 @@ html, body {
   padding: 12px 14px;
   border: 1px solid var(--border);
   border-radius: 10px;
-  background: #fbfdff;
+  background: var(--surface-sub);
   text-decoration: none;
   color: inherit;
   transition: all 0.15s ease;
@@ -1554,7 +1560,7 @@ html, body {
 .study-empty-video {
   font-size: 13.8px;
   color: var(--text-2);
-  background: #f8fafc;
+  background: var(--surface-sub);
   border: 1px dashed var(--border-strong);
   border-radius: 8px;
   padding: 12px 14px;
@@ -1562,7 +1568,7 @@ html, body {
 
 .study-card-featured {
   grid-column: 1 / -1;
-  background: linear-gradient(135deg, #ffffff 0%, #eff6ff 100%);
+  background: linear-gradient(135deg, var(--card) 0%, var(--primary-soft) 100%);
   border-color: var(--primary-border);
 }
 
@@ -1600,7 +1606,7 @@ html, body {
   padding: 7px 10px;
   border-radius: 8px;
   border: 1px solid var(--border);
-  background: #f8fafc;
+  background: var(--surface-sub);
   color: var(--text-2);
   font-family: inherit;
   font-size: 12.8px;
@@ -1629,7 +1635,7 @@ html, body {
   white-space: nowrap;
 }
 .c-ch-banner {
-  background: linear-gradient(135deg, #eff6ff 0%, #ffffff 100%);
+  background: linear-gradient(135deg, var(--primary-soft) 0%, var(--card) 100%);
   border: 1px solid var(--primary-border);
   border-radius: 12px;
   padding: 16px 20px;
@@ -1662,11 +1668,11 @@ html, body {
 }
 .c-sec-body .tbl {
   width: 100%;
-  background: #fff;
+  background: var(--card);
   font-size: 13.2px;
 }
 .c-sec-body .tbl th {
-  background: #eff6ff;
+  background: var(--primary-soft);
   color: var(--navy);
 }
 .c-ex-list {
@@ -1678,7 +1684,7 @@ html, body {
   border: 1px solid var(--border);
   border-radius: 10px;
   padding: 14px 16px;
-  background: #fbfdff;
+  background: var(--surface-sub);
 }
 .c-ex-head {
   display: flex;
@@ -1738,7 +1744,7 @@ html, body {
   scroll-margin-top: 76px;
 }
 .c-sec-toc {
-  background: #ffffff;
+  background: var(--card);
   border: 1px solid var(--border);
   border-radius: 10px;
   padding: 10px 14px;
@@ -1769,7 +1775,7 @@ html, body {
   padding: 4px 10px;
   border-radius: 999px;
   border: 1px solid var(--primary-border);
-  background: #f8fbff;
+  background: var(--surface-tint);
   color: var(--primary);
   font-family: inherit;
   font-size: 12.5px;
@@ -1796,8 +1802,8 @@ html, body {
 .c-inline-ex {
   margin: 12px 0 6px 0;
   padding: 10px 12px;
-  background: #f8fafc;
-  border: 1px solid #cbd5e1;
+  background: var(--surface-sub);
+  border: 1px solid var(--border-strong);
   border-left: 3.5px solid #3b82f6;
   border-radius: 8px;
 }
@@ -1828,14 +1834,14 @@ html, body {
   margin-bottom: 10px;
 }
 .pill-merged {
-  background: #e0f2fe;
+  background: #dceefa;
   color: #0369a1;
-  border: 1px solid #bae6fd;
+  border: 1px solid #b5dcf5;
 }
 .c-sec-body code {
   font-family: var(--font-mono);
   font-size: 0.9em;
-  background: #f1f5f9;
+  background: var(--bg);
   padding: 1px 5px;
   border-radius: 4px;
 }
@@ -1844,7 +1850,7 @@ html, body {
   padding: 0;
 }
 .c-ch-footer-cta {
-  background: linear-gradient(135deg, #dbeafe 0%, #eff6ff 100%);
+  background: linear-gradient(135deg, #d7e6fc 0%, var(--surface-tint) 100%);
   border: 1px solid #93c5fd;
   border-radius: 12px;
   padding: 18px 20px;
@@ -1893,7 +1899,8 @@ html, body {
 .modal-card {
   width: 100%;
   max-width: 420px;
-  background: #fff;
+  background: var(--card);
+  border: 1px solid var(--border);
   border-radius: 12px;
   padding: 20px 22px;
   box-shadow: 0 18px 40px rgba(15, 23, 42, 0.22);
