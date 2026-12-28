@@ -338,7 +338,7 @@ html, body {
 /* Subject Cards Grid (MOOC) */
 .subject-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
 }
 .subject-card {
@@ -1318,7 +1318,7 @@ html, body {
   .workspace { flex-direction: column; }
   .sidebar-nav { width: 100%; position: static; max-height: 220px; }
   .q-grid { grid-template-columns: repeat(8, minmax(0, 1fr)); }
-  .exam-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .subject-grid, .exam-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .tc-cards { grid-template-columns: 1fr; }
   .io-grid { grid-template-columns: 1fr; }
 }

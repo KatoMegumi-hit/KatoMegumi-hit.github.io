@@ -87,7 +87,7 @@
 
   /* ================= Indexing Data ================= */
   function buildIndex() {
-    const moocOrder = ['db', 'set', 'graph', 'algebra', 'coding', 'bugfix'];
+    const moocOrder = ['db', 'set', 'graph', 'algebra', 'logic_math', 'algo', 'thinking', 'coding', 'bugfix'];
     for (const sk of moocOrder) {
       const bank = window.MOOC_BANKS && window.MOOC_BANKS[sk];
       if (!bank) continue;
@@ -450,16 +450,16 @@
   /* ================= View: MOOC Home ================= */
   function renderMoocHome(root) {
     const theoryKeys = ['db', 'set', 'graph', 'algebra'];
-    const codeKeys = ['coding', 'bugfix'];
-    const subjects = [...theoryKeys, ...codeKeys].map(k => window.MOOC_BANKS[k]).filter(Boolean);
-    let theoryQ = 0, codeQ = 0;
+    const flatKeys = ['logic_math', 'algo', 'thinking', 'coding', 'bugfix'];
+    const subjects = [...theoryKeys, ...flatKeys].map(k => window.MOOC_BANKS[k]).filter(Boolean);
+    let theoryQ = 0, flatQ = 0;
     theoryKeys.forEach(k => {
       const s = window.MOOC_BANKS[k];
       if (s) s.chapters.forEach(c => { theoryQ += c.questions.length; });
     });
-    codeKeys.forEach(k => {
+    flatKeys.forEach(k => {
       const s = window.MOOC_BANKS[k];
-      if (s) s.chapters.forEach(c => { codeQ += c.questions.length; });
+      if (s) s.chapters.forEach(c => { flatQ += c.questions.length; });
     });
     const mCnt = Object.keys(store.mistakes).filter(u => Q_INDEX[u]).length;
     const fCnt = store.favorites.filter(u => Q_INDEX[u]).length;
@@ -501,19 +501,19 @@
     root.innerHTML = `
       <div class="page-head">
         <div>
-          <h1 class="page-title">MOOC 与代码专项刷题</h1>
-          <p class="page-desc">按章节精刷数据库、集合论、图论与近世代数，并汇总历年 C 语言编程题（含 26 真题）与改错题统一刷题</p>
+          <h1 class="page-title">MOOC 与真题专项刷题</h1>
+          <p class="page-desc">数据库、集合论、图论与近世代数按章节精刷；数理逻辑、算法、逻辑分析与 C 语言代码题按历年真题汇编直刷</p>
         </div>
       </div>
 
       <div class="stats-strip">
         <div class="stat-card">
-          <div class="stat-label">MOOC 客观题</div>
+          <div class="stat-label">MOOC 章节题库</div>
           <div class="stat-val">${theoryQ}<span>题</span></div>
         </div>
         <div class="stat-card">
-          <div class="stat-label">C 语言编程 / 改错</div>
-          <div class="stat-val">${codeQ}<span>题</span></div>
+          <div class="stat-label">真题专项汇编</div>
+          <div class="stat-val">${flatQ}<span>题</span></div>
         </div>
         <div class="stat-card">
           <div class="stat-label">历年机试真题</div>
@@ -820,6 +820,9 @@
             <option value="set" ${ui.notebookFilter === 'set' ? 'selected' : ''}>集合论 MOOC</option>
             <option value="graph" ${ui.notebookFilter === 'graph' ? 'selected' : ''}>图论 MOOC</option>
             <option value="algebra" ${ui.notebookFilter === 'algebra' ? 'selected' : ''}>近世代数 MOOC</option>
+            <option value="logic_math" ${ui.notebookFilter === 'logic_math' ? 'selected' : ''}>数理逻辑专项</option>
+            <option value="algo" ${ui.notebookFilter === 'algo' ? 'selected' : ''}>算法专项</option>
+            <option value="thinking" ${ui.notebookFilter === 'thinking' ? 'selected' : ''}>逻辑分析专项</option>
             <option value="coding" ${ui.notebookFilter === 'coding' ? 'selected' : ''}>C 语言编程题</option>
             <option value="bugfix" ${ui.notebookFilter === 'bugfix' ? 'selected' : ''}>C 语言改错题</option>
             <option value="exam" ${ui.notebookFilter === 'exam' ? 'selected' : ''}>历年机试真题</option>
