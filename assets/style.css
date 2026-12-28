@@ -1734,6 +1734,115 @@ html, body {
   gap: 8px;
   flex-wrap: wrap;
 }
+.c-unit-card {
+  scroll-margin-top: 76px;
+}
+.c-sec-toc {
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 14px;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  flex-wrap: wrap;
+  box-shadow: var(--shadow-sm);
+}
+.c-sec-toc-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--navy);
+  padding-top: 4px;
+  flex-shrink: 0;
+}
+.c-sec-toc-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  flex: 1;
+}
+.c-sec-toc-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--primary-border);
+  background: #f8fbff;
+  color: var(--primary);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+.c-sec-toc-link:hover {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+.c-sec-toc-cnt {
+  font-size: 11px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #dbeafe;
+  color: #1e40af;
+}
+.c-sec-toc-link:hover .c-sec-toc-cnt {
+  background: rgba(255, 255, 255, 0.22);
+  color: #fff;
+}
+.c-inline-ex {
+  margin: 12px 0 6px 0;
+  padding: 10px 12px;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-left: 3.5px solid #3b82f6;
+  border-radius: 8px;
+}
+.c-inline-ex-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 12.6px;
+  color: var(--text-2);
+  margin-bottom: 7px;
+}
+.c-ex-code-sm {
+  margin: 0;
+  padding: 9px 12px;
+  font-size: 12.4px;
+  line-height: 1.5;
+}
+.c-unit-examples {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1.5px dashed var(--primary-border);
+}
+.c-unit-ex-label {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--primary);
+  margin-bottom: 10px;
+}
+.pill-merged {
+  background: #e0f2fe;
+  color: #0369a1;
+  border: 1px solid #bae6fd;
+}
+.c-sec-body code {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  background: #f1f5f9;
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+.c-sec-body pre code {
+  background: transparent;
+  padding: 0;
+}
 .c-ch-footer-cta {
   background: linear-gradient(135deg, #dbeafe 0%, #eff6ff 100%);
   border: 1px solid #93c5fd;
