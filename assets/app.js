@@ -1214,35 +1214,6 @@
 
   /* ================= View: Past Exams List ================= */
   function renderExamsList(root) {
-    if (window.STUDY_C_BOOK && Array.isArray(window.STUDY_C_BOOK.chapters)) {
-      window.STUDY_C_BOOK.chapters.forEach(ch => {
-        (ch.examples || []).forEach(ex => {
-          const uid = `cex:${ex.id}`;
-          Q_INDEX[uid] = {
-            uid,
-            id: ex.id,
-            type: 'coding',
-            score: 0,
-            customBadge: ex.label,
-            sourceType: 'mooc',
-            subjectKey: 'c_textbook',
-            subjectName: 'C 语言教材例题',
-            sourceLabel: `C语言教材精讲 · ${ch.title} · ${ex.label}`,
-            stem: `<p><strong>【${escHtml(ex.label)}】${escHtml(ex.title)}</strong></p>${ex.desc ? `<p>${escHtml(ex.desc)}</p>` : ''}<p style="font-size:13px;color:var(--muted);">提示：你可以从头自己编写练习，也可以点击上方「填入教材例题代码」直接运行、修改和评测！</p>`,
-            starterCode: ex.starterCode || '#include <stdio.h>\n\nint main(void) {\n    \n    return 0;\n}\n',
-            referenceCode: ex.code,
-            testCases: ex.testCases || [],
-            isTextbookExample: true,
-            explanation: {
-              st: ex.note || '对照参考代码运行并观察输入输出变化。',
-              sc: '',
-              kp: [ch.title, ex.label]
-            }
-          };
-        });
-      });
-    }
-
     const years = Object.keys(window.EXAM_PAPERS || {}).sort((a, b) => Number(b) - Number(a));
     let cardsHtml = '';
 
