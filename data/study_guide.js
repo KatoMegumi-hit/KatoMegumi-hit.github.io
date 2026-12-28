@@ -8,6 +8,27 @@ window.STUDY_GUIDE = {
   },
   subjects: [
     {
+      id: 'c_lang',
+      kind: 'c_book',
+      featured: true,
+      name: 'C 语言程序设计（第 2～12 章）',
+      scoreBadge: '约 70～110 分',
+      priorityBadge: '机试第一拿分主力 · 教材精讲 + 例题实操 + 课后编程改错',
+      shortDesc: '浓缩苏小红《C语言程序设计（第4版）》第 2～12 章核心速查表、避坑要点与 36 道带编号教材例题（例题均支持一键去编写运行），章末直达对应章节课后编程与改错题（共 88 题）。',
+      roadmap: [
+        '按第 2～12 章顺序快速过一遍每章的知识点速查表与易错点表格，跳过冗长文字，重点记住格式符、指针/二维数组步长、字符串结束符与动态内存/链表规范。',
+        '每道带编号的教材例题（例 2.1b、例 3.1、例 5.3……）尽量亲手点下方「去编写并运行」敲一遍并跑通样例。',
+        '学完一章立刻点章末「去刷本章课后题」进入对应章节的编程/改错题实战，全部课后题至少刷 2 遍；闲暇再去哈工大 SSE 作业系统刷中等题巩固。'
+      ],
+      practiceLinks: [
+        { label: '去刷 C 语言课后题（第 2～12 章 · 88 题）', action: 'mooc_chapters', target: 'c_textbook' },
+        { label: '去刷历年 C 语言编程真题（36 题）', action: 'mooc_flat', target: 'coding' },
+        { label: '去刷历年 C 语言改错真题（15 题）', action: 'mooc_flat', target: 'bugfix' }
+      ],
+      videos: [],
+      docs: []
+    },
+    {
       id: 'db',
       name: '数据库',
       scoreBadge: '约 35～45 分',

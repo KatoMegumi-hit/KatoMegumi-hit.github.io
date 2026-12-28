@@ -14,8 +14,9 @@
   const ui = {
     tab: 'study',         // 'study' | 'mooc' | 'exams' | 'notebook'
     view: 'list',         // 'list' | 'study_detail' | 'chapters' | 'workspace'
-    studySubject: null,   // 'db' | 'set_graph' | 'algebra_logic' | 'algo'
-    moocSubject: null,    // 'db' | 'set' | 'graph' | 'algebra'
+    studySubject: null,   // 'c_lang' | 'db' | 'set_graph' | 'algebra_logic' | 'algo'
+    studyCChapter: 0,     // index in window.STUDY_C_BOOK.chapters (0..10 => Ch 2..12)
+    moocSubject: null,    // 'db' | 'set' | 'graph' | 'algebra' | 'c_textbook'
     orderMode: 'seq',     // 'seq' | 'random'
     notebookSub: 'mistakes', // 'mistakes' | 'favorites'
     notebookFilter: 'all',
@@ -88,7 +89,7 @@
 
   /* ================= Indexing Data ================= */
   function buildIndex() {
-    const moocOrder = ['db', 'set', 'graph', 'algebra', 'logic_math', 'algo', 'thinking', 'coding', 'bugfix'];
+    const moocOrder = ['db', 'set', 'graph', 'algebra', 'logic_math', 'algo', 'thinking', 'c_textbook', 'coding', 'bugfix'];
     for (const sk of moocOrder) {
       const bank = window.MOOC_BANKS && window.MOOC_BANKS[sk];
       if (!bank) continue;
@@ -102,6 +103,35 @@
           q.sourceLabel = q.sourceLabelOverride || `${bank.name} · ${ch.title}`;
           q.score = q.score || (isCodingType(q.type) ? 20 : 2);
           Q_INDEX[uid] = q;
+        });
+      });
+    }
+
+    if (window.STUDY_C_BOOK && Array.isArray(window.STUDY_C_BOOK.chapters)) {
+      window.STUDY_C_BOOK.chapters.forEach(ch => {
+        (ch.examples || []).forEach(ex => {
+          const uid = `cex:${ex.id}`;
+          Q_INDEX[uid] = {
+            uid,
+            id: ex.id,
+            type: 'coding',
+            score: 0,
+            customBadge: ex.label,
+            sourceType: 'mooc',
+            subjectKey: 'c_textbook',
+            subjectName: 'C 语言教材例题',
+            sourceLabel: `C语言教材精讲 · ${ch.title} · ${ex.label}`,
+            stem: `<p><strong>【${escHtml(ex.label)}】${escHtml(ex.title)}</strong></p>${ex.desc ? `<p>${escHtml(ex.desc)}</p>` : ''}<p style="font-size:13px;color:var(--muted);">提示：你可以从头自己编写练习，也可以点击上方「填入教材例题代码」直接运行、修改和评测！</p>`,
+            starterCode: ex.starterCode || '#include <stdio.h>\n\nint main(void) {\n    \n    return 0;\n}\n',
+            referenceCode: ex.code,
+            testCases: ex.testCases || [],
+            isTextbookExample: true,
+            explanation: {
+              st: ex.note || '对照参考代码运行并观察输入输出变化。',
+              sc: '',
+              kp: [ch.title, ex.label]
+            }
+          };
         });
       });
     }
@@ -466,24 +496,30 @@
     const cardsHtml = (guide.subjects || []).map((s, idx) => {
       const vCnt = (s.videos || []).length;
       const dCnt = (s.docs || []).length;
+      let countMeta = `<span>${vCnt ? `${vCnt} 个推荐网课` : '考前速成路线'}</span><span>·</span><span>${dCnt} 份在线资料</span>`;
+      let arrowText = '查看路线与资料 →';
+      if (s.kind === 'c_book' && window.STUDY_C_BOOK) {
+        const chCnt = window.STUDY_C_BOOK.chapters.length;
+        const exCnt = window.STUDY_C_BOOK.chapters.reduce((a, c) => a + (c.examples || []).length, 0);
+        const tbBank = window.MOOC_BANKS && window.MOOC_BANKS.c_textbook;
+        const tbCnt = tbBank ? tbBank.chapters.reduce((a, c) => a + c.questions.length, 0) : 0;
+        countMeta = `<span>第 2～12 章（${chCnt} 章精讲）</span><span>·</span><span>${exCnt} 道教材例题在线运行</span><span>·</span><span>${tbCnt} 道课后编程改错</span>`;
+        arrowText = '进入 C 语言精讲 →';
+      }
       return `
-        <div class="study-card" data-study-subj="${escHtml(s.id)}">
+        <div class="study-card ${s.featured ? 'study-card-featured' : ''}" data-study-subj="${escHtml(s.id)}">
           <div class="study-card-top">
             <div class="study-card-title">
               <span class="study-step-num">${idx + 1}</span>
               <span>${escHtml(s.name)}</span>
             </div>
-            <span class="pill">${escHtml(s.scoreBadge)}</span>
+            <span class="pill ${s.featured ? 'pill-26' : ''}">${escHtml(s.scoreBadge)}</span>
           </div>
           <div class="study-card-priority">${escHtml(s.priorityBadge)}</div>
           <p class="study-card-desc">${escHtml(s.shortDesc)}</p>
           <div class="study-card-foot">
-            <div class="study-card-counts">
-              <span>${vCnt ? `${vCnt} 个推荐网课` : '考前速成路线'}</span>
-              <span>·</span>
-              <span>${dCnt} 份在线资料</span>
-            </div>
-            <span class="study-card-arrow">查看路线与资料 →</span>
+            <div class="study-card-counts">${countMeta}</div>
+            <span class="study-card-arrow">${arrowText}</span>
           </div>
         </div>
       `;
@@ -554,8 +590,13 @@
       return;
     }
 
+    if (s.kind === 'c_book' && window.STUDY_C_BOOK) {
+      renderStudyCBook(root, s, subjects);
+      return;
+    }
+
     const switchPills = subjects.map(x => `
-      <button class="seg-btn ${x.id === s.id ? 'active' : ''}" data-study-switch="${escHtml(x.id)}">${escHtml(x.name)}</button>
+      <button class="seg-btn ${x.id === s.id ? 'active' : ''}" data-study-switch="${escHtml(x.id)}">${escHtml(x.id === 'c_lang' ? 'C 语言' : x.name)}</button>
     `).join('');
 
     const stepsHtml = (s.roadmap || []).map((step, i) => `
@@ -682,13 +723,214 @@
     });
   }
 
+  function renderStudyCBook(root, subjMeta, subjects) {
+    const book = window.STUDY_C_BOOK;
+    const chapters = book.chapters || [];
+    if (ui.studyCChapter < 0 || ui.studyCChapter >= chapters.length) ui.studyCChapter = 0;
+    const ch = chapters[ui.studyCChapter];
+    const tbBank = window.MOOC_BANKS && window.MOOC_BANKS.c_textbook;
+    const exCh = tbBank ? tbBank.chapters.find(c => c.id === ch.exChapterId) : null;
+    const exChCount = exCh ? exCh.questions.length : 0;
+
+    const switchPills = subjects.map(x => `
+      <button class="seg-btn ${x.id === subjMeta.id ? 'active' : ''}" data-study-switch="${escHtml(x.id)}">${escHtml(x.id === 'c_lang' ? 'C 语言' : x.name)}</button>
+    `).join('');
+
+    const chTabsHtml = chapters.map((c, idx) => `
+      <button class="c-ch-tab ${idx === ui.studyCChapter ? 'active' : ''}" data-c-ch="${idx}">
+        <span class="c-ch-num">第${c.chNum}章</span>
+        <span class="c-ch-name">${escHtml(c.title.replace(/^第\s*\d+\s*章\s*/, ''))}</span>
+      </button>
+    `).join('');
+
+    const sectionsHtml = (ch.sections || []).map(sec => `
+      <div class="study-section-card">
+        <div class="study-sec-head">
+          <h2>${escHtml(sec.title)}</h2>
+          <span class="pill pill-muted">第 ${ch.chNum} 章精要</span>
+        </div>
+        <div class="c-sec-body">${sec.html}</div>
+      </div>
+    `).join('');
+
+    const examplesHtml = (ch.examples || []).map((ex, i) => `
+      <div class="c-ex-card">
+        <div class="c-ex-head">
+          <div class="c-ex-title-wrap">
+            <span class="pill pill-26">${escHtml(ex.label)}</span>
+            <h3 class="c-ex-title">${escHtml(ex.title)}</h3>
+          </div>
+          <span class="pill pill-muted">${(ex.testCases || []).length} 组验证样例</span>
+        </div>
+        ${ex.desc ? `<p class="c-ex-desc">${escHtml(ex.desc)}</p>` : ''}
+        <pre class="c-ex-code"><code>${escHtml(ex.code.trim())}</code></pre>
+        ${ex.note ? `<div class="c-ex-note"><span class="expl-label lbl-idea">要点</span>${ex.note}</div>` : ''}
+        <div class="c-ex-actions">
+          <button class="btn btn-primary btn-sm" data-run-cex="${i}">▶ 去编写并运行 ${escHtml(ex.label)}</button>
+        </div>
+      </div>
+    `).join('');
+
+    const prevCh = ui.studyCChapter > 0 ? chapters[ui.studyCChapter - 1] : null;
+    const nextCh = ui.studyCChapter < chapters.length - 1 ? chapters[ui.studyCChapter + 1] : null;
+    const sseUrl = window.STUDY_GUIDE && window.STUDY_GUIDE.overview && window.STUDY_GUIDE.overview.sseUrl;
+
+    root.innerHTML = `
+      <div class="page-head">
+        <div>
+          <h1 class="page-title">${escHtml(book.title)}</h1>
+          <p class="page-desc">${escHtml(book.subtitle)}</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          ${sseUrl ? `<a class="btn btn-soft btn-sm" href="${escHtml(sseUrl)}" target="_blank" rel="noopener">哈工大 SSE 作业系统 ↗</a>` : ''}
+          <button class="btn btn-sm" id="btnBackStudyC">← 返回基础学习</button>
+        </div>
+      </div>
+
+      <div class="toolbar-card">
+        <div style="font-size:13.5px;color:var(--text-2);font-weight:600;">快速切换科目：</div>
+        <div class="segmented">${switchPills}</div>
+      </div>
+
+      <div class="c-chapter-nav-card">
+        <div class="c-chapter-nav-head">
+          <span class="c-chapter-nav-label">教材章节（第 2～12 章）：</span>
+          <button class="btn btn-soft btn-xs" id="btnGoAllCEx">查看全部 C 语言课后题目录（88 题） →</button>
+        </div>
+        <div class="c-chapter-tabs">${chTabsHtml}</div>
+      </div>
+
+      <div class="c-ch-banner">
+        <div>
+          <div class="c-ch-banner-title">${escHtml(ch.title)}</div>
+          <div class="c-ch-banner-sub">${escHtml(ch.subtitle)}</div>
+        </div>
+        ${exCh ? `<button class="btn btn-primary btn-sm" id="btnTopJumpEx">直达本章课后题（${exChCount} 题） →</button>` : ''}
+      </div>
+
+      ${sectionsHtml}
+
+      <div class="study-section-card">
+        <div class="study-sec-head">
+          <h2>教材经典例题（带编号 · 点击即可编写运行）</h2>
+          <span class="pill">共 ${(ch.examples || []).length} 道例题</span>
+        </div>
+        <div class="c-ex-list">${examplesHtml}</div>
+      </div>
+
+      <div class="c-ch-footer-cta">
+        <div class="c-ch-cta-info">
+          <div class="c-ch-cta-title">第 ${ch.chNum} 章知识点学完了？趁热打铁刷本章课后题！</div>
+          <div class="c-ch-cta-desc">已同步收录教材《习题 ${ch.chNum}》中的全部编程题与改错题（共 ${exChCount} 题），支持在线/离线 C 编译与样例自动评测。</div>
+        </div>
+        <div class="c-ch-cta-btns">
+          ${exCh ? `<button class="btn btn-primary" id="btnBottomJumpEx">去刷第 ${ch.chNum} 章课后题（${exChCount} 题） →</button>` : ''}
+          ${exCh ? `<button class="btn btn-soft" id="btnBottomReciteEx">看本章参考代码</button>` : ''}
+        </div>
+      </div>
+
+      <div class="c-ch-pager">
+        <button class="btn btn-sm" id="btnPrevCCh" ${prevCh ? '' : 'disabled'}>← ${prevCh ? escHtml(prevCh.title) : '已是首章'}</button>
+        <button class="btn btn-sm" id="btnNextCCh" ${nextCh ? '' : 'disabled'}>${nextCh ? escHtml(nextCh.title) : '已是末章'} →</button>
+      </div>
+    `;
+
+    document.getElementById('btnBackStudyC').onclick = () => {
+      ui.view = 'list';
+      ui.studySubject = null;
+      render();
+    };
+    root.querySelectorAll('[data-study-switch]').forEach(btn => {
+      btn.onclick = () => {
+        ui.studySubject = btn.dataset.studySwitch;
+        render();
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      };
+    });
+    root.querySelectorAll('[data-c-ch]').forEach(btn => {
+      btn.onclick = () => {
+        ui.studyCChapter = Number(btn.dataset.cCh);
+        render();
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      };
+    });
+
+    const goAllBtn = document.getElementById('btnGoAllCEx');
+    if (goAllBtn) {
+      goAllBtn.onclick = () => {
+        ui.tab = 'mooc';
+        ui.moocSubject = 'c_textbook';
+        ui.view = 'chapters';
+        render();
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      };
+    }
+
+    const openChapterExercises = (mode) => {
+      if (!exCh) return;
+      ui.tab = 'mooc';
+      ui.moocSubject = 'c_textbook';
+      startSession({
+        mode,
+        title: `C 语言课后题 · ${exCh.title}`,
+        subtitle: mode === 'recite' ? '背题 / 参考代码' : '编程与改错实战',
+        questions: exCh.questions,
+        orderMode: 'seq',
+        backFn: () => {
+          ui.tab = 'study';
+          ui.studySubject = 'c_lang';
+          ui.view = 'study_detail';
+          render();
+          window.scrollTo({ top: 0, behavior: 'instant' });
+        }
+      });
+    };
+
+    const topJump = document.getElementById('btnTopJumpEx');
+    if (topJump) topJump.onclick = () => openChapterExercises('practice');
+    const botJump = document.getElementById('btnBottomJumpEx');
+    if (botJump) botJump.onclick = () => openChapterExercises('practice');
+    const botRecite = document.getElementById('btnBottomReciteEx');
+    if (botRecite) botRecite.onclick = () => openChapterExercises('recite');
+
+    root.querySelectorAll('[data-run-cex]').forEach(btn => {
+      btn.onclick = () => {
+        const exIdx = Number(btn.dataset.runCex);
+        const exQs = (ch.examples || []).map(ex => Q_INDEX[`cex:${ex.id}`]).filter(Boolean);
+        startSession({
+          mode: 'practice',
+          title: `教材例题实操 · ${ch.title}`,
+          subtitle: '在线编写与运行教材例题',
+          questions: exQs,
+          orderMode: 'seq',
+          backFn: () => {
+            ui.tab = 'study';
+            ui.studySubject = 'c_lang';
+            ui.view = 'study_detail';
+            render();
+            window.scrollTo({ top: 0, behavior: 'instant' });
+          }
+        });
+        ui.session.index = exIdx;
+        render();
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      };
+    });
+
+    const prevBtn = document.getElementById('btnPrevCCh');
+    if (prevBtn && prevCh) prevBtn.onclick = () => { ui.studyCChapter--; render(); window.scrollTo({ top: 0, behavior: 'instant' }); };
+    const nextBtn = document.getElementById('btnNextCCh');
+    if (nextBtn && nextCh) nextBtn.onclick = () => { ui.studyCChapter++; render(); window.scrollTo({ top: 0, behavior: 'instant' }); };
+  }
+
   /* ================= View: MOOC Home ================= */
   function renderMoocHome(root) {
-    const theoryKeys = ['db', 'set', 'graph', 'algebra'];
+    const displayOrder = ['db', 'set', 'graph', 'algebra', 'logic_math', 'algo', 'thinking', 'c_textbook', 'coding', 'bugfix'];
+    const chapteredKeys = ['db', 'set', 'graph', 'algebra', 'c_textbook'];
     const flatKeys = ['logic_math', 'algo', 'thinking', 'coding', 'bugfix'];
-    const subjects = [...theoryKeys, ...flatKeys].map(k => window.MOOC_BANKS[k]).filter(Boolean);
+    const subjects = displayOrder.map(k => window.MOOC_BANKS[k]).filter(Boolean);
     let theoryQ = 0, flatQ = 0;
-    theoryKeys.forEach(k => {
+    chapteredKeys.forEach(k => {
       const s = window.MOOC_BANKS[k];
       if (s) s.chapters.forEach(c => { theoryQ += c.questions.length; });
     });
@@ -710,7 +952,7 @@
       const pct = sTot ? Math.round((sOk * 100) / sTot) : 0;
       const metaPill = s.flat
         ? `${s.highlightPill ? `<span class="pill pill-26">${escHtml(s.highlightPill)}</span>` : ''}<span class="pill">${sTot} 题</span>`
-        : `<span class="pill">${s.chapters.length} 章节 · ${sTot} 题</span>`;
+        : `${s.highlightPill ? `<span class="pill pill-26">${escHtml(s.highlightPill)}</span>` : ''}<span class="pill">${s.chapters.length} 章节 · ${sTot} 题</span>`;
       const flatBtns = s.flat ? `
           <div class="subject-flat-actions">
             <button class="btn btn-primary btn-sm" data-flat-subj="${s.id}" data-flat-mode="practice">做题模式</button>
@@ -743,7 +985,7 @@
 
       <div class="stats-strip">
         <div class="stat-card">
-          <div class="stat-label">MOOC 章节题库</div>
+          <div class="stat-label">MOOC / 教材章节题</div>
           <div class="stat-val">${theoryQ}<span>题</span></div>
         </div>
         <div class="stat-card">
@@ -836,13 +1078,18 @@
       `;
     });
 
+    const chapDesc = subjKey === 'c_textbook'
+      ? `共 ${bank.chapters.length} 个章节（第 2～12 章）、${allSubjQs.length} 道教材课后编程题与改错题，支持在线/离线 C 编译评测`
+      : `共 ${bank.chapters.length} 个章节、${allSubjQs.length} 道客观题，每章不少于 5 题`;
+
     root.innerHTML = `
       <div class="page-head">
         <div>
           <h1 class="page-title">${escHtml(bank.name)} · 章节练习</h1>
-          <p class="page-desc">共 ${bank.chapters.length} 个章节、${allSubjQs.length} 道客观题，每章不少于 5 题</p>
+          <p class="page-desc">${chapDesc}</p>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          ${subjKey === 'c_textbook' ? `<button class="btn btn-sm" id="btnJumpCStudy">📖 返回 C 语言教材精讲</button>` : ''}
           <button class="btn btn-sm" id="btnBackMooc">← 返回科目列表</button>
           <button class="btn btn-primary btn-sm" id="btnAllPractice">全科刷题</button>
           <button class="btn btn-soft btn-sm" id="btnAllRecite">全科背题</button>
@@ -864,6 +1111,16 @@
       ui.view = 'list';
       render();
     };
+    const jumpCStudy = document.getElementById('btnJumpCStudy');
+    if (jumpCStudy) {
+      jumpCStudy.onclick = () => {
+        ui.tab = 'study';
+        ui.studySubject = 'c_lang';
+        ui.view = 'study_detail';
+        render();
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      };
+    }
     document.getElementById('btnAllPractice').onclick = () => {
       startSession({
         mode: 'practice',
@@ -910,6 +1167,35 @@
 
   /* ================= View: Past Exams List ================= */
   function renderExamsList(root) {
+    if (window.STUDY_C_BOOK && Array.isArray(window.STUDY_C_BOOK.chapters)) {
+      window.STUDY_C_BOOK.chapters.forEach(ch => {
+        (ch.examples || []).forEach(ex => {
+          const uid = `cex:${ex.id}`;
+          Q_INDEX[uid] = {
+            uid,
+            id: ex.id,
+            type: 'coding',
+            score: 0,
+            customBadge: ex.label,
+            sourceType: 'mooc',
+            subjectKey: 'c_textbook',
+            subjectName: 'C 语言教材例题',
+            sourceLabel: `C语言教材精讲 · ${ch.title} · ${ex.label}`,
+            stem: `<p><strong>【${escHtml(ex.label)}】${escHtml(ex.title)}</strong></p>${ex.desc ? `<p>${escHtml(ex.desc)}</p>` : ''}<p style="font-size:13px;color:var(--muted);">提示：你可以从头自己编写练习，也可以点击上方「填入教材例题代码」直接运行、修改和评测！</p>`,
+            starterCode: ex.starterCode || '#include <stdio.h>\n\nint main(void) {\n    \n    return 0;\n}\n',
+            referenceCode: ex.code,
+            testCases: ex.testCases || [],
+            isTextbookExample: true,
+            explanation: {
+              st: ex.note || '对照参考代码运行并观察输入输出变化。',
+              sc: '',
+              kp: [ch.title, ex.label]
+            }
+          };
+        });
+      });
+    }
+
     const years = Object.keys(window.EXAM_PAPERS || {}).sort((a, b) => Number(b) - Number(a));
     let cardsHtml = '';
 
@@ -1058,6 +1344,7 @@
             <option value="logic_math" ${ui.notebookFilter === 'logic_math' ? 'selected' : ''}>数理逻辑专项</option>
             <option value="algo" ${ui.notebookFilter === 'algo' ? 'selected' : ''}>算法专项</option>
             <option value="thinking" ${ui.notebookFilter === 'thinking' ? 'selected' : ''}>逻辑分析专项</option>
+            <option value="c_textbook" ${ui.notebookFilter === 'c_textbook' ? 'selected' : ''}>C 语言课后题（教材）</option>
             <option value="coding" ${ui.notebookFilter === 'coding' ? 'selected' : ''}>C 语言编程题</option>
             <option value="bugfix" ${ui.notebookFilter === 'bugfix' ? 'selected' : ''}>C 语言改错题</option>
             <option value="exam" ${ui.notebookFilter === 'exam' ? 'selected' : ''}>历年机试真题</option>
@@ -1499,7 +1786,7 @@
           <div class="q-badges">
             <span class="q-num-badge">第 ${s.index + 1} 题</span>
             <span class="pill">${typeLabel(q.type)}</span>
-            <span class="pill pill-muted">${q.score || 20} 分</span>
+            ${q.score ? `<span class="pill pill-muted">${q.score} 分</span>` : ''}
             ${q.customBadge ? `<span class="pill pill-26">${escHtml(q.customBadge)}</span>` : ''}
             ${q.isSimulated ? `<span class="pill pill-sim">非真题原题</span>` : ''}
           </div>
@@ -1520,9 +1807,10 @@
               </select>
             </div>
             <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              ${q.isTextbookExample && q.referenceCode ? `<button class="btn btn-soft btn-xs" id="btnFillExampleCode">填入教材例题代码</button>` : ''}
               <button class="btn btn-xs" id="btnResetCode">恢复初始模板</button>
               <button class="btn btn-primary btn-xs" id="btnRunCustom" ${s.runningCode ? 'disabled' : ''}>${s.runningCode ? '运行中…' : '▶ 运行自定义输入'}</button>
-              <button class="btn btn-soft btn-xs" id="btnRunAllTC" ${s.runningCode ? 'disabled' : ''}>${s.runningCode ? '评测中…' : '✓ 一键评测 3 组样例'}</button>
+              <button class="btn btn-soft btn-xs" id="btnRunAllTC" ${s.runningCode ? 'disabled' : ''}>${s.runningCode ? '评测中…' : `✓ 一键评测 ${tcs.length} 组样例`}</button>
             </div>
           </div>
 
@@ -1542,7 +1830,7 @@
 
             <div class="tc-section">
               <div class="tc-header">
-                <span style="font-size:13px;font-weight:700;color:var(--navy);">内置 3 组测试案例${tcr ? `（当前通过 ${tcr.passed} / ${tcr.total}）` : ''}</span>
+                <span style="font-size:13px;font-weight:700;color:var(--navy);">内置 ${tcs.length} 组测试案例${tcr ? `（当前通过 ${tcr.passed} / ${tcr.total}）` : ''}</span>
               </div>
               <div class="tc-cards">${tcHtml}</div>
             </div>
@@ -1697,6 +1985,14 @@
           ui.cEngine = e.target.value;
           store.cEngine = ui.cEngine;
           saveStore();
+        };
+      }
+
+      const fillExBtn = document.getElementById('btnFillExampleCode');
+      if (fillExBtn && q.referenceCode) {
+        fillExBtn.onclick = () => {
+          s.codeDrafts[q.uid] = q.referenceCode;
+          render();
         };
       }
 
