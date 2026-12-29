@@ -123,7 +123,7 @@
       window.STUDY_C_BOOK.chapters.forEach(ch => {
         getCBookExamples(ch).forEach(ex => {
           const uid = `cex:${ex.id}`;
-          const mergeTag = ex.mergedNote ? ` <span class="pill pill-merged" style="margin-left:6px;">${escHtml(ex.mergedNote)}</span>` : '';
+          const mergeTag = ex.mergedNote ? ` <span class="meta-inline">（${escHtml(ex.mergedNote)}）</span>` : '';
           Q_INDEX[uid] = {
             uid,
             id: ex.id,
@@ -133,8 +133,8 @@
             sourceType: 'mooc',
             subjectKey: 'c_textbook',
             subjectName: 'C 语言教材例题',
-            sourceLabel: `C语言教材精讲 · ${ch.title} · ${ex.label}`,
-            stem: `<p><strong>【${escHtml(ex.label)}】${escHtml(ex.title)}</strong>${mergeTag}</p>${ex.desc ? `<p>${escHtml(ex.desc)}</p>` : ''}<p style="font-size:13px;color:var(--muted);">提示：你可以从头自己编写练习，也可以点击上方「填入教材例题代码」直接运行、修改和评测！</p>`,
+            sourceLabel: `C语言教材 · ${ch.title} · ${ex.label}`,
+            stem: `<p><strong>【${escHtml(ex.label)}】${escHtml(ex.title)}</strong>${mergeTag}</p>${ex.desc ? `<p>${escHtml(ex.desc)}</p>` : ''}`,
             starterCode: ex.starterCode || '#include <stdio.h>\n\nint main(void) {\n    \n    return 0;\n}\n',
             referenceCode: ex.code,
             testCases: ex.testCases || [],
@@ -506,33 +506,27 @@
       return;
     }
     const ov = guide.overview || {};
-    const cardsHtml = (guide.subjects || []).map((s, idx) => {
+    const cardsHtml = (guide.subjects || []).map(s => {
       const vCnt = (s.videos || []).length;
       const dCnt = (s.docs || []).length;
-      let countMeta = `<span>${vCnt ? `${vCnt} 个推荐网课` : '考前速成路线'}</span><span>·</span><span>${dCnt} 份在线资料</span>`;
-      let arrowText = '查看路线与资料 →';
+      let countMeta = `${vCnt ? `${vCnt} 个网课 · ` : ''}${dCnt} 份资料`;
       if (s.kind === 'c_book' && window.STUDY_C_BOOK) {
         const chCnt = window.STUDY_C_BOOK.chapters.length;
         const exCnt = window.STUDY_C_BOOK.chapters.reduce((a, c) => a + getCBookExamples(c).length, 0);
         const tbBank = window.MOOC_BANKS && window.MOOC_BANKS.c_textbook;
         const tbCnt = tbBank ? tbBank.chapters.reduce((a, c) => a + c.questions.length, 0) : 0;
-        countMeta = `<span>第 2～12 章（${chCnt} 章精讲）</span><span>·</span><span>${exCnt} 道教材例题在线运行</span><span>·</span><span>${tbCnt} 道课后编程改错</span>`;
-        arrowText = '进入 C 语言精讲 →';
+        countMeta = `${chCnt} 章精讲 · ${exCnt} 道教材例题 · ${tbCnt} 道课后题`;
       }
       return `
         <div class="study-card ${s.featured ? 'study-card-featured' : ''}" data-study-subj="${escHtml(s.id)}">
           <div class="study-card-top">
-            <div class="study-card-title">
-              <span class="study-step-num">${idx + 1}</span>
-              <span>${escHtml(s.name)}</span>
-            </div>
-            <span class="pill ${s.featured ? 'pill-26' : ''}">${escHtml(s.scoreBadge)}</span>
+            <div class="study-card-title">${escHtml(s.name)}</div>
+            <span class="meta-score">${escHtml(s.scoreBadge)}</span>
           </div>
-          <div class="study-card-priority">${escHtml(s.priorityBadge)}</div>
           <p class="study-card-desc">${escHtml(s.shortDesc)}</p>
           <div class="study-card-foot">
-            <div class="study-card-counts">${countMeta}</div>
-            <span class="study-card-arrow">${arrowText}</span>
+            <span class="study-card-counts">${countMeta}</span>
+            <span class="row-chevron" aria-hidden="true">›</span>
           </div>
         </div>
       `;
@@ -540,25 +534,13 @@
 
     root.innerHTML = `
       <div class="page-head">
-        <div>
-          <h1 class="page-title">基础学习 · 机试路线与资料</h1>
-          <p class="page-desc">按科目整理学习路线、B 站配套网课与整合版复习资料（PPT 均已转成高清 PDF，点开即可在线查看）</p>
-        </div>
+        <h1 class="page-title">基础学习</h1>
+        ${ov.sseUrl ? `<a class="text-link" href="${escHtml(ov.sseUrl)}" target="_blank" rel="noopener">哈工大 SSE 作业系统 ↗</a>` : ''}
       </div>
 
-      <div class="study-overview-card">
-        <div class="study-ov-title">${escHtml(ov.title || '')}</div>
-        <p class="study-ov-text">${escHtml(ov.summary || '')}</p>
-        <div class="study-ov-coding">
-          <span class="expl-label lbl-idea">编程建议</span>
-          <span>${escHtml(ov.codingTip || '')}</span>
-          ${ov.sseUrl ? `<a class="study-inline-link" href="${escHtml(ov.sseUrl)}" target="_blank" rel="noopener">打开哈工大作业系统 (SSE) ↗</a>` : ''}
-        </div>
-        <div class="study-ov-actions">
-          <button class="btn btn-primary btn-sm" id="btnStudyGoMooc">前往 MOOC 与专项刷题</button>
-          <button class="btn btn-soft btn-sm" id="btnStudyGoCode">直达 C 语言编程题（含 26 真题）</button>
-          <button class="btn btn-sm" id="btnStudyGoExams">前往历年真题模考</button>
-        </div>
+      <div class="study-score-bar">
+        <span class="score-bar-label">机试 200 分分布</span>
+        <span class="score-bar-items">C 语言编程 70–110 · 数据库 35–45 · 集合与图论 ~30 · 近世代数与数理逻辑 10–15 · 算法 &lt;10</span>
       </div>
 
       <div class="study-grid">${cardsHtml}</div>
@@ -572,25 +554,6 @@
         window.scrollTo({ top: 0, behavior: 'instant' });
       };
     });
-
-    const goMooc = document.getElementById('btnStudyGoMooc');
-    if (goMooc) goMooc.onclick = () => { ui.tab = 'mooc'; ui.view = 'list'; render(); };
-    const goExams = document.getElementById('btnStudyGoExams');
-    if (goExams) goExams.onclick = () => { ui.tab = 'exams'; ui.view = 'list'; render(); };
-    const goCode = document.getElementById('btnStudyGoCode');
-    if (goCode) goCode.onclick = () => {
-      const bank = window.MOOC_BANKS && window.MOOC_BANKS.coding;
-      if (!bank) return;
-      ui.tab = 'mooc';
-      startSession({
-        mode: 'practice',
-        title: `${bank.name} · 做题模式`,
-        subtitle: '历年真题汇编',
-        questions: bank.chapters.flatMap(c => c.questions),
-        orderMode: 'seq',
-        backFn: () => { ui.tab = 'study'; ui.view = 'list'; render(); }
-      });
-    };
   }
 
   function renderStudyDetail(root, subjId) {
@@ -609,7 +572,7 @@
     }
 
     const switchPills = subjects.map(x => `
-      <button class="seg-btn ${x.id === s.id ? 'active' : ''}" data-study-switch="${escHtml(x.id)}">${escHtml(x.id === 'c_lang' ? 'C 语言' : x.name)}</button>
+      <button class="sub-tab ${x.id === s.id ? 'active' : ''}" data-study-switch="${escHtml(x.id)}">${escHtml(x.id === 'c_lang' ? 'C 语言' : x.name)}</button>
     `).join('');
 
     const stepsHtml = (s.roadmap || []).map((step, i) => `
@@ -623,75 +586,71 @@
       <button class="btn btn-soft btn-sm" data-study-prac="${i}">${escHtml(pl.label)} →</button>
     `).join('');
 
-    const videosHtml = (s.videos || []).length
-      ? (s.videos || []).map(v => `
-          <a class="resource-card resource-video" href="${escHtml(v.url)}" target="_blank" rel="noopener">
-            <div class="res-icon res-icon-video">▶</div>
-            <div class="res-body">
-              <div class="res-title">${escHtml(v.title)} <span class="pill pill-muted" style="margin-left:6px;">${escHtml(v.platform || 'Bilibili')}</span></div>
-              <div class="res-desc">${escHtml(v.note || '')}</div>
-            </div>
-            <span class="btn btn-primary btn-xs">打开网课 ↗</span>
-          </a>
-        `).join('')
-      : `<div class="study-empty-video">本模块无需额外刷长网课，考前精读下方《复试纯概念速成手册》并刷完本站算法真题专项即可高效拿分。</div>`;
-
-    const docsHtml = (s.docs || []).map(d => `
-      <div class="resource-card resource-doc">
-        <a class="res-main-link" href="${escHtml(d.url)}" target="_blank" rel="noopener">
-          <div class="res-icon res-icon-pdf">PDF</div>
-          <div class="res-body">
-            <div class="res-title">
-              ${escHtml(d.title)}
-              ${d.tag ? `<span class="pill ${d.tag.includes('必看') ? 'pill-26' : ''}" style="margin-left:6px;">${escHtml(d.tag)}</span>` : ''}
-            </div>
-            <div class="res-meta">${escHtml(d.meta || '')}${d.desc ? ' · ' + escHtml(d.desc) : ''}</div>
-          </div>
-        </a>
-        <div class="res-actions">
-          <a class="btn btn-primary btn-xs" href="${escHtml(d.url)}" target="_blank" rel="noopener">在线查看</a>
-          <a class="btn btn-xs" href="${escHtml(d.url)}" download="${escHtml(d.downloadName || d.title + '.pdf')}">下载</a>
+    const hasVideos = (s.videos || []).length > 0;
+    const videosHtml = (s.videos || []).map(v => `
+      <a class="list-row resource-video" href="${escHtml(v.url)}" target="_blank" rel="noopener">
+        <div class="res-body">
+          <div class="res-title">${escHtml(v.title)}</div>
+          <div class="res-desc">${escHtml(v.platform || 'Bilibili')}${v.note ? ' · ' + escHtml(v.note) : ''}</div>
         </div>
-      </div>
+        <span class="row-chevron" aria-hidden="true">↗</span>
+      </a>
     `).join('');
+
+    const docsHtml = (s.docs || []).map(d => {
+      const isHighlight = d.tag && d.tag.includes('必看');
+      return `
+        <div class="list-row resource-doc">
+          <a class="res-main-link" href="${escHtml(d.url)}" target="_blank" rel="noopener">
+            <div class="res-body">
+              <div class="res-title">
+                <span>${escHtml(d.title)}</span>
+                ${isHighlight ? `<span class="tag-accent">${escHtml(d.tag)}</span>` : ''}
+              </div>
+              <div class="res-meta">${escHtml(d.meta || '')}${d.desc ? ' · ' + escHtml(d.desc) : ''}</div>
+            </div>
+          </a>
+          <div class="res-actions">
+            <a class="btn btn-ghost btn-xs" href="${escHtml(d.url)}" download="${escHtml(d.downloadName || d.title + '.pdf')}">下载</a>
+            <span class="row-chevron" aria-hidden="true">›</span>
+          </div>
+        </div>
+      `;
+    }).join('');
 
     root.innerHTML = `
       <div class="page-head">
-        <div>
-          <h1 class="page-title">${escHtml(s.name)} · 学习路线与资料</h1>
-          <p class="page-desc">${escHtml(s.scoreBadge)} · ${escHtml(s.priorityBadge)}</p>
+        <div class="page-head-inline">
+          <h1 class="page-title">${escHtml(s.name)}</h1>
+          <span class="meta-score">${escHtml(s.scoreBadge)}</span>
         </div>
-        <button class="btn btn-sm" id="btnBackStudy">← 返回基础学习</button>
+        <button class="btn btn-sm" id="btnBackStudy">← 返回</button>
       </div>
 
-      <div class="toolbar-card">
-        <div style="font-size:13.5px;color:var(--text-2);font-weight:600;">快速切换科目：</div>
-        <div class="segmented">${switchPills}</div>
-      </div>
+      <div class="sub-tabs">${switchPills}</div>
 
       <div class="study-section-card">
         <div class="study-sec-head">
-          <h2>一、怎么学（备考路线）</h2>
-          <span class="pill">${escHtml(s.scoreBadge)}</span>
+          <h2>学习路线</h2>
         </div>
         <div class="roadmap-list">${stepsHtml}</div>
         ${practiceBtnsHtml ? `<div class="study-prac-row">${practiceBtnsHtml}</div>` : ''}
       </div>
 
-      <div class="study-section-card">
+      ${hasVideos ? `
+      <div class="study-section-card study-list-card">
         <div class="study-sec-head">
-          <h2>二、推荐网课链接</h2>
-          <span class="pill pill-muted">点击新标签页播放</span>
+          <h2>网课 <span class="sec-cnt">${s.videos.length}</span></h2>
         </div>
-        <div class="resource-list">${videosHtml}</div>
+        <div class="list-group">${videosHtml}</div>
       </div>
+      ` : ''}
 
-      <div class="study-section-card">
+      <div class="study-section-card study-list-card">
         <div class="study-sec-head">
-          <h2>三、复习资料（点开即可在线查看）</h2>
-          <span class="pill pill-muted">共 ${(s.docs || []).length} 份 PDF</span>
+          <h2>复习资料 <span class="sec-cnt">${(s.docs || []).length}</span></h2>
         </div>
-        <div class="resource-list">${docsHtml}</div>
+        <div class="list-group">${docsHtml}</div>
       </div>
     `;
 
@@ -746,7 +705,7 @@
     const exChCount = exCh ? exCh.questions.length : 0;
 
     const switchPills = subjects.map(x => `
-      <button class="seg-btn ${x.id === subjMeta.id ? 'active' : ''}" data-study-switch="${escHtml(x.id)}">${escHtml(x.id === 'c_lang' ? 'C 语言' : x.name)}</button>
+      <button class="sub-tab ${x.id === subjMeta.id ? 'active' : ''}" data-study-switch="${escHtml(x.id)}">${escHtml(x.id === 'c_lang' ? 'C 语言' : x.name)}</button>
     `).join('');
 
     const chTabsHtml = chapters.map((c, idx) => `
@@ -768,17 +727,17 @@
       <div class="c-ex-card">
         <div class="c-ex-head">
           <div class="c-ex-title-wrap">
-            <span class="pill pill-26">${escHtml(ex.label)}</span>
-            ${ex.mergedNote ? `<span class="pill pill-merged">${escHtml(ex.mergedNote)}</span>` : ''}
+            <span class="c-ex-label">${escHtml(ex.label)}</span>
             <h3 class="c-ex-title">${escHtml(ex.title)}</h3>
+            ${ex.mergedNote ? `<span class="meta-inline">${escHtml(ex.mergedNote)}</span>` : ''}
           </div>
-          <span class="pill pill-muted">${(ex.testCases || []).length} 组验证样例</span>
+          <span class="meta-inline">${(ex.testCases || []).length} 组样例</span>
         </div>
         ${ex.desc ? `<p class="c-ex-desc">${escHtml(ex.desc)}</p>` : ''}
         <pre class="c-ex-code"><code>${escHtml(ex.code.trim())}</code></pre>
         ${ex.note ? `<div class="c-ex-note"><span class="expl-label lbl-idea">要点</span>${ex.note}</div>` : ''}
         <div class="c-ex-actions">
-          <button class="btn btn-primary btn-sm" data-run-cex="${globalIdx}">▶ 去编写并运行 ${escHtml(ex.label)}</button>
+          <button class="btn btn-primary btn-sm" data-run-cex="${globalIdx}">运行 ${escHtml(ex.label)}</button>
         </div>
       </div>
     `;
@@ -788,7 +747,7 @@
       return `
         <button class="c-sec-toc-link" data-jump-anchor="${escHtml(u.anchor)}">
           <span>${escHtml(u.title)}</span>
-          ${cnt ? `<span class="c-sec-toc-cnt">${cnt}例</span>` : ''}
+          ${cnt ? `<span class="c-sec-toc-cnt">${cnt}</span>` : ''}
         </button>
       `;
     }).join('');
@@ -801,15 +760,9 @@
         <div class="study-section-card c-unit-card" id="${escHtml(u.anchor)}">
           <div class="study-sec-head">
             <h2>${escHtml(u.title)}</h2>
-            <span class="pill ${uExs.length ? '' : 'pill-muted'}">${uExs.length ? `含 ${uExs.length} 道实操例题` : `第 ${ch.chNum} 章精要`}</span>
           </div>
           ${u.html ? `<div class="c-sec-body">${u.html}</div>` : ''}
-          ${uExs.length ? `
-            <div class="c-unit-examples">
-              <div class="c-unit-ex-label">本节配套例题（先读懂代码与要点，再点按钮编写并运行）：</div>
-              <div class="c-ex-list">${uExCardsHtml}</div>
-            </div>
-          ` : ''}
+          ${uExs.length ? `<div class="c-unit-examples"><div class="c-ex-list">${uExCardsHtml}</div></div>` : ''}
         </div>
       `;
     }).join('');
@@ -820,25 +773,22 @@
 
     root.innerHTML = `
       <div class="page-head">
-        <div>
-          <h1 class="page-title">${escHtml(book.title)}</h1>
-          <p class="page-desc">${escHtml(book.subtitle)}</p>
+        <div class="page-head-inline">
+          <h1 class="page-title">C 语言程序设计</h1>
+          <span class="meta-score">第 2～12 章 · 苏小红第 4 版</span>
         </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          ${sseUrl ? `<a class="btn btn-soft btn-sm" href="${escHtml(sseUrl)}" target="_blank" rel="noopener">哈工大 SSE 作业系统 ↗</a>` : ''}
-          <button class="btn btn-sm" id="btnBackStudyC">← 返回基础学习</button>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          ${sseUrl ? `<a class="text-link" href="${escHtml(sseUrl)}" target="_blank" rel="noopener">SSE 作业系统 ↗</a>` : ''}
+          <button class="btn btn-sm" id="btnBackStudyC">← 返回</button>
         </div>
       </div>
 
-      <div class="toolbar-card">
-        <div style="font-size:13.5px;color:var(--text-2);font-weight:600;">快速切换科目：</div>
-        <div class="segmented">${switchPills}</div>
-      </div>
+      <div class="sub-tabs">${switchPills}</div>
 
       <div class="c-chapter-nav-card">
         <div class="c-chapter-nav-head">
-          <span class="c-chapter-nav-label">教材章节（第 2～12 章）：</span>
-          <button class="btn btn-soft btn-xs" id="btnGoAllCEx">查看全部 C 语言课后题目录（88 题） →</button>
+          <span class="c-chapter-nav-label">章节</span>
+          <button class="text-link-btn" id="btnGoAllCEx">全部课后题 (88) ›</button>
         </div>
         <div class="c-chapter-tabs">${chTabsHtml}</div>
       </div>
@@ -846,13 +796,13 @@
       <div class="c-ch-banner">
         <div>
           <div class="c-ch-banner-title">${escHtml(ch.title)}</div>
-          <div class="c-ch-banner-sub">${escHtml(ch.subtitle)} · 共 ${units.length} 节 · ${chapterExamples.length} 道可运行实操例题</div>
+          <div class="c-ch-banner-sub">${units.length} 节 · ${chapterExamples.length} 道可运行例题</div>
         </div>
-        ${exCh ? `<button class="btn btn-primary btn-sm" id="btnTopJumpEx">直达本章课后题（${exChCount} 题） →</button>` : ''}
+        ${exCh ? `<button class="btn btn-soft btn-sm" id="btnTopJumpEx">本章课后题 (${exChCount}) →</button>` : ''}
       </div>
 
       <div class="c-sec-toc">
-        <span class="c-sec-toc-title">本章小节导航：</span>
+        <span class="c-sec-toc-title">小节</span>
         <div class="c-sec-toc-list">${secTocHtml}</div>
       </div>
 
@@ -860,12 +810,12 @@
 
       <div class="c-ch-footer-cta">
         <div class="c-ch-cta-info">
-          <div class="c-ch-cta-title">第 ${ch.chNum} 章知识点学完了？趁热打铁刷本章课后题！</div>
-          <div class="c-ch-cta-desc">已同步收录教材《习题 ${ch.chNum}》中的全部编程题与改错题（共 ${exChCount} 题），支持在线/离线 C 编译与样例自动评测。</div>
+          <div class="c-ch-cta-title">第 ${ch.chNum} 章课后题</div>
+          <div class="c-ch-cta-desc">教材《习题 ${ch.chNum}》编程与改错题，共 ${exChCount} 题</div>
         </div>
         <div class="c-ch-cta-btns">
-          ${exCh ? `<button class="btn btn-primary" id="btnBottomJumpEx">去刷第 ${ch.chNum} 章课后题（${exChCount} 题） →</button>` : ''}
-          ${exCh ? `<button class="btn btn-soft" id="btnBottomReciteEx">看本章参考代码</button>` : ''}
+          ${exCh ? `<button class="btn btn-primary btn-sm" id="btnBottomJumpEx">刷第 ${ch.chNum} 章课后题（${exChCount} 题）</button>` : ''}
+          ${exCh ? `<button class="btn btn-sm" id="btnBottomReciteEx">参考代码</button>` : ''}
         </div>
       </div>
 
@@ -997,55 +947,36 @@
         if (store.done[q.uid] === 'correct') sOk++;
       }));
       const pct = sTot ? Math.round((sOk * 100) / sTot) : 0;
-      const metaPill = s.flat
-        ? `${s.highlightPill ? `<span class="pill pill-26">${escHtml(s.highlightPill)}</span>` : ''}<span class="pill">${sTot} 题</span>`
-        : `${s.highlightPill ? `<span class="pill pill-26">${escHtml(s.highlightPill)}</span>` : ''}<span class="pill">${s.chapters.length} 章节 · ${sTot} 题</span>`;
-      const flatBtns = s.flat ? `
-          <div class="subject-flat-actions">
-            <button class="btn btn-primary btn-sm" data-flat-subj="${s.id}" data-flat-mode="practice">做题模式</button>
-            <button class="btn btn-soft btn-sm" data-flat-subj="${s.id}" data-flat-mode="recite">背题模式</button>
-          </div>` : '';
+      const showSpecialTag = s.highlightPill && s.highlightPill.includes('26');
+      const countText = s.flat ? `${sTot} 题` : `${s.chapters.length} 章 · ${sTot} 题`;
+      const progressText = sOk > 0 ? `已掌握 ${sOk} / ${sTot}` : `${sTot} 题`;
       cardsHtml += `
         <div class="subject-card" data-subj="${s.id}">
           <div class="subject-top">
-            <div class="subject-name">${escHtml(s.name)}</div>
-            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">${metaPill}</div>
+            <div class="subject-name-wrap">
+              <div class="subject-name">${escHtml(s.name)}</div>
+              ${showSpecialTag ? `<span class="tag-accent">${escHtml(s.highlightPill)}</span>` : ''}
+            </div>
+            <span class="meta-score">${countText}</span>
           </div>
           <p class="subject-desc">${escHtml(s.desc)}</p>
-          <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+          ${sOk > 0 ? `<div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>` : ''}
           <div class="subject-foot">
-            <span>已掌握 ${sOk} / ${sTot} 题</span>
-            <span>进度 ${pct}%</span>
+            <span>${sOk > 0 ? `${progressText}（${pct}%）` : (s.flat ? '点击开始做题' : '按章节练习')}</span>
+            <div class="subject-foot-right">
+              ${s.flat ? `<button class="btn btn-ghost btn-xs" data-flat-subj="${s.id}" data-flat-mode="recite">背题</button>` : ''}
+              <span class="row-chevron" aria-hidden="true">›</span>
+            </div>
           </div>
-          ${flatBtns}
         </div>
       `;
     });
 
     root.innerHTML = `
       <div class="page-head">
-        <div>
-          <h1 class="page-title">MOOC 与真题专项刷题</h1>
-          <p class="page-desc">数据库、集合论、图论与近世代数按章节精刷；数理逻辑、算法、逻辑分析与 C 语言代码题按历年真题汇编直刷</p>
-        </div>
-      </div>
-
-      <div class="stats-strip">
-        <div class="stat-card">
-          <div class="stat-label">MOOC / 教材章节题</div>
-          <div class="stat-val">${theoryQ}<span>题</span></div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-label">真题专项汇编</div>
-          <div class="stat-val">${flatQ}<span>题</span></div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-label">历年机试真题</div>
-          <div class="stat-val">${examYears}<span>套</span></div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-label">错题 / 收藏</div>
-          <div class="stat-val">${mCnt}<span>/</span>${fCnt}</div>
+        <div class="page-head-inline">
+          <h1 class="page-title">MOOC 练习</h1>
+          <span class="meta-score">共 ${theoryQ + flatQ} 题 · ${examYears} 套真题</span>
         </div>
       </div>
 
@@ -1110,48 +1041,43 @@
       const ok = ch.questions.filter(q => store.done[q.uid] === 'correct').length;
       const pct = tot ? Math.round((ok * 100) / tot) : 0;
       chapHtml += `
-        <div class="chapter-card">
-          <div class="chapter-head">
+        <div class="list-row chapter-card" data-act="practice" data-ci="${idx}">
+          <div class="chapter-row-main">
             <div class="chapter-title">${escHtml(ch.title)}</div>
-            <span class="pill pill-muted">${tot} 题</span>
+            <div class="chapter-meta">${ok > 0 ? `已掌握 ${ok} / ${tot} 题（${pct}%）` : `${tot} 题`}</div>
           </div>
-          <div class="chapter-meta">已掌握 ${ok} / ${tot} 题（${pct}%）</div>
-          <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
           <div class="chapter-actions">
-            <button class="btn btn-primary btn-sm" data-act="practice" data-ci="${idx}">做题模式</button>
-            <button class="btn btn-soft btn-sm" data-act="recite" data-ci="${idx}">背题模式</button>
+            <button class="btn btn-ghost btn-xs" data-act="recite" data-ci="${idx}">背题</button>
+            <span class="row-chevron" aria-hidden="true">›</span>
           </div>
         </div>
       `;
     });
 
-    const chapDesc = subjKey === 'c_textbook'
-      ? `共 ${bank.chapters.length} 个章节（第 2～12 章）、${allSubjQs.length} 道教材课后编程题与改错题，支持在线/离线 C 编译评测`
-      : `共 ${bank.chapters.length} 个章节、${allSubjQs.length} 道客观题，每章不少于 5 题`;
-
     root.innerHTML = `
       <div class="page-head">
-        <div>
-          <h1 class="page-title">${escHtml(bank.name)} · 章节练习</h1>
-          <p class="page-desc">${chapDesc}</p>
+        <div class="page-head-inline">
+          <h1 class="page-title">${escHtml(bank.name)}</h1>
+          <span class="meta-score">${bank.chapters.length} 章 · ${allSubjQs.length} 题</span>
         </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          ${subjKey === 'c_textbook' ? `<button class="btn btn-sm" id="btnJumpCStudy">📖 返回 C 语言教材精讲</button>` : ''}
-          <button class="btn btn-sm" id="btnBackMooc">← 返回科目列表</button>
-          <button class="btn btn-primary btn-sm" id="btnAllPractice">全科刷题</button>
-          <button class="btn btn-soft btn-sm" id="btnAllRecite">全科背题</button>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          ${subjKey === 'c_textbook' ? `<button class="btn btn-sm" id="btnJumpCStudy">教材精讲</button>` : ''}
+          <button class="btn btn-sm" id="btnBackMooc">← 返回</button>
         </div>
       </div>
 
-      <div class="toolbar-card">
-        <div style="font-size:13.5px;color:var(--text-2);font-weight:600;">出题顺序设置：</div>
+      <div class="inline-bar">
         <div class="segmented">
-          <button class="seg-btn ${ui.orderMode === 'seq' ? 'active' : ''}" data-ord="seq">顺序刷题</button>
-          <button class="seg-btn ${ui.orderMode === 'random' ? 'active' : ''}" data-ord="random">随机刷题</button>
+          <button class="seg-btn ${ui.orderMode === 'seq' ? 'active' : ''}" data-ord="seq">按顺序</button>
+          <button class="seg-btn ${ui.orderMode === 'random' ? 'active' : ''}" data-ord="random">随机</button>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-primary btn-sm" id="btnAllPractice">全科练习</button>
+          <button class="btn btn-sm" id="btnAllRecite">全科背题</button>
         </div>
       </div>
 
-      <div class="chapter-grid">${chapHtml}</div>
+      <div class="list-group-card"><div class="list-group">${chapHtml}</div></div>
     `;
 
     document.getElementById('btnBackMooc').onclick = () => {
@@ -1196,18 +1122,26 @@
       };
     });
 
+    const openChapter = (ci, mode) => {
+      const ch = bank.chapters[ci];
+      if (!ch) return;
+      startSession({
+        mode,
+        title: `${bank.name} · ${ch.title}`,
+        subtitle: ui.orderMode === 'random' ? '随机顺序' : '按题号顺序',
+        questions: ch.questions,
+        orderMode: ui.orderMode,
+        backFn: () => { ui.view = 'chapters'; render(); }
+      });
+    };
+
+    root.querySelectorAll('.chapter-card').forEach(row => {
+      row.onclick = () => openChapter(Number(row.dataset.ci), 'practice');
+    });
     root.querySelectorAll('.chapter-actions button').forEach(btn => {
-      btn.onclick = () => {
-        const ci = Number(btn.dataset.ci);
-        const ch = bank.chapters[ci];
-        startSession({
-          mode: btn.dataset.act,
-          title: `${bank.name} · ${ch.title}`,
-          subtitle: ui.orderMode === 'random' ? '随机顺序' : '按题号顺序',
-          questions: ch.questions,
-          orderMode: ui.orderMode,
-          backFn: () => { ui.view = 'chapters'; render(); }
-        });
+      btn.onclick = e => {
+        e.stopPropagation();
+        openChapter(Number(btn.dataset.ci), btn.dataset.act);
       };
     });
   }
@@ -1226,21 +1160,20 @@
       const hist = store.examHistory[yr];
 
       cardsHtml += `
-        <div class="exam-card">
+        <div class="exam-card" data-exam-card="${yr}">
           <div class="exam-year-row">
-            <div class="exam-year-title">${yr} 年机试真题</div>
-            <span class="pill">${totPts} 分</span>
+            <div class="exam-year-title">${yr} 年</div>
+            <span class="meta-score">${totPts} 分</span>
           </div>
           <div class="exam-meta-list">
-            <span>客观题 ${objQs.length} 题</span>
-            <span>编程/改错 ${codeQs.length} 题</span>
-            ${simCnt > 0 ? `<span class="pill pill-sim">含 ${simCnt} 题考点模拟补足</span>` : `<span class="pill pill-muted">原卷完整</span>`}
+            <span>客观 ${objQs.length} · 编程 ${codeQs.length}</span>
+            ${simCnt > 0 ? `<span class="tag-warn">含 ${simCnt} 题模拟补足</span>` : ''}
           </div>
-          ${hist ? `<div class="exam-best">历史最高模考：<strong>${hist.bestScore} / ${hist.totalScore} 分</strong>（最近 ${hist.lastDate}）</div>` : ''}
+          ${hist ? `<div class="exam-best">最高 ${hist.bestScore} / ${hist.totalScore} 分 · ${hist.lastDate}</div>` : ''}
           <div class="exam-btns">
-            <button class="btn btn-soft btn-sm" data-yr="${yr}" data-mode="practice">做题模式</button>
-            <button class="btn btn-primary btn-sm" data-yr="${yr}" data-mode="exam">考试模式</button>
-            <button class="btn btn-sm" data-yr="${yr}" data-mode="recite">背题模式</button>
+            <button class="btn btn-primary btn-sm" data-yr="${yr}" data-mode="exam">模考</button>
+            <button class="btn btn-sm" data-yr="${yr}" data-mode="practice">练习</button>
+            <button class="btn btn-ghost btn-sm" data-yr="${yr}" data-mode="recite">背题</button>
           </div>
         </div>
       `;
@@ -1248,19 +1181,13 @@
 
     root.innerHTML = `
       <div class="page-head">
-        <div>
-          <h1 class="page-title">哈工大历年计算机复试机试真题（${years.length} 套）</h1>
-          <p class="page-desc">考试模式含左上角 2 小时倒计时、交卷统一阅卷与 C 语言在线/离线编译评测（每道编程题配备 3 组验证测试样例）</p>
+        <div class="page-head-inline">
+          <h1 class="page-title">历年真题</h1>
+          <span class="meta-score">${years[years.length - 1]}–${years[0]} 共 ${years.length} 套</span>
         </div>
-      </div>
-
-      <div class="toolbar-card">
-        <div style="font-size:13.5px;color:var(--text-2);">
-          做题 / 背题模式顺序（考试模式固定按原卷顺序）：
-        </div>
-        <div class="segmented">
-          <button class="seg-btn ${ui.orderMode === 'seq' ? 'active' : ''}" data-ord="seq">按卷面顺序</button>
-          <button class="seg-btn ${ui.orderMode === 'random' ? 'active' : ''}" data-ord="random">随机乱序</button>
+        <div class="segmented" title="练习/背题模式顺序（模考固定原卷顺序）">
+          <button class="seg-btn ${ui.orderMode === 'seq' ? 'active' : ''}" data-ord="seq">卷面顺序</button>
+          <button class="seg-btn ${ui.orderMode === 'random' ? 'active' : ''}" data-ord="random">随机顺序</button>
         </div>
       </div>
 
@@ -1308,37 +1235,37 @@
 
     let listHtml = '';
     if (!filteredUids.length) {
-      listHtml = `<div class="nb-empty">${ui.notebookSub === 'mistakes' ? '目前还没有错题记录，去刷题检验一下吧！' : '还没有收藏的题目，做题显示答案或背题时点击“收藏题目”即可收录。'}</div>`;
+      listHtml = `<div class="nb-empty">${ui.notebookSub === 'mistakes' ? '暂无错题记录' : '暂无收藏题目'}</div>`;
     } else {
-      filteredUids.forEach((uid, idx) => {
+      const rows = filteredUids.map((uid, idx) => {
         const q = Q_INDEX[uid];
         const mInfo = store.mistakes[uid];
-        listHtml += `
-          <div class="nb-card">
+        return `
+          <div class="list-row nb-card" data-nb-open="${idx}">
             <div class="nb-info">
-              <div class="q-badges">
-                <span class="pill pill-muted">${escHtml(q.sourceLabel)}</span>
-                <span class="pill">${typeLabel(q.type)}</span>
-                ${q.customBadge ? `<span class="pill pill-26">${escHtml(q.customBadge)}</span>` : ''}
-                ${q.isSimulated ? `<span class="pill pill-sim">非真题原题</span>` : ''}
-                ${ui.notebookSub === 'mistakes' && mInfo ? `<span class="pill" style="background:var(--err-bg);color:var(--err);border-color:var(--err-border);">错 ${mInfo.count} 次</span>` : ''}
+              <div class="nb-meta-line">
+                <span class="meta-inline">${escHtml(q.sourceLabel)} · ${typeLabel(q.type)}</span>
+                ${q.customBadge ? `<span class="tag-accent">${escHtml(q.customBadge)}</span>` : ''}
+                ${q.isSimulated ? `<span class="tag-warn">非真题原题</span>` : ''}
+                ${ui.notebookSub === 'mistakes' && mInfo ? `<span class="tag-err">错 ${mInfo.count} 次</span>` : ''}
               </div>
               <div class="nb-stem">${idx + 1}. ${escHtml(stripHtml(q.stem))}</div>
             </div>
-            <div style="display:flex;gap:6px;flex-shrink:0;">
-              <button class="btn btn-soft btn-xs" data-nb-open="${idx}">查看 / 重做</button>
-              <button class="btn btn-outline-danger btn-xs" data-nb-del="${escHtml(uid)}">移除</button>
+            <div class="nb-row-actions">
+              <button class="btn btn-ghost-danger btn-xs" data-nb-del="${escHtml(uid)}">移除</button>
+              <span class="row-chevron" aria-hidden="true">›</span>
             </div>
           </div>
         `;
-      });
+      }).join('');
+      listHtml = `<div class="list-group-card"><div class="list-group">${rows}</div></div>`;
     }
 
     root.innerHTML = `
       <div class="page-head">
-        <div>
-          <h1 class="page-title">错题本与收藏本</h1>
-          <p class="page-desc">数据自动保存在当前浏览器本地，无需登录；支持导出 JSON 备份防丢失</p>
+        <div class="page-head-inline">
+          <h1 class="page-title">错题与收藏</h1>
+          <span class="meta-score">本地保存</span>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button class="btn btn-sm" id="btnExportData">导出备份</button>
@@ -1347,11 +1274,11 @@
         </div>
       </div>
 
-      <div class="toolbar-card">
+      <div class="inline-bar">
         <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
           <div class="segmented">
-            <button class="seg-btn ${ui.notebookSub === 'mistakes' ? 'active' : ''}" data-nbsub="mistakes">错题本 (${mistakeUids.length})</button>
-            <button class="seg-btn ${ui.notebookSub === 'favorites' ? 'active' : ''}" data-nbsub="favorites">我的收藏 (${favUids.length})</button>
+            <button class="seg-btn ${ui.notebookSub === 'mistakes' ? 'active' : ''}" data-nbsub="mistakes">错题 (${mistakeUids.length})</button>
+            <button class="seg-btn ${ui.notebookSub === 'favorites' ? 'active' : ''}" data-nbsub="favorites">收藏 (${favUids.length})</button>
           </div>
           <select class="engine-select" id="nbFilterSel" style="padding:5px 10px;font-size:13px;">
             <option value="all" ${ui.notebookFilter === 'all' ? 'selected' : ''}>全部来源</option>
@@ -1369,9 +1296,9 @@
           </select>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button class="btn btn-primary btn-sm" id="btnNbPractice" ${filteredUids.length ? '' : 'disabled'}>刷当前列表 (${filteredUids.length})</button>
-          <button class="btn btn-soft btn-sm" id="btnNbRecite" ${filteredUids.length ? '' : 'disabled'}>背题模式</button>
-          ${ui.notebookSub === 'mistakes' && mistakeUids.length ? `<button class="btn btn-outline-danger btn-sm" id="btnClearMistakes">清空错题</button>` : ''}
+          <button class="btn btn-primary btn-sm" id="btnNbPractice" ${filteredUids.length ? '' : 'disabled'}>练习 (${filteredUids.length})</button>
+          <button class="btn btn-sm" id="btnNbRecite" ${filteredUids.length ? '' : 'disabled'}>背题</button>
+          ${ui.notebookSub === 'mistakes' && mistakeUids.length ? `<button class="btn btn-ghost-danger btn-sm" id="btnClearMistakes">清空</button>` : ''}
         </div>
       </div>
 
@@ -1427,7 +1354,8 @@
     });
 
     root.querySelectorAll('[data-nb-del]').forEach(btn => {
-      btn.onclick = () => {
+      btn.onclick = e => {
+        e.stopPropagation();
         const uid = btn.dataset.nbDel;
         if (ui.notebookSub === 'mistakes') removeMistake(uid);
         else toggleFav(uid);
@@ -1729,12 +1657,10 @@
         <div class="q-meta-bar">
           <div class="q-badges">
             <span class="q-num-badge">第 ${s.index + 1} 题</span>
-            <span class="pill">${typeLabel(q.type)}</span>
-            ${q.score ? `<span class="pill pill-muted">${q.score} 分</span>` : ''}
-            ${q.subject ? `<span class="pill pill-muted">${escHtml(q.subject)}</span>` : ''}
-            ${q.isSimulated ? `<span class="pill pill-sim">非真题原题</span>` : ''}
+            <span class="meta-inline">${typeLabel(q.type)}${q.score ? ` · ${q.score} 分` : ''}${q.subject ? ` · ${escHtml(q.subject)}` : ''}</span>
+            ${q.isSimulated ? `<span class="tag-warn">非真题原题</span>` : ''}
           </div>
-          <span style="font-size:12.5px;color:var(--muted);">${escHtml(q.sourceLabel || '')}</span>
+          <span class="meta-inline">${escHtml(q.sourceLabel || '')}</span>
         </div>
 
         <div class="q-stem-body">${q.stem}</div>
@@ -1803,12 +1729,11 @@
         <div class="q-meta-bar">
           <div class="q-badges">
             <span class="q-num-badge">第 ${s.index + 1} 题</span>
-            <span class="pill">${typeLabel(q.type)}</span>
-            ${q.score ? `<span class="pill pill-muted">${q.score} 分</span>` : ''}
-            ${q.customBadge ? `<span class="pill pill-26">${escHtml(q.customBadge)}</span>` : ''}
-            ${q.isSimulated ? `<span class="pill pill-sim">非真题原题</span>` : ''}
+            <span class="meta-inline">${typeLabel(q.type)}${q.score ? ` · ${q.score} 分` : ''}</span>
+            ${q.customBadge ? `<span class="tag-accent">${escHtml(q.customBadge)}</span>` : ''}
+            ${q.isSimulated ? `<span class="tag-warn">非真题原题</span>` : ''}
           </div>
-          <span style="font-size:12.5px;color:var(--muted);">${escHtml(q.sourceLabel || '')}</span>
+          <span class="meta-inline">${escHtml(q.sourceLabel || '')}</span>
         </div>
 
         <div class="q-stem-body">${q.stem}</div>
@@ -1817,18 +1742,18 @@
         <div class="code-workspace">
           <div class="code-toolbar">
             <div class="code-toolbar-title">
-              <span>C 语言代码编辑区</span>
+              <span>C 代码</span>
               <select class="engine-select" id="engineSelect" title="选择 C 语言执行引擎">
-                <option value="auto" ${ui.cEngine === 'auto' ? 'selected' : ''}>自动（优先在线 GCC 14.2，断网切离线引擎）</option>
-                <option value="online" ${ui.cEngine === 'online' ? 'selected' : ''}>在线 GCC 14.2（支持全部 C99/指针/链表）</option>
-                <option value="offline" ${ui.cEngine === 'offline' ? 'selected' : ''}>离线内置 JSCPP（无需联网，秒级运行）</option>
+                <option value="auto" ${ui.cEngine === 'auto' ? 'selected' : ''}>自动（在线 GCC / 离线）</option>
+                <option value="online" ${ui.cEngine === 'online' ? 'selected' : ''}>在线 GCC 14.2</option>
+                <option value="offline" ${ui.cEngine === 'offline' ? 'selected' : ''}>离线 JSCPP</option>
               </select>
             </div>
             <div style="display:flex;gap:6px;flex-wrap:wrap;">
-              ${q.isTextbookExample && q.referenceCode ? `<button class="btn btn-soft btn-xs" id="btnFillExampleCode">填入教材例题代码</button>` : ''}
-              <button class="btn btn-xs" id="btnResetCode">恢复初始模板</button>
-              <button class="btn btn-primary btn-xs" id="btnRunCustom" ${s.runningCode ? 'disabled' : ''}>${s.runningCode ? '运行中…' : '▶ 运行自定义输入'}</button>
-              <button class="btn btn-soft btn-xs" id="btnRunAllTC" ${s.runningCode ? 'disabled' : ''}>${s.runningCode ? '评测中…' : `✓ 一键评测 ${tcs.length} 组样例`}</button>
+              ${q.isTextbookExample && q.referenceCode ? `<button class="btn btn-soft btn-xs" id="btnFillExampleCode">填入例题代码</button>` : ''}
+              <button class="btn btn-xs" id="btnResetCode">重置</button>
+              <button class="btn btn-primary btn-xs" id="btnRunCustom" ${s.runningCode ? 'disabled' : ''}>${s.runningCode ? '运行中…' : '运行'}</button>
+              <button class="btn btn-soft btn-xs" id="btnRunAllTC" ${s.runningCode ? 'disabled' : ''}>${s.runningCode ? '评测中…' : `评测 ${tcs.length} 组样例`}</button>
             </div>
           </div>
 

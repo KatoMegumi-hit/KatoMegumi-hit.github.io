@@ -7,17 +7,14 @@
   <link rel="icon" type="image/png" sizes="192x192" href="assets/favicon.png?v=4">
   <link rel="shortcut icon" href="favicon.ico?v=4">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=4">
-  <link rel="stylesheet" href="assets/style.css?v=11">
+  <link rel="stylesheet" href="assets/style.css?v=12">
 </head>
 <body>
   <header class="topbar" id="topbar">
     <div class="topbar-inner">
       <div class="brand" id="brandHome" title="返回首页">
-        <img class="brand-avatar" src="assets/favicon.png?v=4" alt="哈工大机试刷题库">
-        <div class="brand-text">
-          <div class="brand-title">哈工大计算机复试机试刷题库</div>
-          <div class="brand-sub">MOOC 专项 · 历年真题 · 错题收藏</div>
-        </div>
+        <img class="brand-avatar" src="assets/favicon.png?v=4" width="32" height="32" alt="哈工大机试刷题库">
+        <div class="brand-title">哈工大机试刷题库</div>
       </div>
 
       <div class="exam-timer-bar hidden" id="examTimerBar">
@@ -41,7 +38,17 @@
   </header>
 
   <main class="main-container" id="appRoot">
-    <div class="loading-box">正在加载题库数据…</div>
+    <div class="skel-wrap" aria-hidden="true">
+      <div class="skel-bar" style="width:120px;height:26px;margin-bottom:16px;"></div>
+      <div class="skel-card" style="height:44px;margin-bottom:18px;"></div>
+      <div class="skel-card" style="height:108px;margin-bottom:14px;"></div>
+      <div class="skel-grid-2">
+        <div class="skel-card" style="height:108px;"></div>
+        <div class="skel-card" style="height:108px;"></div>
+        <div class="skel-card" style="height:108px;"></div>
+        <div class="skel-card" style="height:108px;"></div>
+      </div>
+    </div>
   </main>
 
   <div class="modal-backdrop hidden" id="modalBackdrop">
@@ -59,7 +66,7 @@
   </script>
   <script src="assets/jscpp.bundle.js?v=3"></script>
   <script src="assets/c_runner.js?v=3"></script>
-  <script src="data/study_guide.js?v=11"></script>
+  <script src="data/study_guide.js?v=12"></script>
   <script src="data/study_c.js?v=2"></script>
   <script src="data/mooc_db.js?v=5"></script>
   <script src="data/mooc_set.js?v=5"></script>
@@ -70,6 +77,6 @@
   <script src="data/mooc_code.js?v=6"></script>
   <script src="data/exams_2011_2016.js?v=5"></script>
   <script src="data/exams_2017_2025.js?v=5"></script>
-  <script src="assets/app.js?v=10"></script>
+  <script src="assets/app.js?v=11"></script>
 </body>
 </html>
