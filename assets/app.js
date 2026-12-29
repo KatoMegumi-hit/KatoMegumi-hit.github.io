@@ -478,6 +478,7 @@
       renderWorkspace(root);
       return;
     }
+    if (window.AITutor) window.AITutor.close();
     if (ui.tab === 'study') {
       if (ui.view === 'study_detail' && ui.studySubject) {
         renderStudyDetail(root, ui.studySubject);
@@ -1497,6 +1498,7 @@
 
     // Top crumb bar inside stage
     const showModeSwitch = !isExam;
+    const canAskAI = !isExam || isExamDone;
     const stageTopHtml = `
       <div class="stage-topbar">
         <div class="stage-crumb">
@@ -1510,6 +1512,7 @@
               <button class="seg-btn ${s.mode === 'recite' ? 'active' : ''}" data-switch-mode="recite">背题模式</button>
             </div>
           ` : ''}
+          ${canAskAI ? `<button class="btn btn-soft btn-xs" id="btnOpenTutorTop">AI 讲题</button>` : ''}
           <button class="btn btn-xs btn-star ${isFav(q.uid) ? 'starred' : ''}" id="btnTopFav">
             ${isFav(q.uid) ? '★ 已收藏' : '☆ 收藏'}
           </button>
@@ -1533,7 +1536,18 @@
       </div>
     `;
 
-    bindWorkspaceEvents(root, s, q, isConfirmed);
+    const tutorCtx = {
+      userAns: isCodingType(q.type) ? '' : normalizeAns(q, s.selected[q.uid]),
+      codeDraft: s.codeDrafts[q.uid] || '',
+      customOut: s.customOutputs[q.uid] || null,
+      tcRes: s.tcResults[q.uid] || null
+    };
+    if (window.AITutor) {
+      if (!canAskAI) window.AITutor.close();
+      else window.AITutor.syncQuestion(q, tutorCtx);
+    }
+
+    bindWorkspaceEvents(root, s, q, isConfirmed, tutorCtx);
   }
 
   function renderExplanationBox(q, verdictHtml, includeRefCode) {
@@ -1570,9 +1584,12 @@
             ${verdictHtml}
             ${ansDisplay ? `<span>正确答案：<strong style="color:var(--primary);">${escHtml(ansDisplay)}</strong></span>` : ''}
           </div>
-          <button class="btn btn-xs btn-star ${starred ? 'starred' : ''}" data-fav-btn="1">
-            ${starred ? '★ 已收藏本题' : '☆ 收藏题目'}
-          </button>
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <button class="btn btn-soft btn-xs" data-open-tutor="1">看不懂？问 AI</button>
+            <button class="btn btn-xs btn-star ${starred ? 'starred' : ''}" data-fav-btn="1">
+              ${starred ? '★ 已收藏本题' : '☆ 收藏题目'}
+            </button>
+          </div>
         </div>
         ${mainExplHtml}
         ${kp.length ? `
@@ -1797,7 +1814,20 @@
   }
 
   /* ================= Event Binding ================= */
-  function bindWorkspaceEvents(root, s, q, isConfirmed) {
+  function bindWorkspaceEvents(root, s, q, isConfirmed, tutorCtx) {
+    const openTutor = () => {
+      if (!window.AITutor) return;
+      const freshCtx = Object.assign({}, tutorCtx || {}, {
+        codeDraft: s.codeDrafts[q.uid] || '',
+        customOut: s.customOutputs[q.uid] || null,
+        tcRes: s.tcResults[q.uid] || null
+      });
+      window.AITutor.open(q, freshCtx);
+    };
+    const topTutorBtn = document.getElementById('btnOpenTutorTop');
+    if (topTutorBtn) topTutorBtn.onclick = openTutor;
+    root.querySelectorAll('[data-open-tutor]').forEach(btn => { btn.onclick = openTutor; });
+
     // Sidebar jumps
     root.querySelectorAll('[data-jump]').forEach(btn => {
       btn.onclick = () => {
