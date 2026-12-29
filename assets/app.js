@@ -124,6 +124,7 @@
         getCBookExamples(ch).forEach(ex => {
           const uid = `cex:${ex.id}`;
           const mergeTag = ex.mergedNote ? ` <span class="meta-inline">（${escHtml(ex.mergedNote)}）</span>` : '';
+          const stemBody = ex.stemHtml || (ex.desc ? `<p>${escHtml(ex.desc)}</p>` : '');
           Q_INDEX[uid] = {
             uid,
             id: ex.id,
@@ -134,7 +135,7 @@
             subjectKey: 'c_textbook',
             subjectName: 'C 语言教材例题',
             sourceLabel: `C语言教材 · ${ch.title} · ${ex.label}`,
-            stem: `<p><strong>【${escHtml(ex.label)}】${escHtml(ex.title)}</strong>${mergeTag}</p>${ex.desc ? `<p>${escHtml(ex.desc)}</p>` : ''}`,
+            stem: `<p><strong>【${escHtml(ex.label)}】${escHtml(ex.title)}</strong>${mergeTag}</p>${stemBody}`,
             starterCode: ex.starterCode || '#include <stdio.h>\n\nint main(void) {\n    \n    return 0;\n}\n',
             referenceCode: ex.code,
             testCases: ex.testCases || [],
@@ -336,7 +337,7 @@
   }
 
   /* ================= Session Creation ================= */
-  function startSession({ mode, title, subtitle, questions, backFn, examYear, orderMode }) {
+  function startSession({ mode, title, subtitle, questions, backFn, examYear, orderMode, lastItemAction }) {
     stopExamTimer();
     const list = (orderMode === 'random' && mode !== 'exam') ? shuffle(questions) : questions.slice();
     if (!list.length) {
@@ -362,6 +363,7 @@
       origQuestions: questions.slice(),
       index: 0,
       backFn,
+      lastItemAction: lastItemAction || null,
       examYear: examYear || null,
       orderMode: orderMode || 'seq',
       selected: {},      // uid -> string (single/boolean/fill) or array (multiple)
@@ -516,7 +518,7 @@
         const exCnt = window.STUDY_C_BOOK.chapters.reduce((a, c) => a + getCBookExamples(c).length, 0);
         const tbBank = window.MOOC_BANKS && window.MOOC_BANKS.c_textbook;
         const tbCnt = tbBank ? tbBank.chapters.reduce((a, c) => a + c.questions.length, 0) : 0;
-        countMeta = `${chCnt} 章精讲 · ${exCnt} 道教材例题 · ${tbCnt} 道课后题`;
+        countMeta = `${chCnt} 章 · ${exCnt} 道教材例题 · ${tbCnt} 道课后题`;
       }
       return `
         <div class="study-card ${s.featured ? 'study-card-featured' : ''}" data-study-subj="${escHtml(s.id)}">
@@ -699,139 +701,71 @@
   function renderStudyCBook(root, subjMeta, subjects) {
     const book = window.STUDY_C_BOOK;
     const chapters = book.chapters || [];
-    if (ui.studyCChapter < 0 || ui.studyCChapter >= chapters.length) ui.studyCChapter = 0;
-    const ch = chapters[ui.studyCChapter];
     const tbBank = window.MOOC_BANKS && window.MOOC_BANKS.c_textbook;
-    const exCh = tbBank ? tbBank.chapters.find(c => c.id === ch.exChapterId) : null;
-    const exChCount = exCh ? exCh.questions.length : 0;
+    const totalExCnt = chapters.reduce((acc, c) => acc + getCBookExamples(c).length, 0);
+    const totalTbCnt = tbBank ? tbBank.chapters.reduce((acc, c) => acc + c.questions.length, 0) : 0;
 
     const switchPills = subjects.map(x => `
       <button class="sub-tab ${x.id === subjMeta.id ? 'active' : ''}" data-study-switch="${escHtml(x.id)}">${escHtml(x.id === 'c_lang' ? 'C 语言' : x.name)}</button>
     `).join('');
 
-    const chTabsHtml = chapters.map((c, idx) => `
-      <button class="c-ch-tab ${idx === ui.studyCChapter ? 'active' : ''}" data-c-ch="${idx}">
-        <span class="c-ch-num">第${c.chNum}章</span>
-        <span class="c-ch-name">${escHtml(c.title.replace(/^第\s*\d+\s*章\s*/, ''))}</span>
-      </button>
-    `).join('');
-
-    const chapterExamples = getCBookExamples(ch);
-    const units = Array.isArray(ch.units)
-      ? ch.units
-      : [
-          ...(ch.sections || []).map((sec, idx) => ({ anchor: `s${ch.chNum}-${idx + 1}`, title: sec.title, html: sec.html, examples: [] })),
-          { anchor: `s${ch.chNum}-ex`, title: '教材经典例题', html: '', examples: ch.examples || [] }
-        ];
-
-    const renderExCard = (ex, globalIdx) => `
-      <div class="c-ex-card">
-        <div class="c-ex-head">
-          <div class="c-ex-title-wrap">
-            <span class="c-ex-label">${escHtml(ex.label)}</span>
-            <h3 class="c-ex-title">${escHtml(ex.title)}</h3>
-            ${ex.mergedNote ? `<span class="meta-inline">${escHtml(ex.mergedNote)}</span>` : ''}
+    const allBookQs = [];
+    let chapRowsHtml = '';
+    chapters.forEach((ch, idx) => {
+      const chQs = getCBookExamples(ch).map(ex => Q_INDEX[`cex:${ex.id}`]).filter(Boolean);
+      chQs.forEach(q => allBookQs.push(q));
+      const tot = chQs.length;
+      const ok = chQs.filter(q => store.done[q.uid] === 'correct').length;
+      const pct = tot ? Math.round((ok * 100) / tot) : 0;
+      const exCh = tbBank ? tbBank.chapters.find(c => c.id === ch.exChapterId) : null;
+      const exChCnt = exCh ? exCh.questions.length : 0;
+      const metaText = ok > 0
+        ? `已通过 ${ok} / ${tot} 道例题（${pct}%）${exChCnt ? ` · 配套课后题 ${exChCnt} 题` : ''}`
+        : `${tot} 道例题${exChCnt ? ` · 配套课后题 ${exChCnt} 题` : ''}`;
+      chapRowsHtml += `
+        <div class="list-row chapter-card" data-c-ch-open="${idx}">
+          <div class="chapter-row-main">
+            <div class="chapter-title">${escHtml(ch.title)}</div>
+            <div class="chapter-meta">${metaText}</div>
           </div>
-          <span class="meta-inline">${(ex.testCases || []).length} 组样例</span>
-        </div>
-        ${ex.desc ? `<p class="c-ex-desc">${escHtml(ex.desc)}</p>` : ''}
-        <pre class="c-ex-code"><code>${window.CodeEditorEnhance ? window.CodeEditorEnhance.highlightC(ex.code.trim()) : escHtml(ex.code.trim())}</code></pre>
-        ${ex.note ? `<div class="c-ex-note"><span class="expl-label lbl-idea">要点</span>${ex.note}</div>` : ''}
-        <div class="c-ex-actions">
-          <button class="btn btn-primary btn-sm" data-run-cex="${globalIdx}">运行 ${escHtml(ex.label)}</button>
-        </div>
-      </div>
-    `;
-
-    const secTocHtml = units.map(u => {
-      const cnt = (u.examples || []).length;
-      return `
-        <button class="c-sec-toc-link" data-jump-anchor="${escHtml(u.anchor)}">
-          <span>${escHtml(u.title)}</span>
-          ${cnt ? `<span class="c-sec-toc-cnt">${cnt}</span>` : ''}
-        </button>
-      `;
-    }).join('');
-
-    let runningExIdx = 0;
-    const unitsHtml = units.map(u => {
-      const uExs = u.examples || [];
-      const uExCardsHtml = uExs.map(ex => renderExCard(ex, runningExIdx++)).join('');
-      return `
-        <div class="study-section-card c-unit-card" id="${escHtml(u.anchor)}">
-          <div class="study-sec-head">
-            <h2>${escHtml(u.title)}</h2>
+          <div class="chapter-actions">
+            <button class="btn btn-ghost btn-xs" data-c-ch-recite="${idx}">背题</button>
+            <span class="row-chevron" aria-hidden="true">›</span>
           </div>
-          ${u.html ? `<div class="c-sec-body">${u.html}</div>` : ''}
-          ${uExs.length ? `<div class="c-unit-examples"><div class="c-ex-list">${uExCardsHtml}</div></div>` : ''}
         </div>
       `;
-    }).join('');
+    });
 
-    const prevCh = ui.studyCChapter > 0 ? chapters[ui.studyCChapter - 1] : null;
-    const nextCh = ui.studyCChapter < chapters.length - 1 ? chapters[ui.studyCChapter + 1] : null;
     const sseUrl = window.STUDY_GUIDE && window.STUDY_GUIDE.overview && window.STUDY_GUIDE.overview.sseUrl;
 
     root.innerHTML = `
       <div class="page-head">
         <div class="page-head-inline">
-          <h1 class="page-title">C 语言程序设计</h1>
-          <span class="meta-score">第 2～12 章 · 苏小红第 4 版</span>
+          <h1 class="page-title">C 语言教材例题</h1>
+          <span class="meta-score">第 2～12 章 · ${totalExCnt} 题</span>
         </div>
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
           ${sseUrl ? `<a class="text-link" href="${escHtml(sseUrl)}" target="_blank" rel="noopener">SSE 作业系统 ↗</a>` : ''}
+          <button class="btn btn-sm" id="btnGoAllCEx">课后题 (${totalTbCnt})</button>
           <button class="btn btn-sm" id="btnBackStudyC">← 返回</button>
         </div>
       </div>
 
       <div class="sub-tabs">${switchPills}</div>
 
-      <div class="c-chapter-nav-card">
-        <div class="c-chapter-nav-head">
-          <span class="c-chapter-nav-label">章节</span>
-          <button class="text-link-btn" id="btnGoAllCEx">全部课后题 (88) ›</button>
+      <div class="inline-bar">
+        <div class="segmented">
+          <button class="seg-btn ${ui.orderMode === 'seq' ? 'active' : ''}" data-c-ord="seq">按顺序</button>
+          <button class="seg-btn ${ui.orderMode === 'random' ? 'active' : ''}" data-c-ord="random">随机</button>
         </div>
-        <div class="c-chapter-tabs">${chTabsHtml}</div>
-      </div>
-
-      <div class="c-ch-banner">
-        <div>
-          <div class="c-ch-banner-title">${escHtml(ch.title)}</div>
-          <div class="c-ch-banner-sub">${units.length} 节 · ${chapterExamples.length} 道可运行例题</div>
-        </div>
-        ${exCh ? `<button class="btn btn-soft btn-sm" id="btnTopJumpEx">本章课后题 (${exChCount}) →</button>` : ''}
-      </div>
-
-      <div class="c-sec-toc">
-        <span class="c-sec-toc-title">小节</span>
-        <div class="c-sec-toc-list">${secTocHtml}</div>
-      </div>
-
-      ${unitsHtml}
-
-      <div class="c-ch-footer-cta">
-        <div class="c-ch-cta-info">
-          <div class="c-ch-cta-title">第 ${ch.chNum} 章课后题</div>
-          <div class="c-ch-cta-desc">教材《习题 ${ch.chNum}》编程与改错题，共 ${exChCount} 题</div>
-        </div>
-        <div class="c-ch-cta-btns">
-          ${exCh ? `<button class="btn btn-primary btn-sm" id="btnBottomJumpEx">刷第 ${ch.chNum} 章课后题（${exChCount} 题）</button>` : ''}
-          ${exCh ? `<button class="btn btn-sm" id="btnBottomReciteEx">参考代码</button>` : ''}
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-primary btn-sm" id="btnAllCExPractice">全部例题练习</button>
+          <button class="btn btn-sm" id="btnAllCExRecite">全部例题背题</button>
         </div>
       </div>
 
-      <div class="c-ch-pager">
-        <button class="btn btn-sm" id="btnPrevCCh" ${prevCh ? '' : 'disabled'}>← ${prevCh ? escHtml(prevCh.title) : '已是首章'}</button>
-        <button class="btn btn-sm" id="btnNextCCh" ${nextCh ? '' : 'disabled'}>${nextCh ? escHtml(nextCh.title) : '已是末章'} →</button>
-      </div>
+      <div class="list-group-card"><div class="list-group">${chapRowsHtml}</div></div>
     `;
-
-    root.querySelectorAll('[data-jump-anchor]').forEach(btn => {
-      btn.onclick = () => {
-        const target = document.getElementById(btn.dataset.jumpAnchor);
-        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      };
-    });
 
     document.getElementById('btnBackStudyC').onclick = () => {
       ui.view = 'list';
@@ -845,11 +779,10 @@
         window.scrollTo({ top: 0, behavior: 'instant' });
       };
     });
-    root.querySelectorAll('[data-c-ch]').forEach(btn => {
-      btn.onclick = () => {
-        ui.studyCChapter = Number(btn.dataset.cCh);
+    root.querySelectorAll('[data-c-ord]').forEach(b => {
+      b.onclick = () => {
+        ui.orderMode = b.dataset.cOrd;
         render();
-        window.scrollTo({ top: 0, behavior: 'instant' });
       };
     });
 
@@ -864,7 +797,7 @@
       };
     }
 
-    const openChapterExercises = (mode) => {
+    const openChapterExercises = (ch, exCh, mode) => {
       if (!exCh) return;
       ui.tab = 'mooc';
       ui.moocSubject = 'c_textbook';
@@ -884,41 +817,83 @@
       });
     };
 
-    const topJump = document.getElementById('btnTopJumpEx');
-    if (topJump) topJump.onclick = () => openChapterExercises('practice');
-    const botJump = document.getElementById('btnBottomJumpEx');
-    if (botJump) botJump.onclick = () => openChapterExercises('practice');
-    const botRecite = document.getElementById('btnBottomReciteEx');
-    if (botRecite) botRecite.onclick = () => openChapterExercises('recite');
+    const openChapterExamples = (idx, mode) => {
+      const ch = chapters[idx];
+      if (!ch) return;
+      ui.studyCChapter = idx;
+      const chQs = getCBookExamples(ch).map(ex => Q_INDEX[`cex:${ex.id}`]).filter(Boolean);
+      const exCh = tbBank ? tbBank.chapters.find(c => c.id === ch.exChapterId) : null;
+      const exChCnt = exCh ? exCh.questions.length : 0;
+      startSession({
+        mode,
+        title: `C 语言教材例题 · ${ch.title}`,
+        subtitle: ui.orderMode === 'random' ? '随机顺序' : '按例题顺序',
+        questions: chQs,
+        orderMode: ui.orderMode,
+        lastItemAction: exCh ? {
+          label: `进入第 ${ch.chNum} 章课后题（${exChCnt} 题） →`,
+          onClick: () => openChapterExercises(ch, exCh, 'practice')
+        } : null,
+        backFn: () => {
+          ui.tab = 'study';
+          ui.studySubject = 'c_lang';
+          ui.view = 'study_detail';
+          render();
+          window.scrollTo({ top: 0, behavior: 'instant' });
+        }
+      });
+    };
 
-    root.querySelectorAll('[data-run-cex]').forEach(btn => {
-      btn.onclick = () => {
-        const exIdx = Number(btn.dataset.runCex);
-        const exQs = chapterExamples.map(ex => Q_INDEX[`cex:${ex.id}`]).filter(Boolean);
-        startSession({
-          mode: 'practice',
-          title: `教材例题实操 · ${ch.title}`,
-          subtitle: '在线编写与运行教材例题',
-          questions: exQs,
-          orderMode: 'seq',
-          backFn: () => {
-            ui.tab = 'study';
-            ui.studySubject = 'c_lang';
-            ui.view = 'study_detail';
-            render();
-            window.scrollTo({ top: 0, behavior: 'instant' });
-          }
-        });
-        ui.session.index = exIdx;
-        render();
-        window.scrollTo({ top: 0, behavior: 'instant' });
+    root.querySelectorAll('[data-c-ch-open]').forEach(row => {
+      row.onclick = () => openChapterExamples(Number(row.dataset.cChOpen), 'practice');
+    });
+    root.querySelectorAll('[data-c-ch-recite]').forEach(btn => {
+      btn.onclick = e => {
+        e.stopPropagation();
+        openChapterExamples(Number(btn.dataset.cChRecite), 'recite');
       };
     });
 
-    const prevBtn = document.getElementById('btnPrevCCh');
-    if (prevBtn && prevCh) prevBtn.onclick = () => { ui.studyCChapter--; render(); window.scrollTo({ top: 0, behavior: 'instant' }); };
-    const nextBtn = document.getElementById('btnNextCCh');
-    if (nextBtn && nextCh) nextBtn.onclick = () => { ui.studyCChapter++; render(); window.scrollTo({ top: 0, behavior: 'instant' }); };
+    document.getElementById('btnAllCExPractice').onclick = () => {
+      startSession({
+        mode: 'practice',
+        title: 'C 语言教材例题 · 全部练习',
+        subtitle: ui.orderMode === 'random' ? '随机顺序' : '章节顺序',
+        questions: allBookQs,
+        orderMode: ui.orderMode,
+        lastItemAction: tbBank ? {
+          label: `进入全部 C 语言课后题（${totalTbCnt} 题） →`,
+          onClick: () => {
+            ui.tab = 'mooc';
+            ui.moocSubject = 'c_textbook';
+            ui.view = 'chapters';
+            render();
+            window.scrollTo({ top: 0, behavior: 'instant' });
+          }
+        } : null,
+        backFn: () => {
+          ui.tab = 'study';
+          ui.studySubject = 'c_lang';
+          ui.view = 'study_detail';
+          render();
+        }
+      });
+    };
+    document.getElementById('btnAllCExRecite').onclick = () => {
+      startSession({
+        mode: 'recite',
+        title: 'C 语言教材例题 · 全部背题',
+        subtitle: ui.orderMode === 'random' ? '随机顺序' : '章节顺序',
+        questions: allBookQs,
+        orderMode: ui.orderMode,
+        backFn: () => {
+          ui.tab = 'study';
+          ui.studySubject = 'c_lang';
+          ui.view = 'study_detail';
+          render();
+        }
+      });
+    };
   }
 
   /* ================= View: MOOC Home ================= */
@@ -1062,7 +1037,7 @@
           <span class="meta-score">${bank.chapters.length} 章 · ${allSubjQs.length} 题</span>
         </div>
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-          ${subjKey === 'c_textbook' ? `<button class="btn btn-sm" id="btnJumpCStudy">教材精讲</button>` : ''}
+          ${subjKey === 'c_textbook' ? `<button class="btn btn-sm" id="btnJumpCStudy">教材例题</button>` : ''}
           <button class="btn btn-sm" id="btnBackMooc">← 返回</button>
         </div>
       </div>
@@ -1693,7 +1668,9 @@
           </div>
           <div class="q-action-right">
             <button class="btn btn-sm" id="btnPrevQ" ${s.index === 0 ? 'disabled' : ''}>← 上一题</button>
-            <button class="btn btn-primary btn-sm" id="btnNextQ" ${s.index === s.questions.length - 1 ? 'disabled' : ''}>下一题 →</button>
+            ${(s.index === s.questions.length - 1 && s.lastItemAction)
+              ? `<button class="btn btn-primary btn-sm" id="btnLastItemAction">${escHtml(s.lastItemAction.label)}</button>`
+              : `<button class="btn btn-primary btn-sm" id="btnNextQ" ${s.index === s.questions.length - 1 ? 'disabled' : ''}>下一题 →</button>`}
           </div>
         </div>
 
@@ -1809,7 +1786,9 @@
           </div>
           <div class="q-action-right">
             <button class="btn btn-sm" id="btnPrevQ" ${s.index === 0 ? 'disabled' : ''}>← 上一题</button>
-            <button class="btn btn-primary btn-sm" id="btnNextQ" ${s.index === s.questions.length - 1 ? 'disabled' : ''}>下一题 →</button>
+            ${(s.index === s.questions.length - 1 && s.lastItemAction)
+              ? `<button class="btn btn-primary btn-sm" id="btnLastItemAction">${escHtml(s.lastItemAction.label)}</button>`
+              : `<button class="btn btn-primary btn-sm" id="btnNextQ" ${s.index === s.questions.length - 1 ? 'disabled' : ''}>下一题 →</button>`}
           </div>
         </div>
 
@@ -1864,6 +1843,10 @@
     if (prevBtn) prevBtn.onclick = () => { if (s.index > 0) { s.index--; render(); window.scrollTo({ top: 0, behavior: 'instant' }); } };
     const nextBtn = document.getElementById('btnNextQ');
     if (nextBtn) nextBtn.onclick = () => { if (s.index < s.questions.length - 1) { s.index++; render(); window.scrollTo({ top: 0, behavior: 'instant' }); } };
+    const lastActionBtn = document.getElementById('btnLastItemAction');
+    if (lastActionBtn && s.lastItemAction && typeof s.lastItemAction.onClick === 'function') {
+      lastActionBtn.onclick = () => s.lastItemAction.onClick();
+    }
 
     // Post-exam summary actions
     const retakeBtn = document.getElementById('btnRetakeExam');
