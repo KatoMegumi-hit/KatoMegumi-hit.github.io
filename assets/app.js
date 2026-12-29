@@ -735,7 +735,7 @@
           <span class="meta-inline">${(ex.testCases || []).length} 组样例</span>
         </div>
         ${ex.desc ? `<p class="c-ex-desc">${escHtml(ex.desc)}</p>` : ''}
-        <pre class="c-ex-code"><code>${escHtml(ex.code.trim())}</code></pre>
+        <pre class="c-ex-code"><code>${window.CodeEditorEnhance ? window.CodeEditorEnhance.highlightC(ex.code.trim()) : escHtml(ex.code.trim())}</code></pre>
         ${ex.note ? `<div class="c-ex-note"><span class="expl-label lbl-idea">要点</span>${ex.note}</div>` : ''}
         <div class="c-ex-actions">
           <button class="btn btn-primary btn-sm" data-run-cex="${globalIdx}">运行 ${escHtml(ex.label)}</button>
@@ -1604,7 +1604,7 @@
         ${includeRefCode && q.referenceCode ? `
           <div class="expl-block" style="margin-top:12px;">
             <div style="font-weight:700;font-size:13.5px;color:var(--navy);margin-bottom:6px;">标准 C 参考代码：</div>
-            <pre class="code-block"><code>${escHtml(q.referenceCode)}</code></pre>
+            <pre class="c-ex-code"><code>${window.CodeEditorEnhance ? window.CodeEditorEnhance.highlightC(q.referenceCode.trim()) : escHtml(q.referenceCode)}</code></pre>
           </div>
         ` : ''}
       </div>

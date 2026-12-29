@@ -1,4 +1,4 @@
-/* 哈工大机试刷题库 · C 代码编辑器增强（换行自动对齐 + 仅限上文已出现词表提示，贴合考场无内置补全环境） */
+/* 哈工大机试刷题库 · C 代码编辑器增强（VS Code 风格语法高亮 + 行号 + 换行自动对齐 + 仅上文词表提示） */
 (function () {
   'use strict';
 
@@ -6,12 +6,176 @@
   const MIN_PREFIX_LEN = 2;
   const MAX_ITEMS = 6;
 
+  const CTRL_KW = new Set([
+    'if', 'else', 'for', 'while', 'do', 'switch', 'case', 'default',
+    'break', 'continue', 'return', 'goto', 'sizeof'
+  ]);
+
+  const TYPE_KW = new Set([
+    'void', 'char', 'short', 'int', 'long', 'float', 'double',
+    'signed', 'unsigned', 'struct', 'union', 'enum', 'typedef',
+    'const', 'static', 'extern', 'auto', 'register', 'volatile',
+    'inline', 'restrict', 'size_t', 'FILE', 'NULL', 'bool', 'true', 'false'
+  ]);
+
   function escHtml(s) {
     return String(s == null ? '' : s)
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;');
+  }
+
+  /* Single-pass C lexical syntax highlighter (zero regex-on-HTML corruption) */
+  function highlightC(src) {
+    const s = String(src == null ? '' : src);
+    const n = s.length;
+    let out = '';
+    let i = 0;
+    let lineStart = true;
+
+    while (i < n) {
+      const ch = s[i];
+      const next = s[i + 1] || '';
+
+      // Newline
+      if (ch === '\n') {
+        out += '\n';
+        i++;
+        lineStart = true;
+        continue;
+      }
+
+      // Leading spaces preserve lineStart
+      if (ch === ' ' || ch === '\t' || ch === '\r') {
+        out += ch;
+        i++;
+        continue;
+      }
+
+      // Line comment //
+      if (ch === '/' && next === '/') {
+        let j = i + 2;
+        while (j < n && s[j] !== '\n') j++;
+        out += `<span class="tok-cm">${escHtml(s.slice(i, j))}</span>`;
+        i = j;
+        lineStart = false;
+        continue;
+      }
+
+      // Block comment /* ... */
+      if (ch === '/' && next === '*') {
+        let j = i + 2;
+        while (j < n && !(s[j] === '*' && s[j + 1] === '/')) j++;
+        if (j < n) j += 2;
+        out += `<span class="tok-cm">${escHtml(s.slice(i, j))}</span>`;
+        i = j;
+        lineStart = false;
+        continue;
+      }
+
+      // Preprocessor directive at start of line (#include, #define, etc.)
+      if (lineStart && ch === '#') {
+        let j = i + 1;
+        while (j < n && (s[j] === ' ' || s[j] === '\t')) j++;
+        while (j < n && /[A-Za-z0-9_]/.test(s[j])) j++;
+        const dir = s.slice(i, j);
+        out += `<span class="tok-pp">${escHtml(dir)}</span>`;
+        i = j;
+        lineStart = false;
+
+        // Highlight <header.h> right after #include
+        if (/^#\s*include$/.test(dir)) {
+          let k = i;
+          while (k < n && (s[k] === ' ' || s[k] === '\t')) k++;
+          if (s[k] === '<') {
+            let m = k + 1;
+            while (m < n && s[m] !== '>' && s[m] !== '\n') m++;
+            if (s[m] === '>') m++;
+            out += escHtml(s.slice(i, k)) + `<span class="tok-hdr">${escHtml(s.slice(k, m))}</span>`;
+            i = m;
+          }
+        }
+        continue;
+      }
+
+      lineStart = false;
+
+      // String or char literal
+      if (ch === '"' || ch === "'") {
+        const quote = ch;
+        let j = i + 1;
+        while (j < n && s[j] !== '\n') {
+          if (s[j] === '\\') { j += 2; continue; }
+          if (s[j] === quote) { j++; break; }
+          j++;
+        }
+        out += `<span class="tok-str">${escHtml(s.slice(i, j))}</span>`;
+        i = j;
+        continue;
+      }
+
+      // Number literal (hex, float, int)
+      if (/[0-9]/.test(ch) || (ch === '.' && /[0-9]/.test(next))) {
+        let j = i;
+        if (ch === '0' && (next === 'x' || next === 'X')) {
+          j += 2;
+          while (j < n && /[0-9a-fA-F]/.test(s[j])) j++;
+        } else {
+          while (j < n && /[0-9.]/.test(s[j])) j++;
+          if ((s[j] === 'e' || s[j] === 'E') && /[0-9+-]/.test(s[j + 1] || '')) {
+            j++;
+            if (s[j] === '+' || s[j] === '-') j++;
+            while (j < n && /[0-9]/.test(s[j])) j++;
+          }
+        }
+        while (j < n && /[uUlLfF]/.test(s[j])) j++;
+        out += `<span class="tok-num">${escHtml(s.slice(i, j))}</span>`;
+        i = j;
+        continue;
+      }
+
+      // Identifier / keyword / type / function name / variable name
+      if (/[A-Za-z_]/.test(ch)) {
+        let j = i + 1;
+        while (j < n && /[A-Za-z0-9_]/.test(s[j])) j++;
+        const word = s.slice(i, j);
+        if (CTRL_KW.has(word)) {
+          out += `<span class="tok-kw">${escHtml(word)}</span>`;
+        } else if (TYPE_KW.has(word)) {
+          out += `<span class="tok-type">${escHtml(word)}</span>`;
+        } else {
+          // Peek past optional spaces for '(' to recognize function names
+          let k = j;
+          while (k < n && (s[k] === ' ' || s[k] === '\t')) k++;
+          if (s[k] === '(') {
+            out += `<span class="tok-fn">${escHtml(word)}</span>`;
+          } else {
+            out += `<span class="tok-var">${escHtml(word)}</span>`;
+          }
+        }
+        i = j;
+        continue;
+      }
+
+      // Brackets
+      if (ch === '{' || ch === '}' || ch === '(' || ch === ')' || ch === '[' || ch === ']') {
+        out += `<span class="tok-brk">${escHtml(ch)}</span>`;
+        i++;
+        continue;
+      }
+
+      // Operators
+      if ('+-*/%=!<>|&^~?:'.indexOf(ch) !== -1) {
+        out += `<span class="tok-op">${escHtml(ch)}</span>`;
+        i++;
+        continue;
+      }
+
+      out += escHtml(ch);
+      i++;
+    }
+    return out;
   }
 
   /* Strip C comments & string/char literals while preserving code identifiers */
@@ -81,12 +245,12 @@
     const mirror = document.createElement('div');
     const cs = window.getComputedStyle(ta);
     const props = [
-      'boxSizing', 'width', 'overflowX', 'overflowY',
+      'boxSizing', 'overflowX', 'overflowY',
       'borderTopWidth', 'borderRightWidth', 'borderBottomWidth', 'borderLeftWidth',
       'paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft',
       'fontStyle', 'fontVariant', 'fontWeight', 'fontStretch', 'fontSize',
       'lineHeight', 'fontFamily', 'textAlign', 'textTransform', 'letterSpacing',
-      'wordSpacing', 'tabSize', 'MozTabSize', 'whiteSpace', 'wordWrap'
+      'wordSpacing', 'tabSize', 'MozTabSize', 'whiteSpace'
     ];
     mirror.style.position = 'fixed';
     mirror.style.top = '-9999px';
@@ -94,8 +258,7 @@
     mirror.style.visibility = 'hidden';
     mirror.style.pointerEvents = 'none';
     props.forEach(p => { mirror.style[p] = cs[p]; });
-    mirror.style.whiteSpace = 'pre-wrap';
-    mirror.style.wordWrap = 'break-word';
+    mirror.style.whiteSpace = 'pre';
     mirror.style.height = 'auto';
 
     const before = ta.value.slice(0, index);
@@ -112,23 +275,60 @@
     return { top, left, lineHeight: lineH };
   }
 
-  function replaceText(ta, start, end, insert, cursorOffset, onChange) {
-    const val = ta.value;
-    ta.value = val.slice(0, start) + insert + val.slice(end);
-    const pos = start + (cursorOffset != null ? cursorOffset : insert.length);
-    ta.selectionStart = ta.selectionEnd = pos;
-    if (typeof onChange === 'function') onChange(ta.value);
-  }
-
   function attach(ta, onChange) {
     if (!ta) return;
     const wrap = ta.parentElement;
     if (!wrap) return;
 
+    // Build line-number gutter + syntax-highlight backing layer
+    const gutter = document.createElement('div');
+    gutter.className = 'code-gutter';
+    gutter.setAttribute('aria-hidden', 'true');
+
+    const layerBox = document.createElement('div');
+    layerBox.className = 'code-layer-box';
+
+    const hlPre = document.createElement('pre');
+    hlPre.className = 'code-hl-layer';
+    hlPre.setAttribute('aria-hidden', 'true');
+    const hlCode = document.createElement('code');
+    hlPre.appendChild(hlCode);
+
     const popup = document.createElement('div');
     popup.className = 'code-ac-popup hidden';
     popup.setAttribute('role', 'listbox');
-    wrap.appendChild(popup);
+
+    wrap.insertBefore(gutter, ta);
+    wrap.insertBefore(layerBox, ta);
+    layerBox.appendChild(hlPre);
+    layerBox.appendChild(ta);
+    layerBox.appendChild(popup);
+    wrap.classList.add('code-editor-enhanced');
+
+    function syncVisual() {
+      const val = ta.value;
+      // Add trailing space after final newline so scroll height matches textarea exactly
+      const html = highlightC(val) + (val.endsWith('\n') ? ' ' : '');
+      hlCode.innerHTML = html;
+
+      const lineCount = val.split('\n').length;
+      let nums = '';
+      for (let k = 1; k <= lineCount; k++) nums += k + '\n';
+      gutter.textContent = nums;
+
+      hlPre.scrollTop = ta.scrollTop;
+      hlPre.scrollLeft = ta.scrollLeft;
+      gutter.scrollTop = ta.scrollTop;
+    }
+
+    function replaceText(start, end, insert, cursorOffset) {
+      const val = ta.value;
+      ta.value = val.slice(0, start) + insert + val.slice(end);
+      const pos = start + (cursorOffset != null ? cursorOffset : insert.length);
+      ta.selectionStart = ta.selectionEnd = pos;
+      syncVisual();
+      if (typeof onChange === 'function') onChange(ta.value);
+    }
 
     const ac = {
       open: false,
@@ -175,7 +375,7 @@
       if (!ac.open || !ac.items.length) return false;
       const chosen = ac.items[ac.selected];
       const pos = ta.selectionStart;
-      replaceText(ta, ac.tokenStart, pos, chosen, chosen.length, onChange);
+      replaceText(ac.tokenStart, pos, chosen, chosen.length);
       hidePopup();
       return true;
     }
@@ -187,7 +387,6 @@
       }
       const pos = ta.selectionStart;
       const val = ta.value;
-      // Do not popup when caret is inside an existing word
       if (/[A-Za-z0-9_]/.test(val[pos] || '')) {
         hidePopup();
         return;
@@ -223,12 +422,19 @@
     });
 
     ta.addEventListener('input', () => {
+      syncVisual();
       if (typeof onChange === 'function') onChange(ta.value);
       updateAutocomplete();
     });
 
+    ta.addEventListener('scroll', () => {
+      hlPre.scrollTop = ta.scrollTop;
+      hlPre.scrollLeft = ta.scrollLeft;
+      gutter.scrollTop = ta.scrollTop;
+      if (ac.open) hidePopup();
+    });
+
     ta.addEventListener('click', () => hidePopup());
-    ta.addEventListener('scroll', () => { if (ac.open) hidePopup(); });
     ta.addEventListener('blur', () => hidePopup());
 
     ta.addEventListener('keydown', e => {
@@ -278,13 +484,13 @@
 
         if (trimmedBefore.endsWith('{') && nextChar === '}') {
           const insert = '\n' + baseIndent + INDENT + '\n' + baseIndent;
-          replaceText(ta, start, end, insert, 1 + baseIndent.length + INDENT.length, onChange);
+          replaceText(start, end, insert, 1 + baseIndent.length + INDENT.length);
         } else if (trimmedBefore.endsWith('{') || /^(case\b.*|default)\s*:$/.test(trimmedBefore.trim())) {
           const insert = '\n' + baseIndent + INDENT;
-          replaceText(ta, start, end, insert, insert.length, onChange);
+          replaceText(start, end, insert, insert.length);
         } else {
           const insert = '\n' + baseIndent;
-          replaceText(ta, start, end, insert, insert.length, onChange);
+          replaceText(start, end, insert, insert.length);
         }
         hidePopup();
         return;
@@ -300,7 +506,7 @@
           else if (lineBefore.endsWith('\t')) newIndent = lineBefore.slice(0, -1);
           if (newIndent !== null) {
             e.preventDefault();
-            replaceText(ta, lineStart, end, newIndent + '}', newIndent.length + 1, onChange);
+            replaceText(lineStart, end, newIndent + '}', newIndent.length + 1);
             hidePopup();
             return;
           }
@@ -331,6 +537,7 @@
           ta.value = val.slice(0, blockStart) + outLines.join('\n') + val.slice(end);
           ta.selectionStart = Math.max(blockStart, start - firstRemoved);
           ta.selectionEnd = Math.max(ta.selectionStart, end - totalRemoved);
+          syncVisual();
           if (typeof onChange === 'function') onChange(ta.value);
           return;
         }
@@ -343,17 +550,22 @@
           ta.value = val.slice(0, blockStart) + outLines.join('\n') + val.slice(end);
           ta.selectionStart = start + INDENT.length;
           ta.selectionEnd = end + INDENT.length * lines.length;
+          syncVisual();
           if (typeof onChange === 'function') onChange(ta.value);
           return;
         }
 
-        replaceText(ta, start, end, INDENT, INDENT.length, onChange);
+        replaceText(start, end, INDENT, INDENT.length);
       }
     });
+
+    // Initial paint
+    syncVisual();
   }
 
   window.CodeEditorEnhance = {
     attach,
+    highlightC,
     getAboveCandidates
   };
 })();

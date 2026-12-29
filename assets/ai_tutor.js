@@ -175,7 +175,12 @@
     return parts.map(part => {
       const m = part.match(/^```([\w-]*)\n([\s\S]*?)```$/);
       if (m) {
-        return `<pre class="ai-code"><code>${escHtml(m[2].replace(/\n$/, ''))}</code></pre>`;
+        const lang = (m[1] || '').toLowerCase();
+        const codeStr = m[2].replace(/\n$/, '');
+        const body = (window.CodeEditorEnhance && (!lang || lang === 'c' || lang === 'cpp' || lang === 'c++'))
+          ? window.CodeEditorEnhance.highlightC(codeStr)
+          : escHtml(codeStr);
+        return `<pre class="ai-code"><code>${body}</code></pre>`;
       }
       let html = escHtml(part);
       html = html.replace(/`([^`\n]+)`/g, '<code class="ai-inline-code">$1</code>');
@@ -453,10 +458,11 @@
         `;
       }
       if (ctx && ctx.codeDraft && ctx.codeDraft.trim() && ctx.codeDraft.trim() !== (q.starterCode || '').trim()) {
+        const draftHtml = window.CodeEditorEnhance ? window.CodeEditorEnhance.highlightC(ctx.codeDraft.trim()) : escHtml(ctx.codeDraft.trim());
         codeBlockHtml += `
           <details class="ai-ref-details">
             <summary>你当前编写的代码</summary>
-            <pre class="c-ex-code c-ex-code-sm"><code>${escHtml(ctx.codeDraft.trim())}</code></pre>
+            <pre class="c-ex-code c-ex-code-sm"><code>${draftHtml}</code></pre>
           </details>
         `;
       }
@@ -475,7 +481,8 @@
     if (isCode) {
       if (st) explInner += `<div class="expl-block"><span class="expl-label lbl-idea">解题思路</span>${st}</div>`;
       if (q.referenceCode) {
-        explInner += `<div class="expl-block" style="margin-top:8px;"><div class="meta-inline" style="margin-bottom:4px;">标准参考代码</div><pre class="c-ex-code c-ex-code-sm"><code>${escHtml(q.referenceCode.trim())}</code></pre></div>`;
+        const refHtml = window.CodeEditorEnhance ? window.CodeEditorEnhance.highlightC(q.referenceCode.trim()) : escHtml(q.referenceCode.trim());
+        explInner += `<div class="expl-block" style="margin-top:8px;"><div class="meta-inline" style="margin-bottom:4px;">标准参考代码</div><pre class="c-ex-code c-ex-code-sm"><code>${refHtml}</code></pre></div>`;
       }
     } else {
       if (sc && st) {
