@@ -1777,7 +1777,9 @@
             </div>
           </div>
 
-          <textarea class="code-editor" id="codeEditor" spellcheck="false">${escHtml(codeVal)}</textarea>
+          <div class="code-editor-wrap">
+            <textarea class="code-editor" id="codeEditor" spellcheck="false">${escHtml(codeVal)}</textarea>
+          </div>
 
           <div class="io-panel">
             <div class="io-grid">
@@ -1940,17 +1942,11 @@
     if (isCodingType(q.type)) {
       const ed = document.getElementById('codeEditor');
       if (ed) {
-        ed.oninput = e => { s.codeDrafts[q.uid] = e.target.value; };
-        ed.onkeydown = e => {
-          if (e.key === 'Tab') {
-            e.preventDefault();
-            const start = ed.selectionStart;
-            const end = ed.selectionEnd;
-            ed.value = ed.value.substring(0, start) + '    ' + ed.value.substring(end);
-            ed.selectionStart = ed.selectionEnd = start + 4;
-            s.codeDrafts[q.uid] = ed.value;
-          }
-        };
+        if (window.CodeEditorEnhance) {
+          window.CodeEditorEnhance.attach(ed, val => { s.codeDrafts[q.uid] = val; });
+        } else {
+          ed.oninput = e => { s.codeDrafts[q.uid] = e.target.value; };
+        }
       }
       const cin = document.getElementById('customStdin');
       if (cin) cin.oninput = e => { s.customInputs[q.uid] = e.target.value; };

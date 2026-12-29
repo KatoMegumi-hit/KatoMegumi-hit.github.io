@@ -1272,7 +1272,11 @@ html, body {
   background: var(--card);
   color: var(--text);
 }
+.code-editor-wrap {
+  position: relative;
+}
 .code-editor {
+  display: block;
   width: 100%;
   min-height: 290px;
   padding: 12px 14px;
@@ -1285,6 +1289,42 @@ html, body {
   color: var(--text);
   background: #f0f3f8;
   tab-size: 4;
+}
+.code-ac-popup {
+  position: absolute;
+  z-index: 60;
+  min-width: 196px;
+  max-width: 280px;
+  background: var(--card);
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14);
+  overflow: hidden;
+}
+.code-ac-item {
+  padding: 5px 10px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--text);
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.code-ac-item:hover, .code-ac-item.active {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+.code-ac-match {
+  font-weight: 700;
+}
+.code-ac-foot {
+  padding: 4px 10px;
+  font-size: 11px;
+  color: var(--muted);
+  background: var(--surface-sub);
+  border-top: 1px solid var(--border);
 }
 .io-panel {
   border-top: 1px solid var(--border);
