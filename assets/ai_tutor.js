@@ -209,6 +209,13 @@
     }, 3200);
   }
 
+  function formatQuotaPct(q) {
+    if (!q || q.userUsedPct == null) return '今日已用 --%';
+    const v = Number(q.userUsedPct) || 0;
+    const display = v === 0 ? '0' : (v >= 10 || Number.isInteger(v) ? String(Math.round(v)) : v.toFixed(1));
+    return `今日已用 ${display}%`;
+  }
+
   async function fetchQuota() {
     try {
       const res = await fetch(API_URL, {
@@ -220,9 +227,7 @@
       state.quota = data;
       if (state.open) {
         const qEl = document.getElementById('aiQuotaLabel');
-        if (qEl) {
-          qEl.textContent = `今日 ¥${Number(data.userSpentRmb || 0).toFixed(2)} / ¥${Number(data.userLimitRmb || 3).toFixed(0)}`;
-        }
+        if (qEl) qEl.textContent = formatQuotaPct(data);
       }
     } catch (_) {}
   }
@@ -273,12 +278,10 @@
         try {
           const errObj = await res.json();
           if (errObj.message) errMsg = errObj.message;
-          if (errObj.userSpentRmb != null) {
+          if (errObj.userUsedPct != null) {
             state.quota = Object.assign({}, state.quota || {}, {
-              userSpentRmb: errObj.userSpentRmb,
-              userLimitRmb: errObj.userLimitRmb,
-              globalSpentRmb: errObj.globalSpentRmb,
-              globalLimitRmb: errObj.globalLimitRmb
+              userUsedPct: errObj.userUsedPct,
+              globalUsedPct: errObj.globalUsedPct
             });
           }
         } catch (_) {}
@@ -523,9 +526,7 @@
     const ctx = state.currentCtx || {};
     const isCode = q.type === 'coding' || q.type === 'bugfix';
     const thread = getThread(q.uid);
-    const quotaText = state.quota
-      ? `今日 ¥${Number(state.quota.userSpentRmb || 0).toFixed(2)} / ¥${Number(state.quota.userLimitRmb || 3).toFixed(0)}`
-      : '限额 ¥3/日';
+    const quotaText = formatQuotaPct(state.quota);
 
     const starters = isCode
       ? ['分步骤讲清这道题的思路', '逐行解释标准代码的关键点', '帮我检查我写的代码哪里有问题']
@@ -576,7 +577,7 @@
             <option value="deepseek-flash" ${state.model === 'deepseek-flash' ? 'selected' : ''}>V4-Flash（快 · 推荐）</option>
             <option value="deepseek-v4-pro" ${state.model === 'deepseek-v4-pro' ? 'selected' : ''}>V4-Pro（深度推理）</option>
           </select>
-          <span class="meta-inline" id="aiQuotaLabel" title="单人每日限额 ¥3，全站每日上限 ¥10，北京时间 0 点重置">${quotaText}</span>
+          <span class="meta-inline" id="aiQuotaLabel" title="今日使用进度，每日北京时间 0 点自动重置">${quotaText}</span>
           ${thread.length ? `<button class="btn btn-ghost btn-xs" id="aiClearBtn" ${state.streaming ? 'disabled' : ''}>清空对话</button>` : ''}
         </div>
       </header>
