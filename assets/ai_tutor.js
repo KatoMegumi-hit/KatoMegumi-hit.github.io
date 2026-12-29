@@ -1,4 +1,4 @@
-/* 哈工大机试刷题库 · 站内 AI 答疑侧边抽屉（DeepSeek V4 代理流式追问 + 网页版兜底） */
+/* 哈工大机试刷题库 · 大肥鱼讲题（独立 50/50 左题右聊分屏界面 · DeepSeek V4 流式追问） */
 (function () {
   'use strict';
 
@@ -10,13 +10,12 @@
   const state = {
     open: false,
     currentQ: null,
-    currentCtx: null, // { userAns, codeDraft, customOut, tcRes }
+    currentCtx: null, // { qNum, totalQ, showAnswer, userAns, codeDraft, customOut, tcRes }
     model: loadSavedModel(),
     threads: {},      // uid -> [{ role, content, reasoning?, streaming?, error? }]
     streaming: false,
     abortCtrl: null,
-    quota: null,      // { configured, userSpentRmb, userLimitRmb, globalSpentRmb, globalLimitRmb }
-    quotaError: '',
+    quota: null,
     toastText: '',
     toastTimer: null
   };
@@ -55,11 +54,19 @@
       .replace(/"/g, '&quot;');
   }
 
+  function typeLabel(t) {
+    if (t === 'single') return '单选题';
+    if (t === 'multiple') return '多选题';
+    if (t === 'boolean') return '判断题';
+    if (t === 'coding') return 'C语言编程题';
+    if (t === 'bugfix') return 'C语言改错题';
+    return '选择题';
+  }
+
   function htmlToPlain(html) {
     if (!html) return '';
     const box = document.createElement('div');
     box.innerHTML = String(html);
-    // Convert tables to simple Markdown
     box.querySelectorAll('table').forEach(tbl => {
       const rows = [...tbl.querySelectorAll('tr')].map(tr =>
         [...tr.querySelectorAll('th,td')].map(td => td.textContent.trim().replace(/\s+/g, ' '))
@@ -164,7 +171,6 @@
 
   function renderMarkdown(md) {
     const src = String(md || '');
-    // Split fenced code blocks first so inner code isn't formatted
     const parts = src.split(/(```[\w-]*\n[\s\S]*?```)/g);
     return parts.map(part => {
       const m = part.match(/^```([\w-]*)\n([\s\S]*?)```$/);
@@ -172,28 +178,23 @@
         return `<pre class="ai-code"><code>${escHtml(m[2].replace(/\n$/, ''))}</code></pre>`;
       }
       let html = escHtml(part);
-      // Inline code
       html = html.replace(/`([^`\n]+)`/g, '<code class="ai-inline-code">$1</code>');
-      // Bold
       html = html.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
-      // Headings (### / ##)
       html = html.replace(/^###\s+(.+)$/gm, '<div class="ai-h3">$1</div>');
       html = html.replace(/^##\s+(.+)$/gm, '<div class="ai-h3">$1</div>');
-      // Simple bullet lists
       html = html.replace(/^[-*]\s+(.+)$/gm, '<div class="ai-li">• $1</div>');
-      // Paragraphs / line breaks
       html = html.replace(/\n{2,}/g, '<div class="ai-gap"></div>').replace(/\n/g, '<br>');
       return html;
     }).join('');
   }
 
   function ensureShell() {
-    let el = document.getElementById('aiTutorDrawer');
+    let el = document.getElementById('aiTutorView');
     if (el) return el;
-    el = document.createElement('aside');
-    el.id = 'aiTutorDrawer';
-    el.className = 'ai-drawer hidden';
-    el.setAttribute('aria-label', 'AI 讲题答疑');
+    el = document.createElement('div');
+    el.id = 'aiTutorView';
+    el.className = 'ai-split-page hidden';
+    el.setAttribute('aria-label', '大肥鱼讲题');
     document.body.appendChild(el);
     return el;
   }
@@ -201,10 +202,10 @@
   function showToast(text) {
     state.toastText = text;
     if (state.toastTimer) clearTimeout(state.toastTimer);
-    renderDrawer();
+    renderView();
     state.toastTimer = setTimeout(() => {
       state.toastText = '';
-      renderDrawer();
+      renderView();
     }, 3200);
   }
 
@@ -217,11 +218,13 @@
       if (!res.ok) return;
       const data = await res.json();
       state.quota = data;
-      state.quotaError = '';
-      if (state.open) renderDrawer();
-    } catch (_) {
-      // Ignore silent pre-fetch errors
-    }
+      if (state.open) {
+        const qEl = document.getElementById('aiQuotaLabel');
+        if (qEl) {
+          qEl.textContent = `今日 ¥${Number(data.userSpentRmb || 0).toFixed(2)} / ¥${Number(data.userLimitRmb || 3).toFixed(0)}`;
+        }
+      }
+    } catch (_) {}
   }
 
   function getThread(uid) {
@@ -242,10 +245,10 @@
 
     state.streaming = true;
     state.abortCtrl = new AbortController();
-    renderDrawer(true);
+    renderView(true);
 
     const payloadMessages = thread
-      .slice(0, -1) // exclude current placeholder
+      .slice(0, -1)
       .filter(m => !m.error && m.content)
       .slice(-16)
       .map(m => ({ role: m.role, content: m.content }));
@@ -284,7 +287,7 @@
         assistantMsg.streaming = false;
         state.streaming = false;
         state.abortCtrl = null;
-        renderDrawer(true);
+        renderView(true);
         return;
       }
 
@@ -332,14 +335,14 @@
       if (err && err.name === 'AbortError') {
         assistantMsg.content += assistantMsg.content ? '\n\n（已停止生成）' : '已停止生成。';
       } else {
-        assistantMsg.content = '网络异常，无法连接 AI 讲题服务。可点击下方「复制去 DeepSeek 网页版」继续提问。';
+        assistantMsg.content = '网络异常，暂时连不上大肥鱼讲题服务。可点下方「复制题目去 DeepSeek 网页版」继续问。';
         assistantMsg.error = true;
       }
     } finally {
       assistantMsg.streaming = false;
       state.streaming = false;
       state.abortCtrl = null;
-      renderDrawer(true);
+      renderView(true);
     }
   }
 
@@ -348,7 +351,7 @@
     if (!body) return;
     const activeBubble = body.querySelector('.ai-msg-streaming');
     if (!activeBubble) {
-      renderDrawer(true);
+      renderView(true);
       return;
     }
     const thinkBox = activeBubble.querySelector('.ai-think-body');
@@ -358,7 +361,7 @@
       thinkBox.textContent = msg.reasoning;
     }
     if (contentBox) {
-      contentBox.innerHTML = msg.content ? renderMarkdown(msg.content) : '<span class="ai-typing">正在思考…</span>';
+      contentBox.innerHTML = msg.content ? renderMarkdown(msg.content) : '<span class="ai-typing">大肥鱼正在思考…</span>';
     }
     body.scrollTop = body.scrollHeight;
   }
@@ -395,17 +398,129 @@
     showToast(copied ? '题目与解析已复制，在 DeepSeek 窗口 Ctrl+V 发送即可' : '已打开 DeepSeek 网页版');
   }
 
-  function renderDrawer(scrollToBottom) {
+  function renderLeftQuestionHtml(q, ctx) {
+    const isCode = q.type === 'coding' || q.type === 'bugfix';
+    const showAns = !!(ctx && ctx.showAnswer);
+    const userAns = (ctx && ctx.userAns) ? String(ctx.userAns).toUpperCase() : '';
+    const letters = ['A', 'B', 'C', 'D', 'E', 'F'];
+    const correctStr = String(q.answer || '').trim().toUpperCase();
+
+    let optionsHtml = '';
+    if (!isCode && Array.isArray(q.options) && q.options.length) {
+      const hasTableOpt = q.options.some(o => /<table/i.test(String(o || '')));
+      optionsHtml = `<div class="option-list${hasTableOpt ? ' option-grid-2' : ''}">` + q.options.map((opt, idx) => {
+        const L = letters[idx];
+        const isSel = userAns.indexOf(L) !== -1;
+        const isRight = correctStr.indexOf(L) !== -1;
+        const cls = ['opt-btn', 'locked'];
+        if (showAns) {
+          if (isRight) cls.push('opt-correct');
+          else if (isSel && !isRight) cls.push('opt-wrong');
+        } else if (isSel) {
+          cls.push('selected');
+        }
+        return `
+          <div class="${cls.join(' ')}">
+            <span class="opt-key">${L}</span>
+            <div class="opt-content">${opt}</div>
+          </div>
+        `;
+      }).join('') + `</div>`;
+    }
+
+    let codeBlockHtml = '';
+    if (isCode) {
+      const tcs = q.testCases || [];
+      if (tcs.length) {
+        codeBlockHtml += `
+          <div class="ai-left-block">
+            <div class="ai-left-sec-title">测试样例（${tcs.length} 组）</div>
+            <div class="ai-left-tc-list">
+              ${tcs.map((tc, i) => `
+                <div class="ai-left-tc">
+                  <div class="meta-inline" style="margin-bottom:4px;">样例 ${i + 1}${tc.note ? ' · ' + escHtml(tc.note) : ''}</div>
+                  <div class="ai-left-tc-grid">
+                    <div><span class="meta-inline">输入</span><pre class="tc-pre">${escHtml(tc.input || '(无输入)')}</pre></div>
+                    <div><span class="meta-inline">期望输出</span><pre class="tc-pre">${escHtml(tc.expectedOutput || '')}</pre></div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+      if (ctx && ctx.codeDraft && ctx.codeDraft.trim() && ctx.codeDraft.trim() !== (q.starterCode || '').trim()) {
+        codeBlockHtml += `
+          <details class="ai-ref-details">
+            <summary>你当前编写的代码</summary>
+            <pre class="c-ex-code c-ex-code-sm"><code>${escHtml(ctx.codeDraft.trim())}</code></pre>
+          </details>
+        `;
+      }
+    }
+
+    // Standard answer & explanation block
+    const exp = q.explanation || {};
+    const sc = isCode ? '' : String(exp.sc || exp.shortcut || '').trim();
+    const st = String(exp.st || exp.standard || q.raw_expl || '').trim();
+    const ansDisplay = isCode ? '' : (q.type === 'boolean' ? (q.answer === 'A' ? '正确（✓）' : '错误（×）') : String(q.answer || ''));
+
+    let explInner = '';
+    if (ansDisplay) {
+      explInner += `<div style="margin-bottom:8px;font-size:14px;">标准答案：<strong style="color:var(--primary);">${escHtml(ansDisplay)}</strong>${userAns ? ` <span class="meta-inline">（你的选择：${escHtml(userAns)}）</span>` : ''}</div>`;
+    }
+    if (isCode) {
+      if (st) explInner += `<div class="expl-block"><span class="expl-label lbl-idea">解题思路</span>${st}</div>`;
+      if (q.referenceCode) {
+        explInner += `<div class="expl-block" style="margin-top:8px;"><div class="meta-inline" style="margin-bottom:4px;">标准参考代码</div><pre class="c-ex-code c-ex-code-sm"><code>${escHtml(q.referenceCode.trim())}</code></pre></div>`;
+      }
+    } else {
+      if (sc && st) {
+        explInner += `<div class="expl-block"><span class="expl-label lbl-shortcut">速解 / 特例</span>${escHtml(sc)}</div>`;
+        explInner += `<div class="expl-block"><span class="expl-label lbl-standard">常规完整做法</span>${st}</div>`;
+      } else if (st) {
+        explInner += `<div class="expl-block"><span class="expl-label lbl-ans">原题解析</span>${st}</div>`;
+      } else if (sc) {
+        explInner += `<div class="expl-block"><span class="expl-label lbl-ans">原题解析</span>${escHtml(sc)}</div>`;
+      }
+    }
+
+    const explSection = explInner
+      ? (showAns
+          ? `<div class="expl-box" style="margin-top:14px;">${explInner}</div>`
+          : `<details class="ai-ref-details" style="margin-top:14px;"><summary>展开本题标准答案与原解析</summary><div style="margin-top:10px;">${explInner}</div></details>`)
+      : '';
+
+    const numLabel = ctx && ctx.qNum ? `第 ${ctx.qNum} 题` : '当前题目';
+    return `
+      <div class="ai-left-meta">
+        <div class="q-badges">
+          <span class="q-num-badge">${numLabel}</span>
+          <span class="meta-inline">${typeLabel(q.type)}${q.score ? ` · ${q.score} 分` : ''}${q.subject ? ` · ${escHtml(q.subject)}` : ''}</span>
+          ${q.customBadge ? `<span class="tag-accent">${escHtml(q.customBadge)}</span>` : ''}
+          ${q.isSimulated ? `<span class="tag-warn">非真题原题</span>` : ''}
+        </div>
+        <span class="meta-inline">${escHtml(q.sourceLabel || '')}</span>
+      </div>
+      <div class="q-stem-body">${q.stem}</div>
+      ${optionsHtml}
+      ${codeBlockHtml}
+      ${explSection}
+    `;
+  }
+
+  function renderView(scrollToBottom) {
     const el = ensureShell();
     if (!state.open || !state.currentQ) {
       el.classList.add('hidden');
-      document.body.classList.remove('ai-drawer-open');
+      document.body.classList.remove('ai-split-open');
       return;
     }
     el.classList.remove('hidden');
-    document.body.classList.add('ai-drawer-open');
+    document.body.classList.add('ai-split-open');
 
     const q = state.currentQ;
+    const ctx = state.currentCtx || {};
     const isCode = q.type === 'coding' || q.type === 'bugfix';
     const thread = getThread(q.uid);
     const quotaText = state.quota
@@ -429,14 +544,14 @@
                 <summary>思考过程</summary>
                 <div class="ai-think-body">${escHtml(m.reasoning || '')}</div>
               </details>
-              <div class="ai-msg-content">${m.content ? renderMarkdown(m.content) : '<span class="ai-typing">正在思考…</span>'}</div>
+              <div class="ai-msg-content">${m.content ? renderMarkdown(m.content) : '<span class="ai-typing">大肥鱼正在思考…</span>'}</div>
             </div>
           `;
         }).join('')
       : `
         <div class="ai-empty">
-          <div class="ai-empty-title">针对本题提问或追问</div>
-          <div class="ai-empty-sub">已自动带上当前题干、选项、标准答案与解析，直接点下方快捷问题或输入你卡壳的那一步。</div>
+          <div class="ai-empty-title">大肥鱼讲题</div>
+          <div class="ai-empty-sub">左侧保留原题与选项，右侧可直接问大肥鱼并就任何一步继续追问。</div>
           <div class="ai-starters">
             ${starters.map(s => `<button class="ai-starter-btn" data-ai-starter="${escHtml(s)}">${escHtml(s)}</button>`).join('')}
           </div>
@@ -444,45 +559,55 @@
       `;
 
     const imgNote = hasImageOrSvg(q)
-      ? `<div class="ai-notice">本题包含图片，纯文本模型看不到原图细节，需要看图可点底部「复制去网页版」附截图提问。</div>`
+      ? `<div class="ai-notice">本题包含图片，纯文本接口看不到原图细节，追问图形连线可点底部「复制题目去 DeepSeek 网页版」附截图提问。</div>`
       : '';
 
+    const leftScrollTop = document.getElementById('aiSplitLeft')?.scrollTop || 0;
+
     el.innerHTML = `
-      <div class="ai-drawer-head">
+      <header class="ai-split-bar">
         <div class="ai-head-left">
-          <span class="ai-head-title">AI 讲题</span>
+          <button class="btn btn-sm" id="aiCloseBtn">← 返回刷题</button>
+          <span class="ai-bar-crumb">${ctx.qNum ? `第 ${ctx.qNum} 题` : '当前题目'}${q.sourceLabel ? ' · ' + escHtml(q.sourceLabel) : ''}</span>
+        </div>
+        <div class="ai-head-right">
+          <span class="ai-head-title">大肥鱼讲题</span>
           <select class="ai-model-sel" id="aiModelSel" ${state.streaming ? 'disabled' : ''}>
             <option value="deepseek-flash" ${state.model === 'deepseek-flash' ? 'selected' : ''}>V4-Flash（快 · 推荐）</option>
             <option value="deepseek-v4-pro" ${state.model === 'deepseek-v4-pro' ? 'selected' : ''}>V4-Pro（深度推理）</option>
           </select>
+          <span class="meta-inline" id="aiQuotaLabel" title="单人每日限额 ¥3，全站每日上限 ¥10，北京时间 0 点重置">${quotaText}</span>
+          ${thread.length ? `<button class="btn btn-ghost btn-xs" id="aiClearBtn" ${state.streaming ? 'disabled' : ''}>清空对话</button>` : ''}
         </div>
-        <div class="ai-head-right">
-          <span class="meta-inline" title="单人每日限额，全站每日 ¥10 上限，北京时间 0 点重置">${quotaText}</span>
-          ${thread.length ? `<button class="btn btn-ghost btn-xs" id="aiClearBtn" ${state.streaming ? 'disabled' : ''}>清空</button>` : ''}
-          <button class="btn btn-ghost btn-xs" id="aiCloseBtn" title="关闭">✕</button>
-        </div>
-      </div>
+      </header>
 
-      ${imgNote}
+      <div class="ai-split-main">
+        <section class="ai-split-left" id="aiSplitLeft">
+          <div class="ai-left-card">${renderLeftQuestionHtml(q, ctx)}</div>
+        </section>
 
-      <div class="ai-drawer-body" id="aiDrawerBody">${messagesHtml}</div>
-
-      ${state.toastText ? `<div class="ai-toast">${escHtml(state.toastText)}</div>` : ''}
-
-      <div class="ai-drawer-foot">
-        <div class="ai-input-wrap">
-          <textarea class="ai-input" id="aiInput" rows="2" placeholder="哪里没看懂？直接追问（Enter 发送）" ${state.streaming ? 'disabled' : ''}></textarea>
-          ${state.streaming
-            ? `<button class="btn btn-outline-danger btn-sm" id="aiStopBtn">停止</button>`
-            : `<button class="btn btn-primary btn-sm" id="aiSendBtn">发送</button>`}
-        </div>
-        <div class="ai-foot-links">
-          <button class="text-link-btn ai-web-btn" id="aiCopyWebBtn">复制题目去 DeepSeek 网页版 ↗</button>
-          <span class="meta-inline">按当前题上下文连续追问</span>
-        </div>
+        <section class="ai-split-right">
+          ${imgNote}
+          <div class="ai-drawer-body" id="aiDrawerBody">${messagesHtml}</div>
+          ${state.toastText ? `<div class="ai-toast">${escHtml(state.toastText)}</div>` : ''}
+          <div class="ai-drawer-foot">
+            <div class="ai-input-wrap">
+              <textarea class="ai-input" id="aiInput" rows="2" placeholder="哪里没看懂？直接问大肥鱼（Enter 发送）" ${state.streaming ? 'disabled' : ''}></textarea>
+              ${state.streaming
+                ? `<button class="btn btn-outline-danger btn-sm" id="aiStopBtn">停止</button>`
+                : `<button class="btn btn-primary btn-sm" id="aiSendBtn">发送</button>`}
+            </div>
+            <div class="ai-foot-links">
+              <button class="text-link-btn ai-web-btn" id="aiCopyWebBtn">复制题目去 DeepSeek 网页版 ↗</button>
+              <span class="meta-inline">支持对回复继续追问</span>
+            </div>
+          </div>
+        </section>
       </div>
     `;
 
+    const leftEl = document.getElementById('aiSplitLeft');
+    if (leftEl && leftScrollTop) leftEl.scrollTop = leftScrollTop;
     const body = document.getElementById('aiDrawerBody');
     if (body && scrollToBottom) body.scrollTop = body.scrollHeight;
 
@@ -491,7 +616,7 @@
     if (clearBtn) {
       clearBtn.onclick = () => {
         state.threads[q.uid] = [];
-        renderDrawer();
+        renderView();
       };
     }
     const modelSel = document.getElementById('aiModelSel');
@@ -535,7 +660,7 @@
     state.currentQ = q;
     state.currentCtx = ctx || null;
     state.open = true;
-    renderDrawer(true);
+    renderView(true);
     fetchQuota();
     setTimeout(() => {
       const inp = document.getElementById('aiInput');
@@ -554,15 +679,21 @@
     state.currentCtx = ctx || null;
     if (changed) {
       if (state.abortCtrl) state.abortCtrl.abort();
-      renderDrawer(true);
+      renderView(true);
     }
   }
 
   function close() {
     if (state.abortCtrl) state.abortCtrl.abort();
     state.open = false;
-    renderDrawer();
+    renderView();
   }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && state.open) {
+      close();
+    }
+  });
 
   window.AITutor = {
     open,

@@ -1512,7 +1512,7 @@
               <button class="seg-btn ${s.mode === 'recite' ? 'active' : ''}" data-switch-mode="recite">背题模式</button>
             </div>
           ` : ''}
-          ${canAskAI ? `<button class="btn btn-soft btn-xs" id="btnOpenTutorTop">AI 讲题</button>` : ''}
+          ${canAskAI ? `<button class="btn btn-soft btn-xs" id="btnOpenTutorTop">大肥鱼讲题</button>` : ''}
           <button class="btn btn-xs btn-star ${isFav(q.uid) ? 'starred' : ''}" id="btnTopFav">
             ${isFav(q.uid) ? '★ 已收藏' : '☆ 收藏'}
           </button>
@@ -1537,6 +1537,9 @@
     `;
 
     const tutorCtx = {
+      qNum: s.index + 1,
+      totalQ: s.questions.length,
+      showAnswer: isConfirmed,
       userAns: isCodingType(q.type) ? '' : normalizeAns(q, s.selected[q.uid]),
       codeDraft: s.codeDrafts[q.uid] || '',
       customOut: s.customOutputs[q.uid] || null,
@@ -1585,7 +1588,7 @@
             ${ansDisplay ? `<span>正确答案：<strong style="color:var(--primary);">${escHtml(ansDisplay)}</strong></span>` : ''}
           </div>
           <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-            <button class="btn btn-soft btn-xs" data-open-tutor="1">看不懂？问 AI</button>
+            <button class="btn btn-soft btn-xs" data-open-tutor="1">大肥鱼讲题</button>
             <button class="btn btn-xs btn-star ${starred ? 'starred' : ''}" data-fav-btn="1">
               ${starred ? '★ 已收藏本题' : '☆ 收藏题目'}
             </button>
