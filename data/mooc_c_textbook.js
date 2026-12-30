@@ -49,7 +49,7 @@ window.MOOC_BANKS.c_textbook = {
           "subject": "第3章 基本算术运算",
           "sourceLabelOverride": "C语言教材 · 习题 3.2",
           "stem": "<p><strong>【习题 3.2】</strong>参考例 3.1 程序，从键盘任意输入一个 3 位整数，编程计算并输出它的逆序数（忽略整数前的正负号）。</p><p><strong>示例：</strong>输入 <code>-123</code>，忽略负号后分离出百位 1、十位 2、个位 3，计算 <code>3*100 + 2*10 + 1 = 321</code>，输出 <code>321</code>。</p>",
-          "starterCode": "#include <stdio.h>\n#include <stdlib.h>\n\nint main(void) {\n    int n;\n    scanf(\"%d\", &n);\n    // 请补充代码\n    return 0;\n}\n",
+          "starterCode": "",
           "referenceCode": "#include <stdio.h>\n#include <stdlib.h>\n\nint main(void) {\n    int n, b0, b1, b2, rev;\n    if (scanf(\"%d\", &n) != 1) return 0;\n    n = abs(n);\n    b2 = n / 100;\n    b1 = (n / 10) % 10;\n    b0 = n % 10;\n    rev = b0 * 100 + b1 * 10 + b2;\n    printf(\"%d\\n\", rev);\n    return 0;\n}\n",
           "testCases": [
             {
@@ -84,7 +84,7 @@ window.MOOC_BANKS.c_textbook = {
           "subject": "第3章 基本算术运算",
           "sourceLabelOverride": "C语言教材 · 习题 3.3",
           "stem": "<p><strong>【习题 3.3】</strong>设银行定期存款的年利率 <code>rate</code> 为 <code>2.25%</code>，已知存款期为 <code>n</code> 年，存款本金为 <code>capital</code> 元，试编程以<strong>复利</strong>方式计算并输出 <code>n</code> 年后的本利之和 <code>deposit</code>（保留 2 位小数）。</p><p><strong>输入格式：</strong>一行两个数，依次为本金 <code>capital</code>（实数）和存款年数 <code>n</code>（整数）。</p>",
-          "starterCode": "#include <stdio.h>\n#include <math.h>\n\nint main(void) {\n    double capital;\n    int n;\n    scanf(\"%lf %d\", &capital, &n);\n    // 请补充代码\n    return 0;\n}\n",
+          "starterCode": "",
           "referenceCode": "#include <stdio.h>\n#include <math.h>\n\nint main(void) {\n    const double rate = 0.0225;\n    double capital, deposit;\n    int n;\n    if (scanf(\"%lf %d\", &capital, &n) != 2) return 0;\n    deposit = capital * pow(1.0 + rate, n);\n    printf(\"%.2f\\n\", deposit);\n    return 0;\n}\n",
           "testCases": [
             {
@@ -119,7 +119,7 @@ window.MOOC_BANKS.c_textbook = {
           "subject": "第3章 基本算术运算",
           "sourceLabelOverride": "C语言教材 · 习题 3.4",
           "stem": "<p><strong>【习题 3.4】</strong>编程计算并输出一元二次方程 <code>ax² + bx + c = 0</code> 的两个实根 <code>x1 = (-b + √(b²-4ac)) / (2a)</code>、<code>x2 = (-b - √(b²-4ac)) / (2a)</code>，其中 <code>a, b, c</code> 由用户输入，保证 <code>a ≠ 0</code> 且 <code>b² - 4ac &gt; 0</code>。</p><p><strong>输出格式：</strong>一行输出 <code>x1 x2</code>（空格分隔，各保留 2 位小数）。</p>",
-          "starterCode": "#include <stdio.h>\n#include <math.h>\n\nint main(void) {\n    double a, b, c;\n    scanf(\"%lf %lf %lf\", &a, &b, &c);\n    // 请补充代码\n    return 0;\n}\n",
+          "starterCode": "",
           "referenceCode": "#include <stdio.h>\n#include <math.h>\n\nint main(void) {\n    double a, b, c, disc, p, q;\n    if (scanf(\"%lf %lf %lf\", &a, &b, &c) != 3) return 0;\n    disc = b * b - 4.0 * a * c;\n    p = -b / (2.0 * a);\n    q = sqrt(disc) / (2.0 * a);\n    printf(\"%.2f %.2f\\n\", p + q, p - q);\n    return 0;\n}\n",
           "testCases": [
             {
@@ -154,7 +154,7 @@ window.MOOC_BANKS.c_textbook = {
           "subject": "第3章 基本算术运算",
           "sourceLabelOverride": "C语言教材 · 习题 3.5",
           "stem": "<p><strong>【习题 3.5】</strong>参考例 3.4 和例 3.5，使用宏定义或 <code>const</code> 常量定义 <code>PI = 3.14159</code>，编程从键盘输入球的半径 <code>r</code>，计算并输出球的表面积 <code>S = 4πr²</code> 和体积 <code>V = (4/3)πr³</code>。</p><p><strong>输出格式：</strong>一行输出 <code>表面积 体积</code>（空格分隔，保留 2 位小数）。</p>",
-          "starterCode": "#include <stdio.h>\n#define PI 3.14159\n\nint main(void) {\n    double r;\n    scanf(\"%lf\", &r);\n    // 请补充代码\n    return 0;\n}\n",
+          "starterCode": "",
           "referenceCode": "#include <stdio.h>\n#define PI 3.14159\n\nint main(void) {\n    double r, area, vol;\n    if (scanf(\"%lf\", &r) != 1) return 0;\n    area = 4.0 * PI * r * r;\n    vol = (4.0 / 3.0) * PI * r * r * r;\n    printf(\"%.2f %.2f\\n\", area, vol);\n    return 0;\n}\n",
           "testCases": [
             {
@@ -230,7 +230,7 @@ window.MOOC_BANKS.c_textbook = {
           "subject": "第4章 键盘输入和屏幕输出",
           "sourceLabelOverride": "C语言教材 · 习题 4.4",
           "stem": "<p><strong>【习题 4.4】</strong>参考例 4.2 程序，编程从键盘输入一个小写英文字母，将其转换为大写英文字母后，将转换后的大写英文字母及其十进制 ASCII 码值显示到屏幕上（格式：<code>A 65</code>）。</p>",
-          "starterCode": "#include <stdio.h>\n\nint main(void) {\n    char ch;\n    ch = getchar();\n    // 请补充代码\n    return 0;\n}\n",
+          "starterCode": "",
           "referenceCode": "#include <stdio.h>\n\nint main(void) {\n    char ch;\n    if (scanf(\" %c\", &ch) != 1) return 0;\n    ch = ch - 32;\n    printf(\"%c %d\\n\", ch, ch);\n    return 0;\n}\n",
           "testCases": [
             {
@@ -270,7 +270,7 @@ window.MOOC_BANKS.c_textbook = {
           "subject": "第5章 选择控制结构",
           "sourceLabelOverride": "C语言教材 · 习题 5.1",
           "stem": "<p><strong>【习题 5.1】</strong>从键盘任意输入一个实数，不使用计算绝对值的库函数 <code>fabs()</code>，编程计算并输出该实数的绝对值（保留 2 位小数）。</p>",
-          "starterCode": "#include <stdio.h>\n\nint main(void) {\n    double x;\n    scanf(\"%lf\", &x);\n    // 请补充代码\n    return 0;\n}\n",
+          "starterCode": "",
           "referenceCode": "#include <stdio.h>\n\nint main(void) {\n    double x;\n    if (scanf(\"%lf\", &x) != 1) return 0;\n    if (x < 0) x = -x;\n    printf(\"%.2f\\n\", x);\n    return 0;\n}\n",
           "testCases": [
             {
@@ -304,7 +304,7 @@ window.MOOC_BANKS.c_textbook = {
           "subject": "第5章 选择控制结构",
           "sourceLabelOverride": "C语言教材 · 习题 5.2",
           "stem": "<p><strong>【习题 5.2】</strong>从键盘任意输入一个整数，编程判断它的奇偶性：若为偶数输出 <code>even</code>，若为奇数输出 <code>odd</code>。</p>",
-          "starterCode": "#include <stdio.h>\n\nint main(void) {\n    int n;\n    scanf(\"%d\", &n);\n    // 请补充代码\n    return 0;\n}\n",
+          "starterCode": "",
           "referenceCode": "#include <stdio.h>\n\nint main(void) {\n    int n;\n    if (scanf(\"%d\", &n) != 1) return 0;\n    if (n % 2 == 0) printf(\"even\\n\");\n    else printf(\"odd\\n\");\n    return 0;\n}\n",
           "testCases": [
             {
@@ -338,7 +338,7 @@ window.MOOC_BANKS.c_textbook = {
           "subject": "第5章 选择控制结构",
           "sourceLabelOverride": "C语言教材 · 习题 5.3",
           "stem": "<p><strong>【习题 5.3】</strong>从键盘任意输入三角形的三边长 <code>a, b, c</code>，判断能否构成三角形。若能构成三角形，用海伦公式计算并输出其面积（保留 2 位小数）；否则输出 <code>Not a triangle</code>。</p>",
-          "starterCode": "#include <stdio.h>\n#include <math.h>\n\nint main(void) {\n    double a, b, c;\n    scanf(\"%lf %lf %lf\", &a, &b, &c);\n    // 请补充代码\n    return 0;\n}\n",
+          "starterCode": "",
           "referenceCode": "#include <stdio.h>\n#include <math.h>\n\nint main(void) {\n    double a, b, c, s, area;\n    if (scanf(\"%lf %lf %lf\", &a, &b, &c) != 3) return 0;\n    if (a > 0 && b > 0 && c > 0 && a + b > c && a + c > b && b + c > a) {\n        s = (a + b + c) / 2.0;\n        area = sqrt(s * (s - a) * (s - b) * (s - c));\n        printf(\"%.2f\\n\", area);\n    } else {\n        printf(\"Not a triangle\\n\");\n    }\n    return 0;\n}\n",
           "testCases": [
             {
@@ -373,7 +373,7 @@ window.MOOC_BANKS.c_textbook = {
           "subject": "第5章 选择控制结构",
           "sourceLabelOverride": "C语言教材 · 习题 5.4",
           "stem": "<p><strong>【习题 5.4】</strong>已知银行整存整取不同期限的年利率为：1 年 <code>2.25%</code>、2 年 <code>2.43%</code>、3 年 <code>2.70%</code>、5 年 <code>2.88%</code>、8 年 <code>3.00%</code>。输入存款本金 <code>capital</code> 和期限 <code>year</code>，按单利计算并输出到期本利合计（保留 2 位小数）；若期限不在上述范围内，输出 <code>Error year</code>。</p>",
-          "starterCode": "#include <stdio.h>\n\nint main(void) {\n    double capital;\n    int year;\n    scanf(\"%lf %d\", &capital, &year);\n    // 请补充代码\n    return 0;\n}\n",
+          "starterCode": "",
           "referenceCode": "#include <stdio.h>\n\nint main(void) {\n    double capital, rate;\n    int year;\n    if (scanf(\"%lf %d\", &capital, &year) != 2) return 0;\n    switch (year) {\n        case 1: rate = 0.0225; break;\n        case 2: rate = 0.0243; break;\n        case 3: rate = 0.0270; break;\n        case 5: rate = 0.0288; break;\n        case 8: rate = 0.0300; break;\n        default:\n            printf(\"Error year\\n\");\n            return 0;\n    }\n    printf(\"%.2f\\n\", capital * (1.0 + rate * year));\n    return 0;\n}\n",
           "testCases": [
             {
@@ -408,7 +408,7 @@ window.MOOC_BANKS.c_textbook = {
           "subject": "第5章 选择控制结构",
           "sourceLabelOverride": "C语言教材 · 习题 5.5",
           "stem": "<p><strong>【习题 5.5】</strong>从键盘输入一个年份 <code>year</code>，使用标志变量 <code>flag</code> 和 <code>if-else</code> 语句判断它是否是闰年：若是闰年输出 <code>Yes</code>，否则输出 <code>No</code>。（闰年条件：能被 4 整除且不能被 100 整除，或者能被 400 整除）</p>",
-          "starterCode": "#include <stdio.h>\n\nint main(void) {\n    int year, flag;\n    scanf(\"%d\", &year);\n    // 请补充判断条件与输出\n    return 0;\n}\n",
+          "starterCode": "",
           "referenceCode": "#include <stdio.h>\n\nint main(void) {\n    int year, flag;\n    if (scanf(\"%d\", &year) != 1) return 0;\n    if ((year % 4 == 0 && year % 100 != 0) || (year % 400 == 0))\n        flag = 1;\n    else\n        flag = 0;\n    if (flag) printf(\"Yes\\n\");\n    else printf(\"No\\n\");\n    return 0;\n}\n",
           "testCases": [
             {
@@ -443,7 +443,7 @@ window.MOOC_BANKS.c_textbook = {
           "subject": "第5章 选择控制结构",
           "sourceLabelOverride": "C语言教材 · 习题 5.6",
           "stem": "<p><strong>【习题 5.6】</strong>将习题 5.5 判断闰年的 <code>if-else</code> 语句改用<strong>条件运算符 <code>?:</code></strong> 重新编写，输入年份 <code>year</code>，若是闰年输出 <code>Yes</code>，否则输出 <code>No</code>。</p>",
-          "starterCode": "#include <stdio.h>\n\nint main(void) {\n    int year, flag;\n    scanf(\"%d\", &year);\n    // 请使用条件运算符 ?: 完成\n    return 0;\n}\n",
+          "starterCode": "",
           "referenceCode": "#include <stdio.h>\n\nint main(void) {\n    int year, flag;\n    if (scanf(\"%d\", &year) != 1) return 0;\n    flag = ((year % 4 == 0 && year % 100 != 0) || (year % 400 == 0)) ? 1 : 0;\n    printf(\"%s\\n\", flag ? \"Yes\" : \"No\");\n    return 0;\n}\n",
           "testCases": [
             {
@@ -477,7 +477,7 @@ window.MOOC_BANKS.c_textbook = {
           "subject": "第5章 选择控制结构",
           "sourceLabelOverride": "C语言教材 · 习题 5.7",
           "stem": "<p><strong>【习题 5.7】</strong>从键盘输入一个字符：如果是大写英文字母则转为小写，如果是小写英文字母则转为大写，如果不是英文字母则不转换；最后输出处理后的字符及其十进制 ASCII 码值（格式：<code>字符 ASCII码</code>）。</p>",
-          "starterCode": "#include <stdio.h>\n\nint main(void) {\n    char ch;\n    ch = getchar();\n    // 请补充代码\n    return 0;\n}\n",
+          "starterCode": "",
           "referenceCode": "#include <stdio.h>\n\nint main(void) {\n    char ch;\n    int c = getchar();\n    if (c == EOF) return 0;\n    ch = (char)c;\n    if (ch >= 'A' && ch <= 'Z') ch = ch + 32;\n    else if (ch >= 'a' && ch <= 'z') ch = ch - 32;\n    printf(\"%c %d\\n\", ch, ch);\n    return 0;\n}\n",
           "testCases": [
             {
@@ -512,7 +512,7 @@ window.MOOC_BANKS.c_textbook = {
           "subject": "第5章 选择控制结构",
           "sourceLabelOverride": "C语言教材 · 习题 5.8",
           "stem": "<p><strong>【习题 5.8】</strong>从键盘任意输入一个字符，编程判断该字符的类型，按如下类别输出对应英文单词：数字字符输出 <code>digit</code>，大写字母输出 <code>upper</code>，小写字母输出 <code>lower</code>，空格输出 <code>space</code>，其他字符输出 <code>other</code>。</p>",
-          "starterCode": "#include <stdio.h>\n\nint main(void) {\n    int c = getchar();\n    // 请补充代码\n    return 0;\n}\n",
+          "starterCode": "",
           "referenceCode": "#include <stdio.h>\n\nint main(void) {\n    int c = getchar();\n    if (c == EOF) return 0;\n    if (c >= '0' && c <= '9') printf(\"digit\\n\");\n    else if (c >= 'A' && c <= 'Z') printf(\"upper\\n\");\n    else if (c >= 'a' && c <= 'z') printf(\"lower\\n\");\n    else if (c == ' ') printf(\"space\\n\");\n    else printf(\"other\\n\");\n    return 0;\n}\n",
           "testCases": [
             {
@@ -547,7 +547,7 @@ window.MOOC_BANKS.c_textbook = {
           "subject": "第5章 选择控制结构",
           "sourceLabelOverride": "C语言教材 · 习题 5.9",
           "stem": "<p><strong>【习题 5.9】</strong>使用 <code>if-else</code> 语句将输入的百分制成绩 <code>score</code>（整数）转换为五分制等级输出：<code>90≤score≤100</code> 为 <code>A</code>，<code>80≤score&lt;90</code> 为 <code>B</code>，<code>70≤score&lt;80</code> 为 <code>C</code>，<code>60≤score&lt;70</code> 为 <code>D</code>，<code>0≤score&lt;60</code> 为 <code>E</code>；超出 <code>[0, 100]</code> 输出 <code>Invalid</code>。</p>",
-          "starterCode": "#include <stdio.h>\n\nint main(void) {\n    int score;\n    scanf(\"%d\", &score);\n    // 请补充代码\n    return 0;\n}\n",
+          "starterCode": "",
           "referenceCode": "#include <stdio.h>\n\nint main(void) {\n    int score;\n    if (scanf(\"%d\", &score) != 1) return 0;\n    if (score < 0 || score > 100) printf(\"Invalid\\n\");\n    else if (score >= 90) printf(\"A\\n\");\n    else if (score >= 80) printf(\"B\\n\");\n    else if (score >= 70) printf(\"C\\n\");\n    else if (score >= 60) printf(\"D\\n\");\n    else printf(\"E\\n\");\n    return 0;\n}\n",
           "testCases": [
             {
@@ -581,7 +581,7 @@ window.MOOC_BANKS.c_textbook = {
           "subject": "第5章 选择控制结构",
           "sourceLabelOverride": "C语言教材 · 习题 5.10",
           "stem": "<p><strong>【习题 5.10】</strong>输入某年 <code>year</code> 和某月 <code>month</code>，用 <code>switch</code> 语句编程输出该年该月的天数（考虑闰年 2 月为 29 天、平年为 28 天）；若月份不在 <code>1~12</code> 范围内，输出 <code>Invalid month</code>。</p>",
-          "starterCode": "#include <stdio.h>\n\nint main(void) {\n    int year, month;\n    scanf(\"%d %d\", &year, &month);\n    // 请补充代码\n    return 0;\n}\n",
+          "starterCode": "",
           "referenceCode": "#include <stdio.h>\n\nint main(void) {\n    int year, month, days;\n    if (scanf(\"%d %d\", &year, &month) != 2) return 0;\n    switch (month) {\n        case 1: case 3: case 5: case 7: case 8: case 10: case 12:\n            days = 31; break;\n        case 4: case 6: case 9: case 11:\n            days = 30; break;\n        case 2:\n            if ((year % 4 == 0 && year % 100 != 0) || (year % 400 == 0))\n                days = 29;\n            else\n                days = 28;\n            break;\n        default:\n            printf(\"Invalid month\\n\");\n            return 0;\n    }\n    printf(\"%d\\n\", days);\n    return 0;\n}\n",
           "testCases": [
             {
@@ -615,7 +615,7 @@ window.MOOC_BANKS.c_textbook = {
           "subject": "第5章 选择控制结构",
           "sourceLabelOverride": "C语言教材 · 习题 5.11",
           "stem": "<p><strong>【习题 5.11 · 身高预测】</strong>已知成人身高预测公式：男性 <code>(faHeight + moHeight) * 0.54</code>，女性 <code>(faHeight * 0.923 + moHeight) / 2</code>；若喜爱体育锻炼（<code>sports == 'Y'</code>）增加 <code>2%</code>，若有良好饮食习惯（<code>diet == 'Y'</code>）增加 <code>1.5%</code>（两者叠加按原基准各自加 2% 和 1.5%，即乘以 <code>1 + 0.02 + 0.015</code>）。</p><p><strong>输入格式：</strong>依次输入性别（<code>M</code>/<code>F</code>）、父亲身高、母亲身高、是否运动（<code>Y</code>/<code>N</code>）、饮食习惯（<code>Y</code>/<code>N</code>），空格分隔。<br><strong>输出格式：</strong>预测身高（保留 2 位小数）。</p>",
-          "starterCode": "#include <stdio.h>\n\nint main(void) {\n    char sex, sports, diet;\n    double faHeight, moHeight;\n    scanf(\" %c %lf %lf %c %c\", &sex, &faHeight, &moHeight, &sports, &diet);\n    // 请补充代码\n    return 0;\n}\n",
+          "starterCode": "",
           "referenceCode": "#include <stdio.h>\n\nint main(void) {\n    char sex, sports, diet;\n    double faHeight, moHeight, h, factor = 1.0;\n    if (scanf(\" %c %lf %lf %c %c\", &sex, &faHeight, &moHeight, &sports, &diet) != 5) return 0;\n    if (sex == 'M' || sex == 'm')\n        h = (faHeight + moHeight) * 0.54;\n    else\n        h = (faHeight * 0.923 + moHeight) / 2.0;\n    if (sports == 'Y' || sports == 'y') factor += 0.02;\n    if (diet == 'Y' || diet == 'y') factor += 0.015;\n    printf(\"%.2f\\n\", h * factor);\n    return 0;\n}\n",
           "testCases": [
             {
@@ -649,7 +649,7 @@ window.MOOC_BANKS.c_textbook = {
           "subject": "第5章 选择控制结构",
           "sourceLabelOverride": "C语言教材 · 习题 5.12",
           "stem": "<p><strong>【习题 5.12 · 体型判断】</strong>输入身高 <code>h</code>（米）和体重 <code>w</code>（千克），计算体指数 <code>t = w / (h * h)</code>：<code>t &lt; 18</code> 输出 <code>Underweight</code>；<code>18 ≤ t &lt; 25</code> 输出 <code>Normal</code>；<code>25 ≤ t &lt; 27</code> 输出 <code>Overweight</code>；<code>t ≥ 27</code> 输出 <code>Obese</code>。</p>",
-          "starterCode": "#include <stdio.h>\n\nint main(void) {\n    double h, w;\n    scanf(\"%lf %lf\", &h, &w);\n    // 请补充代码\n    return 0;\n}\n",
+          "starterCode": "",
           "referenceCode": "#include <stdio.h>\n\nint main(void) {\n    double h, w, t;\n    if (scanf(\"%lf %lf\", &h, &w) != 2) return 0;\n    t = w / (h * h);\n    if (t < 18.0) printf(\"Underweight\\n\");\n    else if (t < 25.0) printf(\"Normal\\n\");\n    else if (t < 27.0) printf(\"Overweight\\n\");\n    else printf(\"Obese\\n\");\n    return 0;\n}\n",
           "testCases": [
             {
@@ -714,7 +714,7 @@ window.MOOC_BANKS.c_textbook = {
           "subject": "第6章 循环控制结构",
           "sourceLabelOverride": "C语言教材 · 习题 6.4",
           "stem": "<p><strong>【习题 6.4】</strong>输入正整数 <code>n</code>，编程计算并输出 <code>1</code> 到 <code>n</code> 之间所有整数的平方和立方，每行输出格式：<code>i i² i³</code>（空格分隔）。</p>",
-          "starterCode": "#include <stdio.h>\n\nint main(void) {\n    int n;\n    scanf(\"%d\", &n);\n    // 请补充代码\n    return 0;\n}\n",
+          "starterCode": "",
           "referenceCode": "#include <stdio.h>\n\nint main(void) {\n    int n, i;\n    if (scanf(\"%d\", &n) != 1) return 0;\n    for (i = 1; i <= n; i++) {\n        printf(\"%d %d %d\\n\", i, i * i, i * i * i);\n    }\n    return 0;\n}\n",
           "testCases": [
             {
@@ -747,7 +747,7 @@ window.MOOC_BANKS.c_textbook = {
           "subject": "第6章 循环控制结构",
           "sourceLabelOverride": "C语言教材 · 习题 6.5",
           "stem": "<p><strong>【习题 6.5】</strong>编程按每隔 <code>10°</code> 输出 <code>0°</code> 到 <code>300°</code> 之间的华氏温度 <code>F</code> 到摄氏温度 <code>C = 5/9 × (F - 32)</code> 对照表，每行输出 <code>F C</code>（<code>F</code> 为整数，<code>C</code> 保留 2 位小数）。</p>",
-          "starterCode": "#include <stdio.h>\n\nint main(void) {\n    // 请补充代码\n    return 0;\n}\n",
+          "starterCode": "",
           "referenceCode": "#include <stdio.h>\n\nint main(void) {\n    int f;\n    for (f = 0; f <= 300; f += 10) {\n        double c = 5.0 / 9.0 * (f - 32);\n        printf(\"%d %.2f\\n\", f, c);\n    }\n    return 0;\n}\n",
           "testCases": [
             {
@@ -771,7 +771,7 @@ window.MOOC_BANKS.c_textbook = {
           "subject": "第6章 循环控制结构",
           "sourceLabelOverride": "C语言教材 · 习题 6.6",
           "stem": "<p><strong>【习题 6.6】</strong>银行一年整存零取月息为 <code>1.875%</code>，某人计划今后 5 年每年年底取出 <code>1000</code> 元，到第 5 年年底刚好取完（每年年底结算一次，扣除取出金额，剩余作下年本金；每年利息按月单利 <code>12 × 1.875%</code> 计算）。编程计算第 1 年年初应存入多少钱（保留 2 位小数）。</p>",
-          "starterCode": "#include <stdio.h>\n\nint main(void) {\n    // 请用逆推循环计算第1年年初存款额\n    return 0;\n}\n",
+          "starterCode": "",
           "referenceCode": "#include <stdio.h>\n\nint main(void) {\n    double money = 0.0;\n    int i;\n    for (i = 0; i < 5; i++) {\n        money = (money + 1000.0) / (1.0 + 12.0 * 0.01875);\n    }\n    printf(\"%.2f\\n\", money);\n    return 0;\n}\n",
           "testCases": [
             {
@@ -795,7 +795,7 @@ window.MOOC_BANKS.c_textbook = {
           "subject": "第6章 循环控制结构",
           "sourceLabelOverride": "C语言教材 · 习题 6.7",
           "stem": "<p><strong>【习题 6.7】</strong>假设今年工业产值为 100 万元，年产值增长率 <code>rate</code>（小数形式，如 <code>0.08</code> 表示 8%）由键盘输入，编程计算经过多少年后产值可实现翻一番（达到或超过 200 万元）。</p>",
-          "starterCode": "#include <stdio.h>\n\nint main(void) {\n    double rate;\n    scanf(\"%lf\", &rate);\n    // 请补充代码\n    return 0;\n}\n",
+          "starterCode": "",
           "referenceCode": "#include <stdio.h>\n\nint main(void) {\n    double rate, output = 100.0;\n    int year = 0;\n    if (scanf(\"%lf\", &rate) != 1) return 0;\n    while (output < 200.0) {\n        output *= (1.0 + rate);\n        year++;\n    }\n    printf(\"%d\\n\", year);\n    return 0;\n}\n",
           "testCases": [
             {
@@ -829,7 +829,7 @@ window.MOOC_BANKS.c_textbook = {
           "subject": "第6章 循环控制结构",
           "sourceLabelOverride": "C语言教材 · 习题 6.8",
           "stem": "<p><strong>【习题 6.8】</strong>利用格雷戈里-莱布尼茨级数 <code>π/4 = 1 - 1/3 + 1/5 - 1/7 + ...</code> 编程计算 <code>π</code> 的近似值，直到最后一项的绝对值小于 <code>10⁻⁴</code> 时为止（该项也计入或按教材 <code>do-while</code> 累加至满足条件停止，本题按教材 <code>while (fabs(term) &gt;= 1e-4)</code> 计算并输出 <code>π值 项数</code>，<code>π</code> 保留 4 位小数）。</p>",
-          "starterCode": "#include <stdio.h>\n#include <math.h>\n\nint main(void) {\n    // 请补充代码\n    return 0;\n}\n",
+          "starterCode": "",
           "referenceCode": "#include <stdio.h>\n#include <math.h>\n\nint main(void) {\n    double sum = 0.0, term = 1.0;\n    int sign = 1, denom = 1, count = 0;\n    while (fabs(term) >= 1e-4) {\n        sum += term;\n        count++;\n        sign = -sign;\n        denom += 2;\n        term = (double)sign / denom;\n    }\n    printf(\"%.4f %d\\n\", sum * 4.0, count);\n    return 0;\n}\n",
           "testCases": [
             {
@@ -854,7 +854,7 @@ window.MOOC_BANKS.c_textbook = {
           "subject": "第6章 循环控制结构",
           "sourceLabelOverride": "C语言教材 · 习题 6.9",
           "stem": "<p><strong>【习题 6.9】</strong>利用级数 <code>e = 1 + 1/1! + 1/2! + 1/3! + ... + 1/n!</code> 编程计算 <code>e</code> 的近似值，直到通项 <code>1/n! &lt; 10⁻⁵</code> 时停止，输出 <code>e值 累加项数</code>（<code>e</code> 保留 5 位小数，项数含首项 <code>1</code>）。</p>",
-          "starterCode": "#include <stdio.h>\n\nint main(void) {\n    // 请利用前项递推后项计算 e\n    return 0;\n}\n",
+          "starterCode": "",
           "referenceCode": "#include <stdio.h>\n\nint main(void) {\n    double e = 1.0, term = 1.0;\n    int n = 1, count = 1;\n    while (term >= 1e-5) {\n        term = term / n;\n        e += term;\n        count++;\n        n++;\n    }\n    printf(\"%.5f %d\\n\", e, count);\n    return 0;\n}\n",
           "testCases": [
             {
@@ -878,7 +878,7 @@ window.MOOC_BANKS.c_textbook = {
           "subject": "第6章 循环控制结构",
           "sourceLabelOverride": "C语言教材 · 习题 6.10",
           "stem": "<p><strong>【习题 6.10】</strong>水仙花数是指各位数字的立方和等于该数本身的三位数（如 <code>153 = 1³ + 5³ + 3³</code>）。请编程计算并按升序输出所有水仙花数（每行一个）。</p>",
-          "starterCode": "#include <stdio.h>\n\nint main(void) {\n    // 请补充代码\n    return 0;\n}\n",
+          "starterCode": "",
           "referenceCode": "#include <stdio.h>\n\nint main(void) {\n    int n, a, b, c;\n    for (n = 100; n <= 999; n++) {\n        a = n / 100;\n        b = (n / 10) % 10;\n        c = n % 10;\n        if (a * a * a + b * b * b + c * c * c == n) {\n            printf(\"%d\\n\", n);\n        }\n    }\n    return 0;\n}\n",
           "testCases": [
             {
@@ -902,7 +902,7 @@ window.MOOC_BANKS.c_textbook = {
           "subject": "第6章 循环控制结构",
           "sourceLabelOverride": "C语言教材 · 习题 6.11",
           "stem": "<p><strong>【习题 6.11】</strong>已知不等式 <code>1! + 2! + ... + m! &lt; n</code>，输入正整数 <code>n</code>（<code>n &gt; 1</code>），编程输出满足该不等式的最大正整数解 <code>m</code>。</p>",
-          "starterCode": "#include <stdio.h>\n\nint main(void) {\n    long long n;\n    scanf(\"%lld\", &n);\n    // 请补充代码\n    return 0;\n}\n",
+          "starterCode": "",
           "referenceCode": "#include <stdio.h>\n\nint main(void) {\n    long long n, sum = 0, term = 1;\n    int m = 0;\n    if (scanf(\"%lld\", &n) != 1) return 0;\n    while (1) {\n        m++;\n        term *= m;\n        if (sum + term >= n) {\n            m--;\n            break;\n        }\n        sum += term;\n    }\n    printf(\"%d\\n\", m);\n    return 0;\n}\n",
           "testCases": [
             {
@@ -936,7 +936,7 @@ window.MOOC_BANKS.c_textbook = {
           "subject": "第6章 循环控制结构",
           "sourceLabelOverride": "C语言教材 · 习题 6.12",
           "stem": "<p><strong>【习题 6.12】</strong>从键盘依次输入若干整数，编程计算并输出这些正数的和；当输入<strong>负数或零</strong>时表示输入结束。</p>",
-          "starterCode": "#include <stdio.h>\n\nint main(void) {\n    // 请补充代码\n    return 0;\n}\n",
+          "starterCode": "",
           "referenceCode": "#include <stdio.h>\n\nint main(void) {\n    int x, sum = 0;\n    while (scanf(\"%d\", &x) == 1 && x > 0) {\n        sum += x;\n    }\n    printf(\"%d\\n\", sum);\n    return 0;\n}\n",
           "testCases": [
             {
@@ -970,7 +970,7 @@ window.MOOC_BANKS.c_textbook = {
           "subject": "第6章 循环控制结构",
           "sourceLabelOverride": "C语言教材 · 习题 6.13",
           "stem": "<p><strong>【习题 6.13】</strong>从键盘输入若干整数，编程计算并输出其中所有正数的和：输入<strong>负数时不累加但继续输入</strong>，输入<strong>零</strong>时表示输入结束。</p>",
-          "starterCode": "#include <stdio.h>\n\nint main(void) {\n    // 请使用 break 与 continue 完成\n    return 0;\n}\n",
+          "starterCode": "",
           "referenceCode": "#include <stdio.h>\n\nint main(void) {\n    int x, sum = 0;\n    while (scanf(\"%d\", &x) == 1) {\n        if (x == 0) break;\n        if (x < 0) continue;\n        sum += x;\n    }\n    printf(\"%d\\n\", sum);\n    return 0;\n}\n",
           "testCases": [
             {
@@ -1003,7 +1003,7 @@ window.MOOC_BANKS.c_textbook = {
           "subject": "第6章 循环控制结构",
           "sourceLabelOverride": "C语言教材 · 习题 6.14",
           "stem": "<p><strong>【习题 6.14 · 马克思趣味数学题】</strong>男人、女人和小孩总计 30 人在饭店吃饭共花 50 先令，每个男人花 3 先令、每个女人花 2 先令、每个小孩花 1 先令。请用穷举法输出所有非负整数解（按男人人数升序，每行格式：<code>男 女 小孩</code>）。</p>",
-          "starterCode": "#include <stdio.h>\n\nint main(void) {\n    // 请补充代码\n    return 0;\n}\n",
+          "starterCode": "",
           "referenceCode": "#include <stdio.h>\n\nint main(void) {\n    int x, y, z;\n    for (x = 0; x <= 16; x++) {\n        for (y = 0; y <= 25; y++) {\n            z = 30 - x - y;\n            if (z >= 0 && 3 * x + 2 * y + z == 50) {\n                printf(\"%d %d %d\\n\", x, y, z);\n            }\n        }\n    }\n    return 0;\n}\n",
           "testCases": [
             {
@@ -1027,7 +1027,7 @@ window.MOOC_BANKS.c_textbook = {
           "subject": "第6章 循环控制结构",
           "sourceLabelOverride": "C语言教材 · 习题 6.15",
           "stem": "<p><strong>【习题 6.15 · 鸡兔同笼】</strong>鸡兔同笼，共有 98 个头、386 只脚，请用穷举法编程计算并输出鸡和兔各有多少只（格式：<code>鸡 兔</code>）。</p>",
-          "starterCode": "#include <stdio.h>\n\nint main(void) {\n    // 请补充代码\n    return 0;\n}\n",
+          "starterCode": "",
           "referenceCode": "#include <stdio.h>\n\nint main(void) {\n    int chicken, rabbit;\n    for (chicken = 0; chicken <= 98; chicken++) {\n        rabbit = 98 - chicken;\n        if (2 * chicken + 4 * rabbit == 386) {\n            printf(\"%d %d\\n\", chicken, rabbit);\n        }\n    }\n    return 0;\n}\n",
           "testCases": [
             {
@@ -1051,7 +1051,7 @@ window.MOOC_BANKS.c_textbook = {
           "subject": "第6章 循环控制结构",
           "sourceLabelOverride": "C语言教材 · 习题 6.16",
           "stem": "<p><strong>【习题 6.16 · 百钱买百鸡】</strong>公鸡每只 5 元，母鸡每只 3 元，小鸡 3 只 1 元。用 100 元买 100 只鸡，请用穷举法输出所有非负整数方案（按公鸡数量升序，每行格式：<code>公鸡 母鸡 小鸡</code>）。</p>",
-          "starterCode": "#include <stdio.h>\n\nint main(void) {\n    // 请补充代码\n    return 0;\n}\n",
+          "starterCode": "",
           "referenceCode": "#include <stdio.h>\n\nint main(void) {\n    int x, y, z;\n    for (x = 0; x <= 20; x++) {\n        for (y = 0; y <= 33; y++) {\n            z = 100 - x - y;\n            if (z >= 0 && z % 3 == 0 && 5 * x + 3 * y + z / 3 == 100) {\n                printf(\"%d %d %d\\n\", x, y, z);\n            }\n        }\n    }\n    return 0;\n}\n",
           "testCases": [
             {
@@ -1075,7 +1075,7 @@ window.MOOC_BANKS.c_textbook = {
           "subject": "第6章 循环控制结构",
           "sourceLabelOverride": "C语言教材 · 习题 6.17",
           "stem": "<p><strong>【习题 6.17】</strong>用 100 元人民币兑换 10 元、5 元和 1 元纸币（<strong>每一种都要有，即至少 1 张</strong>）共 50 张，编程输出所有兑换方案（按 10 元张数升序，每行格式：<code>10元张数 5元张数 1元张数</code>）及最后一行输出总方案数。</p>",
-          "starterCode": "#include <stdio.h>\n\nint main(void) {\n    // 请补充代码\n    return 0;\n}\n",
+          "starterCode": "",
           "referenceCode": "#include <stdio.h>\n\nint main(void) {\n    int a, b, c, cnt = 0;\n    for (a = 1; a <= 9; a++) {\n        for (b = 1; b <= 19; b++) {\n            c = 50 - a - b;\n            if (c >= 1 && 10 * a + 5 * b + c == 100) {\n                printf(\"%d %d %d\\n\", a, b, c);\n                cnt++;\n            }\n        }\n    }\n    printf(\"%d\\n\", cnt);\n    return 0;\n}\n",
           "testCases": [
             {
@@ -1099,7 +1099,7 @@ window.MOOC_BANKS.c_textbook = {
           "subject": "第6章 循环控制结构",
           "sourceLabelOverride": "C语言教材 · 习题 6.18",
           "stem": "<p><strong>【习题 6.18】</strong>按输入模式 <code>mode</code>（<code>1</code>=完整 9×9 矩阵、<code>2</code>=左下三角、<code>3</code>=右上三角）输出九九乘法表数据体（每个数占 4 位 <code>%4d</code>，右上三角缺失位补 4 个空格，行末无多余处理直接换行）。</p>",
-          "starterCode": "#include <stdio.h>\n\nint main(void) {\n    int mode;\n    scanf(\"%d\", &mode);\n    // 请补充代码\n    return 0;\n}\n",
+          "starterCode": "",
           "referenceCode": "#include <stdio.h>\n\nint main(void) {\n    int mode, i, j;\n    if (scanf(\"%d\", &mode) != 1) return 0;\n    for (i = 1; i <= 9; i++) {\n        for (j = 1; j <= 9; j++) {\n            if (mode == 1) {\n                printf(\"%4d\", i * j);\n            } else if (mode == 2) {\n                if (j <= i) printf(\"%4d\", i * j);\n            } else if (mode == 3) {\n                if (j < i) printf(\"    \");\n                else printf(\"%4d\", i * j);\n            }\n        }\n        printf(\"\\n\");\n    }\n    return 0;\n}\n",
           "testCases": [
             {
@@ -1133,7 +1133,7 @@ window.MOOC_BANKS.c_textbook = {
           "subject": "第6章 循环控制结构",
           "sourceLabelOverride": "C语言教材 · 习题 6.19",
           "stem": "<p><strong>【习题 6.19（选做）】</strong>陌生人每天给百万富翁 10 万元，连续 30 天；百万富翁第 1 天给陌生人 1 分钱，第 2 天 2 分钱，第 3 天 4 分钱……每天翻倍直到第 30 天。编程输出陌生人总计给百万富翁的钱数和百万富翁总计给陌生人的钱数（单位均为元，空格分隔，保留 2 位小数）。</p>",
-          "starterCode": "#include <stdio.h>\n\nint main(void) {\n    // 请补充代码\n    return 0;\n}\n",
+          "starterCode": "",
           "referenceCode": "#include <stdio.h>\n\nint main(void) {\n    double stranger = 0.0, rich = 0.0, dayPay = 0.01;\n    int day;\n    for (day = 1; day <= 30; day++) {\n        stranger += 100000.0;\n        rich += dayPay;\n        dayPay *= 2.0;\n    }\n    printf(\"%.2f %.2f\\n\", stranger, rich);\n    return 0;\n}\n",
           "testCases": [
             {
@@ -1157,7 +1157,7 @@ window.MOOC_BANKS.c_textbook = {
           "subject": "第6章 循环控制结构",
           "sourceLabelOverride": "C语言教材 · 习题 6.20",
           "stem": "<p><strong>【习题 6.20（选做）】</strong>一辆肇事卡车的 4 位车牌号满足：前两位数字相同，后两位数字相同但与前两位不同，且这个 4 位数恰好是一个整数的平方。请编程找出并输出该车牌号。</p>",
-          "starterCode": "#include <stdio.h>\n\nint main(void) {\n    // 请补充代码\n    return 0;\n}\n",
+          "starterCode": "",
           "referenceCode": "#include <stdio.h>\n\nint main(void) {\n    int a, b, num, k;\n    for (a = 1; a <= 9; a++) {\n        for (b = 0; b <= 9; b++) {\n            if (a == b) continue;\n            num = a * 1100 + b * 11;\n            for (k = 32; k * k <= num; k++) {\n                if (k * k == num) {\n                    printf(\"%d\\n\", num);\n                }\n            }\n        }\n    }\n    return 0;\n}\n",
           "testCases": [
             {
@@ -1181,7 +1181,7 @@ window.MOOC_BANKS.c_textbook = {
           "subject": "第6章 循环控制结构",
           "sourceLabelOverride": "C语言教材 · 习题 6.21",
           "stem": "<p><strong>【习题 6.21（选做）】</strong>三艘军舰同时开始放礼炮各 21 响：A 舰每隔 5 秒放 1 次，B 舰每隔 6 秒放 1 次，C 舰每隔 7 秒放 1 次（第 1 响在 0 秒同时发出，同一时刻多舰同时开炮只能听到 1 声）。编程计算观众总共可以听到多少次礼炮声。</p>",
-          "starterCode": "#include <stdio.h>\n\nint main(void) {\n    // 请补充代码\n    return 0;\n}\n",
+          "starterCode": "",
           "referenceCode": "#include <stdio.h>\n\nint main(void) {\n    int t, count = 0;\n    for (t = 0; t <= 20 * 7; t++) {\n        int fired = 0;\n        if (t <= 20 * 5 && t % 5 == 0) fired = 1;\n        if (t <= 20 * 6 && t % 6 == 0) fired = 1;\n        if (t <= 20 * 7 && t % 7 == 0) fired = 1;\n        if (fired) count++;\n    }\n    printf(\"%d\\n\", count);\n    return 0;\n}\n",
           "testCases": [
             {
@@ -1205,7 +1205,7 @@ window.MOOC_BANKS.c_textbook = {
           "subject": "第6章 循环控制结构",
           "sourceLabelOverride": "C语言教材 · 习题 6.22",
           "stem": "<p><strong>【习题 6.22 · 国王的许诺】</strong>在 8×8 共 64 格棋盘上放麦粒：第 1 格放 1 粒，第 2 格放 2 粒，第 3 格放 4 粒……每格比前一格加 1 倍。编程计算 64 格总麦粒数和折合立方米数（已知 1 立方米约 <code>1.42×10⁸</code> 粒），按科学计数法 <code>%.4e %.4e</code> 输出。</p>",
-          "starterCode": "#include <stdio.h>\n\nint main(void) {\n    // 请补充代码\n    return 0;\n}\n",
+          "starterCode": "",
           "referenceCode": "#include <stdio.h>\n\nint main(void) {\n    double term = 1.0, sum = 0.0;\n    int i;\n    for (i = 1; i <= 64; i++) {\n        sum += term;\n        term *= 2.0;\n    }\n    printf(\"%.4e %.4e\\n\", sum, sum / 1.42e8);\n    return 0;\n}\n",
           "testCases": [
             {
@@ -1236,7 +1236,7 @@ window.MOOC_BANKS.c_textbook = {
           "subject": "第7章 函数与模块化程序设计",
           "sourceLabelOverride": "C语言教材 · 习题 7.3",
           "stem": "<p><strong>【习题 7.3】</strong>编写函数 <code>int Max(int a, int b)</code> 计算两整数的最大值，在主函数中调用该函数计算并输出从键盘输入的两个整数的最大值。</p>",
-          "starterCode": "#include <stdio.h>\n\nint Max(int a, int b) {\n    // 请补充函数实现\n}\n\nint main(void) {\n    int a, b;\n    scanf(\"%d %d\", &a, &b);\n    printf(\"%d\\n\", Max(a, b));\n    return 0;\n}\n",
+          "starterCode": "",
           "referenceCode": "#include <stdio.h>\n\nint Max(int a, int b) {\n    return a > b ? a : b;\n}\n\nint main(void) {\n    int a, b;\n    if (scanf(\"%d %d\", &a, &b) != 2) return 0;\n    printf(\"%d\\n\", Max(a, b));\n    return 0;\n}\n",
           "testCases": [
             {
@@ -1270,7 +1270,7 @@ window.MOOC_BANKS.c_textbook = {
           "subject": "第7章 函数与模块化程序设计",
           "sourceLabelOverride": "C语言教材 · 习题 7.4",
           "stem": "<p><strong>【习题 7.4】</strong>编写函数 <code>int Lcm(int a, int b)</code> 计算两个正整数的最小公倍数（LCM），在主函数中调用并输出结果。</p>",
-          "starterCode": "#include <stdio.h>\n\nint Lcm(int a, int b) {\n    // 请补充实现\n}\n\nint main(void) {\n    int a, b;\n    scanf(\"%d %d\", &a, &b);\n    printf(\"%d\\n\", Lcm(a, b));\n    return 0;\n}\n",
+          "starterCode": "",
           "referenceCode": "#include <stdio.h>\n\nint Lcm(int a, int b) {\n    int m = a > b ? a : b;\n    while (m % a != 0 || m % b != 0) {\n        m++;\n    }\n    return m;\n}\n\nint main(void) {\n    int a, b;\n    if (scanf(\"%d %d\", &a, &b) != 2) return 0;\n    printf(\"%d\\n\", Lcm(a, b));\n    return 0;\n}\n",
           "testCases": [
             {
@@ -1304,7 +1304,7 @@ window.MOOC_BANKS.c_textbook = {
           "subject": "第7章 函数与模块化程序设计",
           "sourceLabelOverride": "C语言教材 · 习题 7.5",
           "stem": "<p><strong>【习题 7.5】</strong>参考例 7.4，编写求阶乘函数 <code>long long Fact(int n)</code>，输入正整数 <code>n</code>（<code>1 ≤ n ≤ 20</code>），输出 <code>1</code> 到 <code>n</code> 每个整数的阶乘（每行格式：<code>i! = 阶乘值</code>）。</p>",
-          "starterCode": "#include <stdio.h>\n\nlong long Fact(int n) {\n    // 请补充实现\n}\n\nint main(void) {\n    int n;\n    scanf(\"%d\", &n);\n    // 请调用 Fact 输出 1..n 的阶乘\n    return 0;\n}\n",
+          "starterCode": "",
           "referenceCode": "#include <stdio.h>\n\nlong long Fact(int n) {\n    long long res = 1;\n    int i;\n    for (i = 2; i <= n; i++) res *= i;\n    return res;\n}\n\nint main(void) {\n    int n, i;\n    if (scanf(\"%d\", &n) != 1) return 0;\n    for (i = 1; i <= n; i++) {\n        printf(\"%d! = %lld\\n\", i, Fact(i));\n    }\n    return 0;\n}\n",
           "testCases": [
             {
@@ -1338,7 +1338,7 @@ window.MOOC_BANKS.c_textbook = {
           "subject": "第7章 函数与模块化程序设计",
           "sourceLabelOverride": "C语言教材 · 习题 7.6",
           "stem": "<p><strong>【习题 7.6】</strong>利用求阶乘函数 <code>Fact(int n)</code>，输入正整数 <code>n</code>（<code>1 ≤ n ≤ 20</code>），编程计算并输出 <code>1! + 2! + ... + n!</code> 的值。</p>",
-          "starterCode": "#include <stdio.h>\n\nlong long Fact(int n) {\n    // 请补充实现\n}\n\nint main(void) {\n    int n;\n    scanf(\"%d\", &n);\n    // 请补充代码\n    return 0;\n}\n",
+          "starterCode": "",
           "referenceCode": "#include <stdio.h>\n\nlong long Fact(int n) {\n    long long res = 1;\n    int i;\n    for (i = 2; i <= n; i++) res *= i;\n    return res;\n}\n\nint main(void) {\n    int n, i;\n    long long sum = 0;\n    if (scanf(\"%d\", &n) != 1) return 0;\n    for (i = 1; i <= n; i++) sum += Fact(i);\n    printf(\"%lld\\n\", sum);\n    return 0;\n}\n",
           "testCases": [
             {
@@ -1372,7 +1372,7 @@ window.MOOC_BANKS.c_textbook = {
           "subject": "第7章 函数与模块化程序设计",
           "sourceLabelOverride": "C语言教材 · 习题 7.7",
           "stem": "<p><strong>【习题 7.7】</strong>编写求两个正整数最大公约数（GCD）的函数 <code>int Gcd(int a, int b)</code>（教材要求掌握穷举法、欧几里得辗转相除法、更相减损递归法三种思路，推荐用欧几里得法），输入两个正整数，输出它们的最大公约数。</p>",
-          "starterCode": "#include <stdio.h>\n\nint Gcd(int a, int b) {\n    // 请补充欧几里得辗转相除法或递归法\n}\n\nint main(void) {\n    int a, b;\n    scanf(\"%d %d\", &a, &b);\n    printf(\"%d\\n\", Gcd(a, b));\n    return 0;\n}\n",
+          "starterCode": "",
           "referenceCode": "#include <stdio.h>\n\nint Gcd(int a, int b) {\n    int r;\n    while (b != 0) {\n        r = a % b;\n        a = b;\n        b = r;\n    }\n    return a;\n}\n\nint main(void) {\n    int a, b;\n    if (scanf(\"%d %d\", &a, &b) != 2) return 0;\n    printf(\"%d\\n\", Gcd(a, b));\n    return 0;\n}\n",
           "testCases": [
             {
@@ -1407,7 +1407,7 @@ window.MOOC_BANKS.c_textbook = {
           "subject": "第7章 函数与模块化程序设计",
           "sourceLabelOverride": "C语言教材 · 习题 7.8",
           "stem": "<p><strong>【习题 7.8（选做）】</strong>5 个水手在岛上发现一堆椰子：第 1 个水手把椰子平分 5 份多出 1 个给猴子，藏起 1 份；第 2、3、4、5 个水手依次对剩余椰子同样操作（每次均平分 5 份多出 1 个给猴子，拿走 1 份，第 5 个水手分完后剩下的 4 份均为正整数）。用迭代法计算并输出原来这堆椰子<strong>至少</strong>有多少个。</p>",
-          "starterCode": "#include <stdio.h>\n\nint main(void) {\n    // 请补充逆推迭代代码\n    return 0;\n}\n",
+          "starterCode": "",
           "referenceCode": "#include <stdio.h>\n\nint main(void) {\n    int last, x, i, ok;\n    for (last = 1; ; last++) {\n        x = last * 5 + 1; /* 第5个水手分之前的数量 */\n        ok = 1;\n        for (i = 4; i >= 1; i--) {\n            if (x % 4 != 0) {\n                ok = 0;\n                break;\n            }\n            x = x / 4 * 5 + 1;\n        }\n        if (ok) {\n            printf(\"%d\\n\", x);\n            break;\n        }\n    }\n    return 0;\n}\n",
           "testCases": [
             {
@@ -1431,7 +1431,7 @@ window.MOOC_BANKS.c_textbook = {
           "subject": "第7章 函数与模块化程序设计",
           "sourceLabelOverride": "C语言教材 · 习题 7.9",
           "stem": "<p><strong>【习题 7.9（选做）】</strong>有 <code>n</code> 个人围坐在一起，第 <code>n</code> 个人比第 <code>n-1</code> 个人大 2 岁……第 1 个人说自己 10 岁。请用<strong>递归函数</strong> <code>int Age(int n)</code> 计算并输出第 <code>n</code> 个人的年龄（教材求 <code>n=5</code>）。</p>",
-          "starterCode": "#include <stdio.h>\n\nint Age(int n) {\n    // 请补充递归实现\n}\n\nint main(void) {\n    int n;\n    scanf(\"%d\", &n);\n    printf(\"%d\\n\", Age(n));\n    return 0;\n}\n",
+          "starterCode": "",
           "referenceCode": "#include <stdio.h>\n\nint Age(int n) {\n    if (n == 1) return 10;\n    return Age(n - 1) + 2;\n}\n\nint main(void) {\n    int n;\n    if (scanf(\"%d\", &n) != 1) return 0;\n    printf(\"%d\\n\", Age(n));\n    return 0;\n}\n",
           "testCases": [
             {
@@ -1465,7 +1465,7 @@ window.MOOC_BANKS.c_textbook = {
           "subject": "第7章 函数与模块化程序设计",
           "sourceLabelOverride": "C语言教材 · 习题 7.10",
           "stem": "<p><strong>【习题 7.10（选做）· 魔术师猜数】</strong>观众心里想一个 3 位数 <code>abc</code>，报出其余 5 个排列 <code>acb + bac + bca + cab + cba</code> 的和值 <code>m</code>。请编程猜出原数 <code>abc</code>（若有解输出该三位数；若无解输出 <code>Wrong</code>）。</p><p><strong>示例：</strong>输入 <code>1999</code> 输出 <code>443</code>；输入 <code>1998</code> 输出 <code>Wrong</code>。</p>",
-          "starterCode": "#include <stdio.h>\n\nint main(void) {\n    int m;\n    scanf(\"%d\", &m);\n    // 请补充代码\n    return 0;\n}\n",
+          "starterCode": "",
           "referenceCode": "#include <stdio.h>\n\nint main(void) {\n    int m, a, b, c;\n    if (scanf(\"%d\", &m) != 1) return 0;\n    for (a = 1; a <= 9; a++) {\n        for (b = 0; b <= 9; b++) {\n            for (c = 0; c <= 9; c++) {\n                int total6 = 222 * (a + b + c);\n                int orig = 100 * a + 10 * b + c;\n                if (total6 - orig == m) {\n                    printf(\"%d\\n\", orig);\n                    return 0;\n                }\n            }\n        }\n    }\n    printf(\"Wrong\\n\");\n    return 0;\n}\n",
           "testCases": [
             {
@@ -1499,7 +1499,7 @@ window.MOOC_BANKS.c_textbook = {
           "subject": "第7章 函数与模块化程序设计",
           "sourceLabelOverride": "C语言教材 · 习题 7.12",
           "stem": "<p><strong>【习题 7.12（选做）· 汉诺塔问题】</strong>有 <code>n</code> 个圆盘按从小到大顺序叠放在 <code>A</code> 柱上，需借助 <code>C</code> 柱全部移动到 <code>B</code> 柱上（每次移 1 个，小盘只能在大盘上）。用递归函数编程输出每一步移动方案（每行格式：<code>圆盘编号: 源柱-&gt;目标柱</code>，如 <code>1: A-&gt;B</code>）。</p>",
-          "starterCode": "#include <stdio.h>\n\nvoid Hanoi(int n, char a, char b, char c) {\n    // 将 n 个盘从 a 借助 c 移到 b\n}\n\nint main(void) {\n    int n;\n    scanf(\"%d\", &n);\n    Hanoi(n, 'A', 'B', 'C');\n    return 0;\n}\n",
+          "starterCode": "",
           "referenceCode": "#include <stdio.h>\n\nvoid Move(int n, char from, char to) {\n    printf(\"%d: %c->%c\\n\", n, from, to);\n}\n\nvoid Hanoi(int n, char a, char b, char c) {\n    if (n == 1) {\n        Move(1, a, b);\n    } else {\n        Hanoi(n - 1, a, c, b);\n        Move(n, a, b);\n        Hanoi(n - 1, c, b, a);\n    }\n}\n\nint main(void) {\n    int n;\n    if (scanf(\"%d\", &n) != 1) return 0;\n    Hanoi(n, 'A', 'B', 'C');\n    return 0;\n}\n",
           "testCases": [
             {
@@ -1533,7 +1533,7 @@ window.MOOC_BANKS.c_textbook = {
           "subject": "第7章 函数与模块化程序设计",
           "sourceLabelOverride": "C语言教材 · 习题 7.13",
           "stem": "<p><strong>【习题 7.13 · 素数探求与质因数分解】</strong>编写函数 <code>int IsPrime(int m)</code>（利用试商到 <code>√m</code> 优化）。从键盘输入正整数 <code>m</code>（<code>m ≥ 2</code>）：若 <code>m</code> 是素数，输出 <code>It is a prime number</code>；若 <code>m</code> 是合数，将其按质因数从小到大顺序分解输出（格式如 <code>90=2*3*3*5</code>）。</p>",
-          "starterCode": "#include <stdio.h>\n\nint IsPrime(int m) {\n    // 请补充实现\n}\n\nint main(void) {\n    int m;\n    scanf(\"%d\", &m);\n    // 请补充代码\n    return 0;\n}\n",
+          "starterCode": "",
           "referenceCode": "#include <stdio.h>\n\nint IsPrime(int m) {\n    int i;\n    if (m < 2) return 0;\n    for (i = 2; i * i <= m; i++) {\n        if (m % i == 0) return 0;\n    }\n    return 1;\n}\n\nint main(void) {\n    int m, i, first = 1;\n    if (scanf(\"%d\", &m) != 1) return 0;\n    if (IsPrime(m)) {\n        printf(\"It is a prime number\\n\");\n    } else {\n        printf(\"%d=\", m);\n        int t = m;\n        for (i = 2; i * i <= t; i++) {\n            while (t % i == 0) {\n                if (!first) printf(\"*\");\n                printf(\"%d\", i);\n                first = 0;\n                t /= i;\n            }\n        }\n        if (t > 1) {\n            if (!first) printf(\"*\");\n            printf(\"%d\", t);\n        }\n        printf(\"\\n\");\n    }\n    return 0;\n}\n",
           "testCases": [
             {
@@ -1573,7 +1573,7 @@ window.MOOC_BANKS.c_textbook = {
           "subject": "第8章 数组和算法基础",
           "sourceLabelOverride": "C语言教材 · 习题 8.3",
           "stem": "<p><strong>【习题 8.3】</strong>输入某班 <code>n</code> 个学生（<code>1 ≤ n ≤ 40</code>）某门课的成绩，用函数编程统计并输出不及格（<code>&lt; 60</code>）的学生人数。</p><p><strong>输入格式：</strong>第一行整数 <code>n</code>，第二行 <code>n</code> 个整数成绩。</p>",
-          "starterCode": "#include <stdio.h>\n\nint CountFail(int score[], int n) {\n    // 请补充实现\n}\n\nint main(void) {\n    int n, i, score[40];\n    scanf(\"%d\", &n);\n    for (i = 0; i < n; i++) scanf(\"%d\", &score[i]);\n    printf(\"%d\\n\", CountFail(score, n));\n    return 0;\n}\n",
+          "starterCode": "",
           "referenceCode": "#include <stdio.h>\n\nint CountFail(int score[], int n) {\n    int i, cnt = 0;\n    for (i = 0; i < n; i++) {\n        if (score[i] < 60) cnt++;\n    }\n    return cnt;\n}\n\nint main(void) {\n    int n, i, score[40];\n    if (scanf(\"%d\", &n) != 1) return 0;\n    for (i = 0; i < n; i++) scanf(\"%d\", &score[i]);\n    printf(\"%d\\n\", CountFail(score, n));\n    return 0;\n}\n",
           "testCases": [
             {
@@ -1607,7 +1607,7 @@ window.MOOC_BANKS.c_textbook = {
           "subject": "第8章 数组和算法基础",
           "sourceLabelOverride": "C语言教材 · 习题 8.4",
           "stem": "<p><strong>【习题 8.4】</strong>输入某班学生某门课的成绩（最多 40 人），当输入为<strong>负值</strong>时表示输入结束。用函数编程统计并输出成绩<strong>高于平均分</strong>（严格大于）的学生人数。</p>",
-          "starterCode": "#include <stdio.h>\n\nint main(void) {\n    // 请补充代码\n    return 0;\n}\n",
+          "starterCode": "",
           "referenceCode": "#include <stdio.h>\n\nint ReadScore(int score[]) {\n    int n = 0, x;\n    while (n < 40 && scanf(\"%d\", &x) == 1 && x >= 0) {\n        score[n++] = x;\n    }\n    return n;\n}\n\nint CountAboveAvg(int score[], int n) {\n    int i, sum = 0, cnt = 0;\n    double avg;\n    if (n == 0) return 0;\n    for (i = 0; i < n; i++) sum += score[i];\n    avg = (double)sum / n;\n    for (i = 0; i < n; i++) {\n        if (score[i] > avg) cnt++;\n    }\n    return cnt;\n}\n\nint main(void) {\n    int score[40], n;\n    n = ReadScore(score);\n    printf(\"%d\\n\", CountAboveAvg(score, n));\n    return 0;\n}\n",
           "testCases": [
             {
@@ -1641,7 +1641,7 @@ window.MOOC_BANKS.c_textbook = {
           "subject": "第8章 数组和算法基础",
           "sourceLabelOverride": "C语言教材 · 习题 8.5",
           "stem": "<p><strong>【习题 8.5】</strong>依次输入若干学生的学号（<code>long</code>）和成绩（<code>int</code>），最多 40 人，当输入成绩为负值时结束。用函数通过<strong>返回数组中最大元素的下标</strong>，输出最高分及其对应学号（格式：<code>最高分 学号</code>）。</p>",
-          "starterCode": "#include <stdio.h>\n\nint FindMaxPos(int score[], int n) {\n    // 返回最大值下标\n}\n\nint main(void) {\n    // 请补充代码\n    return 0;\n}\n",
+          "starterCode": "",
           "referenceCode": "#include <stdio.h>\n\nint FindMaxPos(int score[], int n) {\n    int i, pos = 0;\n    for (i = 1; i < n; i++) {\n        if (score[i] > score[pos]) pos = i;\n    }\n    return pos;\n}\n\nint main(void) {\n    long num[40], id;\n    int score[40], sc, n = 0;\n    while (n < 40 && scanf(\"%ld %d\", &id, &sc) == 2 && sc >= 0) {\n        num[n] = id;\n        score[n] = sc;\n        n++;\n    }\n    if (n > 0) {\n        int p = FindMaxPos(score, n);\n        printf(\"%d %ld\\n\", score[p], num[p]);\n    }\n    return 0;\n}\n",
           "testCases": [
             {
@@ -1675,7 +1675,7 @@ window.MOOC_BANKS.c_textbook = {
           "subject": "第8章 数组和算法基础",
           "sourceLabelOverride": "C语言教材 · 习题 8.6",
           "stem": "<p><strong>【习题 8.6】</strong>输入 10 个互不相同的整数，用函数编程将其中的最大数与最小数位置互换，然后在一行输出互换后的 10 个整数（空格分隔）。</p>",
-          "starterCode": "#include <stdio.h>\n\nint main(void) {\n    int a[10], i;\n    for (i = 0; i < 10; i++) scanf(\"%d\", &a[i]);\n    // 请补充代码\n    return 0;\n}\n",
+          "starterCode": "",
           "referenceCode": "#include <stdio.h>\n\nvoid SwapMaxMin(int a[], int n) {\n    int i, maxPos = 0, minPos = 0, t;\n    for (i = 1; i < n; i++) {\n        if (a[i] > a[maxPos]) maxPos = i;\n        if (a[i] < a[minPos]) minPos = i;\n    }\n    t = a[maxPos];\n    a[maxPos] = a[minPos];\n    a[minPos] = t;\n}\n\nint main(void) {\n    int a[10], i;\n    for (i = 0; i < 10; i++) {\n        if (scanf(\"%d\", &a[i]) != 1) return 0;\n    }\n    SwapMaxMin(a, 10);\n    for (i = 0; i < 10; i++) {\n        if (i) printf(\" \");\n        printf(\"%d\", a[i]);\n    }\n    printf(\"\\n\");\n    return 0;\n}\n",
           "testCases": [
             {
@@ -1709,7 +1709,7 @@ window.MOOC_BANKS.c_textbook = {
           "subject": "第8章 数组和算法基础",
           "sourceLabelOverride": "C语言教材 · 习题 8.7",
           "stem": "<p><strong>【习题 8.7】</strong>输入 <code>n</code> 个学生对餐厅的评分（范围 <code>1~10</code> 的整数），编程统计每个分数等级（1 到 10）出现的次数，并用对应个数的 <code>*</code> 输出直方图（每行格式：<code>等级 次数 星号串</code>；若次数为 0 则星号串为空，仅输出 <code>等级 0</code>）。</p>",
-          "starterCode": "#include <stdio.h>\n\nint main(void) {\n    int n, i, x, cnt[11] = {0};\n    scanf(\"%d\", &n);\n    // 请补充代码\n    return 0;\n}\n",
+          "starterCode": "",
           "referenceCode": "#include <stdio.h>\n\nint main(void) {\n    int n, i, j, x, cnt[11] = {0};\n    if (scanf(\"%d\", &n) != 1) return 0;\n    for (i = 0; i < n; i++) {\n        scanf(\"%d\", &x);\n        if (x >= 1 && x <= 10) cnt[x]++;\n    }\n    for (i = 1; i <= 10; i++) {\n        printf(\"%d %d\", i, cnt[i]);\n        if (cnt[i] > 0) {\n            printf(\" \");\n            for (j = 0; j < cnt[i]; j++) putchar('*');\n        }\n        printf(\"\\n\");\n    }\n    return 0;\n}\n",
           "testCases": [
             {
@@ -1743,7 +1743,7 @@ window.MOOC_BANKS.c_textbook = {
           "subject": "第8章 数组和算法基础",
           "sourceLabelOverride": "C语言教材 · 习题 8.8",
           "stem": "<p><strong>【习题 8.8】</strong>输入 <code>n</code> 个评分（<code>1 ≤ n ≤ 40</code>，取值 <code>1~10</code>），用函数编程计算并输出平均值（Mean，保留 2 位小数）、中位数（Median，保留 1 位小数；偶数个数取中间两数平均）和众数（Mode，整数，保证唯一）。</p><p><strong>输出格式：</strong>一行输出 <code>Mean Median Mode</code>（空格分隔）。</p>",
-          "starterCode": "#include <stdio.h>\n\nint main(void) {\n    // 请补充代码\n    return 0;\n}\n",
+          "starterCode": "",
           "referenceCode": "#include <stdio.h>\n\nvoid Sort(int a[], int n) {\n    int i, j, t;\n    for (i = 0; i < n - 1; i++) {\n        for (j = i + 1; j < n; j++) {\n            if (a[j] < a[i]) {\n                t = a[i]; a[i] = a[j]; a[j] = t;\n            }\n        }\n    }\n}\n\ndouble Mean(int a[], int n) {\n    int i, sum = 0;\n    for (i = 0; i < n; i++) sum += a[i];\n    return (double)sum / n;\n}\n\ndouble Median(int a[], int n) {\n    Sort(a, n);\n    if (n % 2 == 1) return a[n / 2];\n    return (a[n / 2 - 1] + a[n / 2]) / 2.0;\n}\n\nint Mode(int a[], int n) {\n    int cnt[11] = {0}, i, best = 1;\n    for (i = 0; i < n; i++) {\n        if (a[i] >= 1 && a[i] <= 10) cnt[a[i]]++;\n    }\n    for (i = 2; i <= 10; i++) {\n        if (cnt[i] > cnt[best]) best = i;\n    }\n    return best;\n}\n\nint main(void) {\n    int n, i, a[40];\n    if (scanf(\"%d\", &n) != 1) return 0;\n    for (i = 0; i < n; i++) scanf(\"%d\", &a[i]);\n    printf(\"%.2f %.1f %d\\n\", Mean(a, n), Median(a, n), Mode(a, n));\n    return 0;\n}\n",
           "testCases": [
             {
@@ -1778,7 +1778,7 @@ window.MOOC_BANKS.c_textbook = {
           "subject": "第8章 数组和算法基础",
           "sourceLabelOverride": "C语言教材 · 习题 8.9",
           "stem": "<p><strong>【习题 8.9】</strong>输入 <code>n × n</code> 阶整数矩阵（<code>1 ≤ n ≤ 10</code>），用函数编程计算并输出其<strong>两条对角线上各元素之和</strong>（注意：当 <code>n</code> 为奇数时，中心交叉点元素只加一次）。</p>",
-          "starterCode": "#include <stdio.h>\n#define N 10\n\nint DiagSum(int a[][N], int n) {\n    // 请补充实现\n}\n\nint main(void) {\n    int n, i, j, a[N][N];\n    scanf(\"%d\", &n);\n    for (i = 0; i < n; i++)\n        for (j = 0; j < n; j++) scanf(\"%d\", &a[i][j]);\n    printf(\"%d\\n\", DiagSum(a, n));\n    return 0;\n}\n",
+          "starterCode": "",
           "referenceCode": "#include <stdio.h>\n#define N 10\n\nint DiagSum(int a[][N], int n) {\n    int i, sum = 0;\n    for (i = 0; i < n; i++) {\n        sum += a[i][i] + a[i][n - 1 - i];\n    }\n    if (n % 2 == 1) sum -= a[n / 2][n / 2];\n    return sum;\n}\n\nint main(void) {\n    int n, i, j, a[N][N];\n    if (scanf(\"%d\", &n) != 1) return 0;\n    for (i = 0; i < n; i++)\n        for (j = 0; j < n; j++) scanf(\"%d\", &a[i][j]);\n    printf(\"%d\\n\", DiagSum(a, n));\n    return 0;\n}\n",
           "testCases": [
             {
@@ -1813,7 +1813,7 @@ window.MOOC_BANKS.c_textbook = {
           "subject": "第8章 数组和算法基础",
           "sourceLabelOverride": "C语言教材 · 习题 8.10",
           "stem": "<p><strong>【习题 8.10】</strong>输入两个 <code>m × n</code> 阶整数矩阵 <code>A</code> 和 <code>B</code>（<code>1 ≤ m, n ≤ 10</code>），用函数编程计算并输出 <code>A + B</code>（每行元素以空格分隔）。</p>",
-          "starterCode": "#include <stdio.h>\n#define N 10\n\nint main(void) {\n    // 请补充代码\n    return 0;\n}\n",
+          "starterCode": "",
           "referenceCode": "#include <stdio.h>\n#define N 10\n\nvoid AddMatrix(int a[][N], int b[][N], int c[][N], int m, int n) {\n    int i, j;\n    for (i = 0; i < m; i++)\n        for (j = 0; j < n; j++)\n            c[i][j] = a[i][j] + b[i][j];\n}\n\nint main(void) {\n    int m, n, i, j, a[N][N], b[N][N], c[N][N];\n    if (scanf(\"%d %d\", &m, &n) != 2) return 0;\n    for (i = 0; i < m; i++)\n        for (j = 0; j < n; j++) scanf(\"%d\", &a[i][j]);\n    for (i = 0; i < m; i++)\n        for (j = 0; j < n; j++) scanf(\"%d\", &b[i][j]);\n    AddMatrix(a, b, c, m, n);\n    for (i = 0; i < m; i++) {\n        for (j = 0; j < n; j++) {\n            if (j) printf(\" \");\n            printf(\"%d\", c[i][j]);\n        }\n        printf(\"\\n\");\n    }\n    return 0;\n}\n",
           "testCases": [
             {
@@ -1847,7 +1847,7 @@ window.MOOC_BANKS.c_textbook = {
           "subject": "第8章 数组和算法基础",
           "sourceLabelOverride": "C语言教材 · 习题 8.11",
           "stem": "<p><strong>【习题 8.11】</strong>用二维数组和函数编程计算并输出前 <code>n</code> 行（<code>1 ≤ n ≤ 15</code>）杨辉三角形（每行数字以单个空格分隔）。</p>",
-          "starterCode": "#include <stdio.h>\n\nint main(void) {\n    int n;\n    scanf(\"%d\", &n);\n    // 请补充代码\n    return 0;\n}\n",
+          "starterCode": "",
           "referenceCode": "#include <stdio.h>\n#define MAXN 20\n\nvoid GenYangHui(int yh[][MAXN], int n) {\n    int i, j;\n    for (i = 0; i < n; i++) {\n        yh[i][0] = 1;\n        yh[i][i] = 1;\n        for (j = 1; j < i; j++) {\n            yh[i][j] = yh[i - 1][j - 1] + yh[i - 1][j];\n        }\n    }\n}\n\nint main(void) {\n    int n, i, j, yh[MAXN][MAXN];\n    if (scanf(\"%d\", &n) != 1) return 0;\n    GenYangHui(yh, n);\n    for (i = 0; i < n; i++) {\n        for (j = 0; j <= i; j++) {\n            if (j) printf(\" \");\n            printf(\"%d\", yh[i][j]);\n        }\n        printf(\"\\n\");\n    }\n    return 0;\n}\n",
           "testCases": [
             {
@@ -1881,7 +1881,7 @@ window.MOOC_BANKS.c_textbook = {
           "subject": "第8章 数组和算法基础",
           "sourceLabelOverride": "C语言教材 · 习题 8.12",
           "stem": "<p><strong>【习题 8.12（选做）· 兔子繁殖问题】</strong>一对小兔成熟期为 1 个月，第 2 个月起每月生 1 对小兔（新生小兔同样满 1 个月后开始生兔）。输入月数 <code>n</code>（<code>1 ≤ n ≤ 40</code>，教材问 1 年即 12 个月），用数组迭代输出第 <code>n</code> 个月时的总兔子对数。</p>",
-          "starterCode": "#include <stdio.h>\n\nint main(void) {\n    int n;\n    scanf(\"%d\", &n);\n    // 请补充代码\n    return 0;\n}\n",
+          "starterCode": "",
           "referenceCode": "#include <stdio.h>\n\nint main(void) {\n    int n, i;\n    long long fib[50];\n    if (scanf(\"%d\", &n) != 1) return 0;\n    fib[1] = 1;\n    fib[2] = 2;\n    for (i = 3; i <= n; i++) {\n        fib[i] = fib[i - 1] + fib[i - 2];\n    }\n    printf(\"%lld\\n\", fib[n]);\n    return 0;\n}\n",
           "testCases": [
             {
@@ -1915,7 +1915,7 @@ window.MOOC_BANKS.c_textbook = {
           "subject": "第8章 数组和算法基础",
           "sourceLabelOverride": "C语言教材 · 习题 8.15",
           "stem": "<p><strong>【习题 8.15（选做）】</strong>编写函数向一个按升序排列的整型数组中插入整数 <code>x</code>，使插入后的数组仍保持升序。</p><p><strong>输入格式：</strong>第一行整数 <code>n</code>（<code>1 ≤ n ≤ 50</code>），第二行 <code>n</code> 个升序整数，第三行待插入整数 <code>x</code>。<br><strong>输出格式：</strong>一行输出插入后的 <code>n+1</code> 个升序整数（空格分隔）。</p>",
-          "starterCode": "#include <stdio.h>\n\nvoid InsertSorted(int a[], int *n, int x) {\n    // 请补充实现\n}\n\nint main(void) {\n    int n, i, x, a[60];\n    scanf(\"%d\", &n);\n    for (i = 0; i < n; i++) scanf(\"%d\", &a[i]);\n    scanf(\"%d\", &x);\n    InsertSorted(a, &n, x);\n    for (i = 0; i < n; i++) printf(\"%s%d\", i ? \" \" : \"\", a[i]);\n    printf(\"\\n\");\n    return 0;\n}\n",
+          "starterCode": "",
           "referenceCode": "#include <stdio.h>\n\nvoid InsertSorted(int a[], int *n, int x) {\n    int i = *n - 1;\n    while (i >= 0 && a[i] > x) {\n        a[i + 1] = a[i];\n        i--;\n    }\n    a[i + 1] = x;\n    (*n)++;\n}\n\nint main(void) {\n    int n, i, x, a[60];\n    if (scanf(\"%d\", &n) != 1) return 0;\n    for (i = 0; i < n; i++) scanf(\"%d\", &a[i]);\n    scanf(\"%d\", &x);\n    InsertSorted(a, &n, x);\n    for (i = 0; i < n; i++) {\n        if (i) printf(\" \");\n        printf(\"%d\", a[i]);\n    }\n    printf(\"\\n\");\n    return 0;\n}\n",
           "testCases": [
             {
@@ -1949,7 +1949,7 @@ window.MOOC_BANKS.c_textbook = {
           "subject": "第8章 数组和算法基础",
           "sourceLabelOverride": "C语言教材 · 习题 8.16",
           "stem": "<p><strong>【习题 8.16（选做）· 冒泡排序】</strong>在例 8.8 基础上，输入 <code>n</code> 个学生的学号和成绩（<code>1 ≤ n ≤ 40</code>），用<strong>冒泡排序</strong>按成绩从高到低排序（成绩相同时保持学号升序），逐行输出 <code>学号 成绩</code>。</p>",
-          "starterCode": "#include <stdio.h>\n\nint main(void) {\n    // 请补充冒泡排序代码\n    return 0;\n}\n",
+          "starterCode": "",
           "referenceCode": "#include <stdio.h>\n\nvoid BubbleSort(long num[], int score[], int n) {\n    int i, j, swapped;\n    for (i = 0; i < n - 1; i++) {\n        swapped = 0;\n        for (j = 0; j < n - 1 - i; j++) {\n            if (score[j] < score[j + 1] || (score[j] == score[j + 1] && num[j] > num[j + 1])) {\n                int ts = score[j]; score[j] = score[j + 1]; score[j + 1] = ts;\n                long tn = num[j]; num[j] = num[j + 1]; num[j + 1] = tn;\n                swapped = 1;\n            }\n        }\n        if (!swapped) break;\n    }\n}\n\nint main(void) {\n    int n, i, score[40];\n    long num[40];\n    if (scanf(\"%d\", &n) != 1) return 0;\n    for (i = 0; i < n; i++) scanf(\"%ld %d\", &num[i], &score[i]);\n    BubbleSort(num, score, n);\n    for (i = 0; i < n; i++) printf(\"%ld %d\\n\", num[i], score[i]);\n    return 0;\n}\n",
           "testCases": [
             {
@@ -1984,7 +1984,7 @@ window.MOOC_BANKS.c_textbook = {
           "subject": "第8章 数组和算法基础",
           "sourceLabelOverride": "C语言教材 · 习题 8.17",
           "stem": "<p><strong>【习题 8.17（选做）· 高精度大数阶乘】</strong>挑战基本数据类型的存储极限：用整型数组保存大数的每一位，输入正整数 <code>n</code>（<code>1 ≤ n ≤ 40</code>），编程计算并精确输出 <code>n!</code>。</p>",
-          "starterCode": "#include <stdio.h>\n\nint main(void) {\n    int n;\n    scanf(\"%d\", &n);\n    // 请用数组模拟大整数乘法与进位\n    return 0;\n}\n",
+          "starterCode": "",
           "referenceCode": "#include <stdio.h>\n\nint main(void) {\n    int n, i, j, len = 1, carry;\n    int digits[100] = {1};\n    if (scanf(\"%d\", &n) != 1) return 0;\n    for (i = 2; i <= n; i++) {\n        carry = 0;\n        for (j = 0; j < len; j++) {\n            int prod = digits[j] * i + carry;\n            digits[j] = prod % 10;\n            carry = prod / 10;\n        }\n        while (carry > 0) {\n            digits[len++] = carry % 10;\n            carry /= 10;\n        }\n    }\n    for (j = len - 1; j >= 0; j--) printf(\"%d\", digits[j]);\n    printf(\"\\n\");\n    return 0;\n}\n",
           "testCases": [
             {
@@ -2019,7 +2019,7 @@ window.MOOC_BANKS.c_textbook = {
           "subject": "第8章 数组和算法基础",
           "sourceLabelOverride": "C语言教材 · 习题 8.18",
           "stem": "<p><strong>【习题 8.18（选做）· 大奖赛现场统分】</strong>有 <code>n</code> 名选手（编号 1..n，<code>1 ≤ n ≤ 20</code>）和 <code>m</code> 名评委（<code>3 ≤ m ≤ 10</code>）。输入 <code>n</code> 行每行 <code>m</code> 个实数打分，每位选手去掉 1 个最高分和 1 个最低分后求平均分作为最终得分。按最终得分从高到低输出选手名次表（每行格式：<code>选手编号 最终得分</code>，得分保留 2 位小数，同分按编号升序）。</p>",
-          "starterCode": "#include <stdio.h>\n\nint main(void) {\n    // 请补充代码\n    return 0;\n}\n",
+          "starterCode": "",
           "referenceCode": "#include <stdio.h>\n\nint main(void) {\n    int n, m, i, j;\n    int id[25];\n    double finalScore[25];\n    if (scanf(\"%d %d\", &n, &m) != 2) return 0;\n    for (i = 0; i < n; i++) {\n        double x, sum = 0.0, mx = -1e9, mn = 1e9;\n        for (j = 0; j < m; j++) {\n            scanf(\"%lf\", &x);\n            sum += x;\n            if (x > mx) mx = x;\n            if (x < mn) mn = x;\n        }\n        id[i] = i + 1;\n        finalScore[i] = (sum - mx - mn) / (m - 2);\n    }\n    for (i = 0; i < n - 1; i++) {\n        for (j = i + 1; j < n; j++) {\n            if (finalScore[j] > finalScore[i] + 1e-9 ||\n                (finalScore[j] > finalScore[i] - 1e-9 && id[j] < id[i])) {\n                double ts = finalScore[i]; finalScore[i] = finalScore[j]; finalScore[j] = ts;\n                int ti = id[i]; id[i] = id[j]; id[j] = ti;\n            }\n        }\n    }\n    for (i = 0; i < n; i++) {\n        printf(\"%d %.2f\\n\", id[i], finalScore[i]);\n    }\n    return 0;\n}\n",
           "testCases": [
             {
@@ -2093,7 +2093,7 @@ window.MOOC_BANKS.c_textbook = {
           "subject": "第9章 指针",
           "sourceLabelOverride": "C语言教材 · 习题 9.3",
           "stem": "<p><strong>【习题 9.3】</strong>利用指针参数交换函数 <code>void Swap(int *x, int *y)</code>，编程交换两个长度均为 <code>n</code> 的整型数组 <code>a</code> 和 <code>b</code> 中对应位置的元素。</p><p><strong>输入格式：</strong>第一行 <code>n</code>，第二行数组 <code>a</code> 的 <code>n</code> 个数，第三行数组 <code>b</code> 的 <code>n</code> 个数。<br><strong>输出格式：</strong>两行分别输出交换后的数组 <code>a</code> 和数组 <code>b</code>。</p>",
-          "starterCode": "#include <stdio.h>\n\nvoid Swap(int *x, int *y) {\n    // 请补充实现\n}\n\nint main(void) {\n    // 请补充代码\n    return 0;\n}\n",
+          "starterCode": "",
           "referenceCode": "#include <stdio.h>\n\nvoid Swap(int *x, int *y) {\n    int t = *x;\n    *x = *y;\n    *y = t;\n}\n\nvoid SwapArray(int a[], int b[], int n) {\n    int i;\n    for (i = 0; i < n; i++) Swap(&a[i], &b[i]);\n}\n\nint main(void) {\n    int n, i, a[50], b[50];\n    if (scanf(\"%d\", &n) != 1) return 0;\n    for (i = 0; i < n; i++) scanf(\"%d\", &a[i]);\n    for (i = 0; i < n; i++) scanf(\"%d\", &b[i]);\n    SwapArray(a, b, n);\n    for (i = 0; i < n; i++) printf(\"%s%d\", i ? \" \" : \"\", a[i]);\n    printf(\"\\n\");\n    for (i = 0; i < n; i++) printf(\"%s%d\", i ? \" \" : \"\", b[i]);\n    printf(\"\\n\");\n    return 0;\n}\n",
           "testCases": [
             {
@@ -2127,7 +2127,7 @@ window.MOOC_BANKS.c_textbook = {
           "subject": "第9章 指针",
           "sourceLabelOverride": "C语言教材 · 习题 9.4",
           "stem": "<p><strong>【习题 9.4】</strong>利用 <code>Swap(int *x, int *y)</code>，从键盘输入 10 个整数，找出最大值和最小值并互换它们在数组中的位置，最后输出交换后的 10 个整数。</p>",
-          "starterCode": "#include <stdio.h>\n\nvoid Swap(int *x, int *y) {\n    int t = *x; *x = *y; *y = t;\n}\n\nint main(void) {\n    // 请补充代码\n    return 0;\n}\n",
+          "starterCode": "",
           "referenceCode": "#include <stdio.h>\n\nvoid Swap(int *x, int *y) {\n    int t = *x; *x = *y; *y = t;\n}\n\nvoid FindAndSwap(int a[], int n) {\n    int i, maxPos = 0, minPos = 0;\n    for (i = 1; i < n; i++) {\n        if (a[i] > a[maxPos]) maxPos = i;\n        if (a[i] < a[minPos]) minPos = i;\n    }\n    Swap(&a[maxPos], &a[minPos]);\n}\n\nint main(void) {\n    int a[10], i;\n    for (i = 0; i < 10; i++) {\n        if (scanf(\"%d\", &a[i]) != 1) return 0;\n    }\n    FindAndSwap(a, 10);\n    for (i = 0; i < 10; i++) printf(\"%s%d\", i ? \" \" : \"\", a[i]);\n    printf(\"\\n\");\n    return 0;\n}\n",
           "testCases": [
             {
@@ -2161,7 +2161,7 @@ window.MOOC_BANKS.c_textbook = {
           "subject": "第9章 指针",
           "sourceLabelOverride": "C语言教材 · 习题 9.5",
           "stem": "<p><strong>【习题 9.5 · 日期互转】</strong>按教材原型编写两个函数（均考虑闰年）：<br>① <code>int DayOfYear(int year, int month, int day)</code>：计算该日期是该年第几天；<br>② <code>void MonthDay(int year, int yearDay, int *pMonth, int *pDay)</code>：由年第几天反推月、日（通过指针参数返回多个结果）。</p><p><strong>输入格式：</strong>先输入选择 <code>op</code>：若 <code>op == 1</code> 接着输入 <code>year month day</code>，输出 <code>yearDay</code>；若 <code>op == 2</code> 接着输入 <code>year yearDay</code>，输出 <code>month day</code>。</p>",
-          "starterCode": "#include <stdio.h>\n\nint DayOfYear(int year, int month, int day);\nvoid MonthDay(int year, int yearDay, int *pMonth, int *pDay);\n\nint main(void) {\n    // 请补充代码\n    return 0;\n}\n",
+          "starterCode": "",
           "referenceCode": "#include <stdio.h>\n\nstatic int dayTab[2][13] = {\n    {0, 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31},\n    {0, 31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31}\n};\n\nint IsLeap(int y) {\n    return (y % 4 == 0 && y % 100 != 0) || (y % 400 == 0);\n}\n\nint DayOfYear(int year, int month, int day) {\n    int i, leap = IsLeap(year);\n    for (i = 1; i < month; i++) day += dayTab[leap][i];\n    return day;\n}\n\nvoid MonthDay(int year, int yearDay, int *pMonth, int *pDay) {\n    int i = 1, leap = IsLeap(year);\n    while (yearDay > dayTab[leap][i]) {\n        yearDay -= dayTab[leap][i];\n        i++;\n    }\n    *pMonth = i;\n    *pDay = yearDay;\n}\n\nint main(void) {\n    int op, y, m, d, yd;\n    if (scanf(\"%d\", &op) != 1) return 0;\n    if (op == 1) {\n        scanf(\"%d %d %d\", &y, &m, &d);\n        printf(\"%d\\n\", DayOfYear(y, m, d));\n    } else if (op == 2) {\n        scanf(\"%d %d\", &y, &yd);\n        MonthDay(y, yd, &m, &d);\n        printf(\"%d %d\\n\", m, d);\n    }\n    return 0;\n}\n",
           "testCases": [
             {
@@ -2196,7 +2196,7 @@ window.MOOC_BANKS.c_textbook = {
           "subject": "第9章 指针",
           "sourceLabelOverride": "C语言教材 · 习题 9.6",
           "stem": "<p><strong>【习题 9.6（选做）· 函数指针求定积分】</strong>按原型 <code>double Integral(double (*f)(double), double a, double b)</code> 用梯形法（将区间 <code>[a, b]</code> 等分为 <code>n = 1000</code> 份）计算两个定积分：<br><code>y1 = ∫[0,1] (1 + x²) dx</code> 和 <code>y2 = ∫[0,3] x / (1 + x²) dx</code>，在一行输出 <code>y1 y2</code>（均保留 4 位小数）。</p>",
-          "starterCode": "#include <stdio.h>\n\ndouble Integral(double (*f)(double), double a, double b) {\n    // 请补充梯形法实现\n}\n\nint main(void) {\n    // 请定义 f1, f2 并调用 Integral 输出 y1 y2\n    return 0;\n}\n",
+          "starterCode": "",
           "referenceCode": "#include <stdio.h>\n\ndouble F1(double x) {\n    return 1.0 + x * x;\n}\n\ndouble F2(double x) {\n    return x / (1.0 + x * x);\n}\n\ndouble Integral(double (*f)(double), double a, double b) {\n    int n = 1000, i;\n    double h = (b - a) / n;\n    double sum = ((*f)(a) + (*f)(b)) / 2.0;\n    for (i = 1; i < n; i++) {\n        sum += (*f)(a + i * h);\n    }\n    return sum * h;\n}\n\nint main(void) {\n    double y1 = Integral(F1, 0.0, 1.0);\n    double y2 = Integral(F2, 0.0, 3.0);\n    printf(\"%.4f %.4f\\n\", y1, y2);\n    return 0;\n}\n",
           "testCases": [
             {
@@ -2226,7 +2226,7 @@ window.MOOC_BANKS.c_textbook = {
           "subject": "第10章 字符串",
           "sourceLabelOverride": "C语言教材 · 习题 10.4",
           "stem": "<p><strong>【习题 10.4】</strong>输入一行字符（可能含前导、尾随或多个连续空格），用函数编程统计并输出其中有多少个单词（单词之间以空格分隔）。</p>",
-          "starterCode": "#include <stdio.h>\n\nint CountWords(const char *s) {\n    // 请补充实现\n}\n\nint main(void) {\n    char s[256];\n    if (fgets(s, sizeof(s), stdin)) {\n        printf(\"%d\\n\", CountWords(s));\n    }\n    return 0;\n}\n",
+          "starterCode": "",
           "referenceCode": "#include <stdio.h>\n\nint CountWords(const char *s) {\n    int inWord = 0, cnt = 0, i;\n    for (i = 0; s[i] != '\\0' && s[i] != '\\n' && s[i] != '\\r'; i++) {\n        if (s[i] != ' ' && s[i] != '\\t') {\n            if (!inWord) {\n                cnt++;\n                inWord = 1;\n            }\n        } else {\n            inWord = 0;\n        }\n    }\n    return cnt;\n}\n\nint main(void) {\n    char s[256];\n    if (fgets(s, sizeof(s), stdin)) {\n        printf(\"%d\\n\", CountWords(s));\n    }\n    return 0;\n}\n",
           "testCases": [
             {
@@ -2260,7 +2260,7 @@ window.MOOC_BANKS.c_textbook = {
           "subject": "第10章 字符串",
           "sourceLabelOverride": "C语言教材 · 习题 10.5",
           "stem": "<p><strong>【习题 10.5】</strong>输入一个字符串（不含换行）和一个待删除字符 <code>ch</code>，用函数编程删除字符串中所有与 <code>ch</code> 相同的字符并输出结果。</p><p><strong>输入格式：</strong>第一行字符串，第二行一个字符 <code>ch</code>。</p>",
-          "starterCode": "#include <stdio.h>\n\nvoid Squeeze(char s[], char ch) {\n    // 请补充原地双指针删除实现\n}\n\nint main(void) {\n    char s[200], ch;\n    fgets(s, sizeof(s), stdin);\n    scanf(\"%c\", &ch);\n    Squeeze(s, ch);\n    printf(\"%s\\n\", s);\n    return 0;\n}\n",
+          "starterCode": "",
           "referenceCode": "#include <stdio.h>\n\nvoid Squeeze(char s[], char ch) {\n    int i, j = 0;\n    for (i = 0; s[i] != '\\0' && s[i] != '\\n' && s[i] != '\\r'; i++) {\n        if (s[i] != ch) {\n            s[j++] = s[i];\n        }\n    }\n    s[j] = '\\0';\n}\n\nint main(void) {\n    char s[200], ch;\n    if (!fgets(s, sizeof(s), stdin)) return 0;\n    if (scanf(\"%c\", &ch) != 1) return 0;\n    Squeeze(s, ch);\n    printf(\"%s\\n\", s);\n    return 0;\n}\n",
           "testCases": [
             {
@@ -2294,7 +2294,7 @@ window.MOOC_BANKS.c_textbook = {
           "subject": "第10章 字符串",
           "sourceLabelOverride": "C语言教材 · 习题 10.6",
           "stem": "<p><strong>【习题 10.6】</strong>输入一个不含空格的字符串，编程实现在字符串每两个相邻字符之间插入一个空格（首尾不加多余空格）并输出。</p>",
-          "starterCode": "#include <stdio.h>\n#include <string.h>\n\nint main(void) {\n    char s[200];\n    scanf(\"%s\", s);\n    // 请补充代码\n    return 0;\n}\n",
+          "starterCode": "",
           "referenceCode": "#include <stdio.h>\n#include <string.h>\n\nvoid InsertSpace(char s[]) {\n    int len = (int)strlen(s);\n    int i;\n    if (len <= 1) return;\n    s[2 * len - 1] = '\\0';\n    for (i = len - 1; i >= 0; i--) {\n        s[2 * i] = s[i];\n        if (i > 0) s[2 * i - 1] = ' ';\n    }\n}\n\nint main(void) {\n    char s[200];\n    if (scanf(\"%s\", s) != 1) return 0;\n    InsertSpace(s);\n    printf(\"%s\\n\", s);\n    return 0;\n}\n",
           "testCases": [
             {
@@ -2328,7 +2328,7 @@ window.MOOC_BANKS.c_textbook = {
           "subject": "第10章 字符串",
           "sourceLabelOverride": "C语言教材 · 习题 10.7",
           "stem": "<p><strong>【习题 10.7】</strong>输入一个字符串，用函数编程实现将该字符串<strong>原地逆序存放</strong>后输出。</p>",
-          "starterCode": "#include <stdio.h>\n#include <string.h>\n\nvoid ReverseStr(char *s) {\n    // 请补充首尾双指针原地逆序\n}\n\nint main(void) {\n    char s[200];\n    scanf(\"%s\", s);\n    ReverseStr(s);\n    printf(\"%s\\n\", s);\n    return 0;\n}\n",
+          "starterCode": "",
           "referenceCode": "#include <stdio.h>\n#include <string.h>\n\nvoid ReverseStr(char *s) {\n    int i = 0, j = (int)strlen(s) - 1;\n    while (i < j) {\n        char t = s[i];\n        s[i] = s[j];\n        s[j] = t;\n        i++;\n        j--;\n    }\n}\n\nint main(void) {\n    char s[200];\n    if (scanf(\"%s\", s) != 1) return 0;\n    ReverseStr(s);\n    printf(\"%s\\n\", s);\n    return 0;\n}\n",
           "testCases": [
             {
@@ -2362,7 +2362,7 @@ window.MOOC_BANKS.c_textbook = {
           "subject": "第10章 字符串",
           "sourceLabelOverride": "C语言教材 · 习题 10.8",
           "stem": "<p><strong>【习题 10.8】</strong>不使用标准库 <code>strcat()</code>，手写函数 <code>void MyStrcat(char *dst, const char *src)</code> 将字符串 <code>src</code> 连接到 <code>dst</code> 末尾，输入两个字符串并输出连接结果。</p>",
-          "starterCode": "#include <stdio.h>\n\nvoid MyStrcat(char *dst, const char *src) {\n    // 请补充手写实现\n}\n\nint main(void) {\n    char a[200], b[100];\n    scanf(\"%s %s\", a, b);\n    MyStrcat(a, b);\n    printf(\"%s\\n\", a);\n    return 0;\n}\n",
+          "starterCode": "",
           "referenceCode": "#include <stdio.h>\n\nvoid MyStrcat(char *dst, const char *src) {\n    while (*dst != '\\0') dst++;\n    while ((*dst++ = *src++) != '\\0') {\n        ;\n    }\n}\n\nint main(void) {\n    char a[200], b[100];\n    if (scanf(\"%s %s\", a, b) != 2) return 0;\n    MyStrcat(a, b);\n    printf(\"%s\\n\", a);\n    return 0;\n}\n",
           "testCases": [
             {
@@ -2396,7 +2396,7 @@ window.MOOC_BANKS.c_textbook = {
           "subject": "第10章 字符串",
           "sourceLabelOverride": "C语言教材 · 习题 10.9",
           "stem": "<p><strong>【习题 10.9】</strong>参考例 10.4，输入 5 个国家英文名称（每个不含空格），编程找出并输出按字典序排在最前面的国名。</p>",
-          "starterCode": "#include <stdio.h>\n#include <string.h>\n\nint main(void) {\n    // 请补充代码\n    return 0;\n}\n",
+          "starterCode": "",
           "referenceCode": "#include <stdio.h>\n#include <string.h>\n\nint main(void) {\n    char s[50], best[50];\n    int i;\n    if (scanf(\"%s\", best) != 1) return 0;\n    for (i = 1; i < 5; i++) {\n        scanf(\"%s\", s);\n        if (strcmp(s, best) < 0) {\n            strcpy(best, s);\n        }\n    }\n    printf(\"%s\\n\", best);\n    return 0;\n}\n",
           "testCases": [
             {
@@ -2431,7 +2431,7 @@ window.MOOC_BANKS.c_textbook = {
           "subject": "第10章 字符串",
           "sourceLabelOverride": "C语言教材 · 习题 10.10",
           "stem": "<p><strong>【习题 10.10（选做）】</strong>输入一个英文星期名（首字母大写，如 <code>Sunday</code>、<code>Monday</code> … <code>Saturday</code>），查找星期表并输出对应数字（<code>Sunday</code> 对应 <code>0</code>，…，<code>Saturday</code> 对应 <code>6</code>）；若未找到，输出 <code>Not found</code>。</p>",
-          "starterCode": "#include <stdio.h>\n#include <string.h>\n\nint main(void) {\n    // 请补充代码\n    return 0;\n}\n",
+          "starterCode": "",
           "referenceCode": "#include <stdio.h>\n#include <string.h>\n\nint main(void) {\n    const char *week[7] = {\n        \"Sunday\", \"Monday\", \"Tuesday\", \"Wednesday\",\n        \"Thursday\", \"Friday\", \"Saturday\"\n    };\n    char input[32];\n    int i;\n    if (scanf(\"%s\", input) != 1) return 0;\n    for (i = 0; i < 7; i++) {\n        if (strcmp(input, week[i]) == 0) {\n            printf(\"%d\\n\", i);\n            return 0;\n        }\n    }\n    printf(\"Not found\\n\");\n    return 0;\n}\n",
           "testCases": [
             {
@@ -2563,7 +2563,7 @@ window.MOOC_BANKS.c_textbook = {
           "subject": "第11章 指针和数组",
           "sourceLabelOverride": "C语言教材 · 习题 11.3",
           "stem": "<p><strong>【习题 11.3】</strong>从键盘输入一个整型月份值，用<strong>字符指针数组</strong>编程输出该月份的英文名称（如 <code>1</code>→<code>January</code>，…，<code>12</code>→<code>December</code>）；若不在 <code>1~12</code> 之间，输出 <code>Illegal month</code>。</p>",
-          "starterCode": "#include <stdio.h>\n\nint main(void) {\n    int m;\n    scanf(\"%d\", &m);\n    // 请使用 char *months[] 指针数组实现\n    return 0;\n}\n",
+          "starterCode": "",
           "referenceCode": "#include <stdio.h>\n\nint main(void) {\n    const char *months[13] = {\n        \"Illegal month\",\n        \"January\", \"February\", \"March\", \"April\", \"May\", \"June\",\n        \"July\", \"August\", \"September\", \"October\", \"November\", \"December\"\n    };\n    int m;\n    if (scanf(\"%d\", &m) != 1) return 0;\n    if (m >= 1 && m <= 12) printf(\"%s\\n\", months[m]);\n    else printf(\"%s\\n\", months[0]);\n    return 0;\n}\n",
           "testCases": [
             {
@@ -2596,7 +2596,7 @@ window.MOOC_BANKS.c_textbook = {
           "subject": "第11章 指针和数组",
           "sourceLabelOverride": "C语言教材 · 习题 11.4",
           "stem": "<p><strong>【习题 11.4】</strong>利用 <code>Swap</code> 函数与二维数组/指针传参（如 <code>void Transpose(int (*a)[N], int n)</code>），输入 <code>n × n</code> 阶方阵（<code>1 ≤ n ≤ 10</code>），编程实现<strong>原地转置</strong>并输出转置后的矩阵。</p>",
-          "starterCode": "#include <stdio.h>\n#define N 10\n\nvoid Swap(int *x, int *y) { int t = *x; *x = *y; *y = t; }\n\nvoid Transpose(int (*a)[N], int n) {\n    // 请补充原地转置实现\n}\n\nint main(void) {\n    int n, i, j, a[N][N];\n    scanf(\"%d\", &n);\n    for (i = 0; i < n; i++)\n        for (j = 0; j < n; j++) scanf(\"%d\", &a[i][j]);\n    Transpose(a, n);\n    for (i = 0; i < n; i++) {\n        for (j = 0; j < n; j++) printf(\"%s%d\", j ? \" \" : \"\", a[i][j]);\n        printf(\"\\n\");\n    }\n    return 0;\n}\n",
+          "starterCode": "",
           "referenceCode": "#include <stdio.h>\n#define N 10\n\nvoid Swap(int *x, int *y) {\n    int t = *x; *x = *y; *y = t;\n}\n\nvoid Transpose(int (*a)[N], int n) {\n    int i, j;\n    for (i = 0; i < n; i++) {\n        for (j = i + 1; j < n; j++) {\n            Swap(&a[i][j], &a[j][i]);\n        }\n    }\n}\n\nint main(void) {\n    int n, i, j, a[N][N];\n    if (scanf(\"%d\", &n) != 1) return 0;\n    for (i = 0; i < n; i++)\n        for (j = 0; j < n; j++) scanf(\"%d\", &a[i][j]);\n    Transpose(a, n);\n    for (i = 0; i < n; i++) {\n        for (j = 0; j < n; j++) printf(\"%s%d\", j ? \" \" : \"\", a[i][j]);\n        printf(\"\\n\");\n    }\n    return 0;\n}\n",
           "testCases": [
             {
@@ -2630,7 +2630,7 @@ window.MOOC_BANKS.c_textbook = {
           "subject": "第11章 指针和数组",
           "sourceLabelOverride": "C语言教材 · 习题 11.5",
           "stem": "<p><strong>【习题 11.5】</strong>在习题 11.4 基础上，输入 <code>m × n</code> 阶矩阵（<code>1 ≤ m, n ≤ 10</code>），用函数将它转置存入 <code>n × m</code> 矩阵 <code>at</code> 并输出。</p>",
-          "starterCode": "#include <stdio.h>\n#define M 10\n#define N 10\n\nvoid Transpose(int (*a)[N], int (*at)[M], int m, int n) {\n    // 请补充实现\n}\n\nint main(void) {\n    // 请补充代码\n    return 0;\n}\n",
+          "starterCode": "",
           "referenceCode": "#include <stdio.h>\n#define M 10\n#define N 10\n\nvoid Transpose(int (*a)[N], int (*at)[M], int m, int n) {\n    int i, j;\n    for (i = 0; i < m; i++)\n        for (j = 0; j < n; j++)\n            at[j][i] = a[i][j];\n}\n\nint main(void) {\n    int m, n, i, j, a[M][N], at[N][M];\n    if (scanf(\"%d %d\", &m, &n) != 2) return 0;\n    for (i = 0; i < m; i++)\n        for (j = 0; j < n; j++) scanf(\"%d\", &a[i][j]);\n    Transpose(a, at, m, n);\n    for (i = 0; i < n; i++) {\n        for (j = 0; j < m; j++) printf(\"%s%d\", j ? \" \" : \"\", at[i][j]);\n        printf(\"\\n\");\n    }\n    return 0;\n}\n",
           "testCases": [
             {
@@ -2664,7 +2664,7 @@ window.MOOC_BANKS.c_textbook = {
           "subject": "第11章 指针和数组",
           "sourceLabelOverride": "C语言教材 · 习题 11.6",
           "stem": "<p><strong>【习题 11.6】</strong>按教材原型 <code>void InputArray(int *p, int m, int n)</code> 和 <code>int FindMax(int *p, int m, int n, int *pRow, int *pCol)</code>，用列指针遍历 <code>m × n</code> 矩阵，计算并输出最大值及其所在行、列下标（从 0 开始，格式：<code>最大值 行下标 列下标</code>）。</p>",
-          "starterCode": "#include <stdio.h>\n\nvoid InputArray(int *p, int m, int n);\nint FindMax(int *p, int m, int n, int *pRow, int *pCol);\n\nint main(void) {\n    // 请补充代码\n    return 0;\n}\n",
+          "starterCode": "",
           "referenceCode": "#include <stdio.h>\n\nvoid InputArray(int *p, int m, int n) {\n    int i, j;\n    for (i = 0; i < m; i++)\n        for (j = 0; j < n; j++)\n            scanf(\"%d\", &p[i * n + j]);\n}\n\nint FindMax(int *p, int m, int n, int *pRow, int *pCol) {\n    int i, j, maxVal = p[0];\n    *pRow = 0;\n    *pCol = 0;\n    for (i = 0; i < m; i++) {\n        for (j = 0; j < n; j++) {\n            if (p[i * n + j] > maxVal) {\n                maxVal = p[i * n + j];\n                *pRow = i;\n                *pCol = j;\n            }\n        }\n    }\n    return maxVal;\n}\n\nint main(void) {\n    int m, n, row, col, a[100];\n    if (scanf(\"%d %d\", &m, &n) != 2) return 0;\n    InputArray(a, m, n);\n    int mx = FindMax(a, m, n, &row, &col);\n    printf(\"%d %d %d\\n\", mx, row, col);\n    return 0;\n}\n",
           "testCases": [
             {
@@ -2698,7 +2698,7 @@ window.MOOC_BANKS.c_textbook = {
           "subject": "第11章 指针和数组",
           "sourceLabelOverride": "C语言教材 · 习题 11.7",
           "stem": "<p><strong>【习题 11.7（选做）· 动态二维数组】</strong>使用动态内存分配 <code>malloc()</code> 读入 <code>m</code> 个班、每班 <code>n</code> 名学生的成绩（不预设数组上限），计算最高分并指出是第几个班的第几个学生（编号均从 1 开始，输出格式：<code>最高分 班号 学生序号</code>），最后用 <code>free()</code> 释放内存。</p>",
-          "starterCode": "#include <stdio.h>\n#include <stdlib.h>\n\nint main(void) {\n    // 请使用 malloc 动态分配 m*n 个 int 并记得 free\n    return 0;\n}\n",
+          "starterCode": "",
           "referenceCode": "#include <stdio.h>\n#include <stdlib.h>\n\nint main(void) {\n    int m, n, i, j, bestR = 0, bestC = 0;\n    if (scanf(\"%d %d\", &m, &n) != 2) return 0;\n    int *p = (int *)malloc((size_t)m * n * sizeof(int));\n    if (p == NULL) return 0;\n    for (i = 0; i < m; i++) {\n        for (j = 0; j < n; j++) {\n            scanf(\"%d\", &p[i * n + j]);\n        }\n    }\n    int maxVal = p[0];\n    for (i = 0; i < m; i++) {\n        for (j = 0; j < n; j++) {\n            if (p[i * n + j] > maxVal) {\n                maxVal = p[i * n + j];\n                bestR = i;\n                bestC = j;\n            }\n        }\n    }\n    printf(\"%d %d %d\\n\", maxVal, bestR + 1, bestC + 1);\n    free(p);\n    p = NULL;\n    return 0;\n}\n",
           "testCases": [
             {
@@ -2739,7 +2739,7 @@ window.MOOC_BANKS.c_textbook = {
           "subject": "第12章 结构体和数据结构基础",
           "sourceLabelOverride": "C语言教材 · 习题 12.2",
           "stem": "<p><strong>【习题 12.2】</strong>定义时钟结构体 <code>typedef struct clock { int hour, minute, second; } CLOCK;</code>，用结构体指针 <code>void Update(CLOCK *t)</code> 实现每次加 1 秒并处理进位（24 小时制）。输入初始 <code>hour minute second</code> 及经过的秒数 <code>k</code>（<code>0 ≤ k ≤ 100000</code>），输出 <code>k</code> 秒后的时间（格式 <code>%02d:%02d:%02d</code>）。</p>",
-          "starterCode": "#include <stdio.h>\n\ntypedef struct clock {\n    int hour;\n    int minute;\n    int second;\n} CLOCK;\n\nvoid Update(CLOCK *t) {\n    // 请补充逐秒进位实现\n}\n\nint main(void) {\n    CLOCK t;\n    int k, i;\n    scanf(\"%d %d %d %d\", &t.hour, &t.minute, &t.second, &k);\n    for (i = 0; i < k; i++) Update(&t);\n    printf(\"%02d:%02d:%02d\\n\", t.hour, t.minute, t.second);\n    return 0;\n}\n",
+          "starterCode": "",
           "referenceCode": "#include <stdio.h>\n\ntypedef struct clock {\n    int hour;\n    int minute;\n    int second;\n} CLOCK;\n\nvoid Update(CLOCK *t) {\n    t->second++;\n    if (t->second == 60) {\n        t->second = 0;\n        t->minute++;\n        if (t->minute == 60) {\n            t->minute = 0;\n            t->hour++;\n            if (t->hour == 24) {\n                t->hour = 0;\n            }\n        }\n    }\n}\n\nint main(void) {\n    CLOCK t;\n    int k, i;\n    if (scanf(\"%d %d %d %d\", &t.hour, &t.minute, &t.second, &k) != 4) return 0;\n    for (i = 0; i < k; i++) Update(&t);\n    printf(\"%02d:%02d:%02d\\n\", t.hour, t.minute, t.second);\n    return 0;\n}\n",
           "testCases": [
             {
@@ -2774,7 +2774,7 @@ window.MOOC_BANKS.c_textbook = {
           "subject": "第12章 结构体和数据结构基础",
           "sourceLabelOverride": "C语言教材 · 习题 12.3",
           "stem": "<p><strong>【习题 12.3】</strong>改写习题 12.2 的 <code>Update(CLOCK *t, long long delta)</code>，改用<strong>整除 <code>/</code> 和求余 <code>%</code> 运算</strong>一次性完成任意 <code>delta</code> 秒后的时钟更新（无需逐秒循环，支持大增量），输出格式 <code>%02d:%02d:%02d</code>。</p>",
-          "starterCode": "#include <stdio.h>\n\ntypedef struct clock {\n    int hour, minute, second;\n} CLOCK;\n\nvoid Update(CLOCK *t, long long delta) {\n    // 请用整除与求余 O(1) 完成更新\n}\n\nint main(void) {\n    CLOCK t;\n    long long delta;\n    scanf(\"%d %d %d %lld\", &t.hour, &t.minute, &t.second, &delta);\n    Update(&t, delta);\n    printf(\"%02d:%02d:%02d\\n\", t.hour, t.minute, t.second);\n    return 0;\n}\n",
+          "starterCode": "",
           "referenceCode": "#include <stdio.h>\n\ntypedef struct clock {\n    int hour, minute, second;\n} CLOCK;\n\nvoid Update(CLOCK *t, long long delta) {\n    long long total = (long long)t->hour * 3600 + t->minute * 60 + t->second + delta;\n    total %= 86400;\n    t->hour = (int)(total / 3600);\n    t->minute = (int)((total % 3600) / 60);\n    t->second = (int)(total % 60);\n}\n\nint main(void) {\n    CLOCK t;\n    long long delta;\n    if (scanf(\"%d %d %d %lld\", &t.hour, &t.minute, &t.second, &delta) != 4) return 0;\n    Update(&t, delta);\n    printf(\"%02d:%02d:%02d\\n\", t.hour, t.minute, t.second);\n    return 0;\n}\n",
           "testCases": [
             {
@@ -2808,7 +2808,7 @@ window.MOOC_BANKS.c_textbook = {
           "subject": "第12章 结构体和数据结构基础",
           "sourceLabelOverride": "C语言教材 · 习题 12.4",
           "stem": "<p><strong>【习题 12.4 · 结构体数组计票】</strong>有 3 位候选人 <code>zhang</code>、<code>li</code>、<code>wang</code>（输入名字<strong>不区分大小写</strong>），10 位选民依次投票（每行一个名字），输错姓名计为废票。用结构体数组 <code>candidate</code> 统计并依次输出三人的票数及废票数（格式：<code>zhang:票数</code>、<code>li:票数</code>、<code>wang:票数</code>、<code>invalid:废票数</code>，各占一行）。</p>",
-          "starterCode": "#include <stdio.h>\n#include <string.h>\n#include <ctype.h>\n\ntypedef struct {\n    char name[20];\n    int count;\n} CANDIDATE;\n\nint main(void) {\n    // 请补充代码\n    return 0;\n}\n",
+          "starterCode": "",
           "referenceCode": "#include <stdio.h>\n#include <string.h>\n#include <ctype.h>\n\ntypedef struct {\n    char name[20];\n    int count;\n} CANDIDATE;\n\nvoid ToLowerStr(char *s) {\n    int i;\n    for (i = 0; s[i] != '\\0'; i++) {\n        s[i] = (char)tolower((unsigned char)s[i]);\n    }\n}\n\nint main(void) {\n    CANDIDATE cand[3] = {{\"zhang\", 0}, {\"li\", 0}, {\"wang\", 0}};\n    char vote[40];\n    int i, j, invalid = 0;\n    for (i = 0; i < 10; i++) {\n        if (scanf(\"%39s\", vote) != 1) break;\n        ToLowerStr(vote);\n        int matched = 0;\n        for (j = 0; j < 3; j++) {\n            if (strcmp(vote, cand[j].name) == 0) {\n                cand[j].count++;\n                matched = 1;\n                break;\n            }\n        }\n        if (!matched) invalid++;\n    }\n    for (j = 0; j < 3; j++) {\n        printf(\"%s:%d\\n\", cand[j].name, cand[j].count);\n    }\n    printf(\"invalid:%d\\n\", invalid);\n    return 0;\n}\n",
           "testCases": [
             {
@@ -2843,7 +2843,7 @@ window.MOOC_BANKS.c_textbook = {
           "subject": "第12章 结构体和数据结构基础",
           "sourceLabelOverride": "C语言教材 · 习题 12.5",
           "stem": "<p><strong>【习题 12.5 · 扑克牌结构体数组】</strong>用结构体数组 <code>CARD deck[52]</code> 表示一副 52 张扑克牌（花色依次为 <code>Spades, Hearts, Clubs, Diamonds</code>，牌面依次为 <code>A, 2..10, Jack, Queen, King</code>）。输入一个发牌索引 <code>k</code>（<code>0 ≤ k ≤ 51</code>），初始化整副牌并按给定交换步长 <code>step</code>（<code>0 ≤ step ≤ 51</code>，对 <code>i = 0..51</code> 依次交换 <code>deck[i]</code> 与 <code>deck[(i + step) % 52]</code> 完成确定性洗牌）后，输出第 <code>k</code> 张牌的花色与牌面（格式：<code>Suit Face</code>）。</p>",
-          "starterCode": "#include <stdio.h>\n#include <string.h>\n\ntypedef struct card {\n    char suit[10];\n    char face[10];\n} CARD;\n\nint main(void) {\n    // 请补充初始化、确定性洗牌与输出代码\n    return 0;\n}\n",
+          "starterCode": "",
           "referenceCode": "#include <stdio.h>\n#include <string.h>\n\ntypedef struct card {\n    char suit[10];\n    char face[10];\n} CARD;\n\nint main(void) {\n    const char *suits[4] = {\"Spades\", \"Hearts\", \"Clubs\", \"Diamonds\"};\n    const char *faces[13] = {\"A\", \"2\", \"3\", \"4\", \"5\", \"6\", \"7\", \"8\", \"9\", \"10\", \"Jack\", \"Queen\", \"King\"};\n    CARD deck[52], tmp;\n    int i, k, step;\n    if (scanf(\"%d %d\", &k, &step) != 2) return 0;\n    for (i = 0; i < 52; i++) {\n        strcpy(deck[i].suit, suits[i / 13]);\n        strcpy(deck[i].face, faces[i % 13]);\n    }\n    if (step > 0) {\n        for (i = 0; i < 52; i++) {\n            int j = (i + step) % 52;\n            tmp = deck[i];\n            deck[i] = deck[j];\n            deck[j] = tmp;\n        }\n    }\n    printf(\"%s %s\\n\", deck[k].suit, deck[k].face);\n    return 0;\n}\n",
           "testCases": [
             {
@@ -2877,7 +2877,7 @@ window.MOOC_BANKS.c_textbook = {
           "subject": "第12章 结构体和数据结构基础",
           "sourceLabelOverride": "C语言教材 · 习题 12.6",
           "stem": "<p><strong>【习题 12.6（选做）· 共用体混合类型逆波兰表达式求值】</strong>使用教材定义的含共用体 <code>union</code> 的结构体 <code>NodeType</code>（区分 <code>int</code> 与 <code>double</code>）和顺序栈，输入一行以空格分隔的逆波兰表达式（后缀表达式，支持 <code>+ - * /</code>，整数与浮点数可混合运算，以 <code>#</code> 结束）。若最终结果为纯整型且未经过浮点运算则按整数输出，否则按 <code>%.2f</code> 输出。</p><p><strong>示例：</strong>输入 <code>3 4 + 2 * #</code> 输出 <code>14</code>；输入 <code>3 2.5 + 2 * #</code> 输出 <code>11.00</code>。</p>",
-          "starterCode": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n\ntypedef struct node {\n    int type; /* 0: int, 1: double */\n    union {\n        int ival;\n        double dval;\n    } dat;\n} NodeType;\n\nint main(void) {\n    // 请补充基于 NodeType 栈的逆波兰求值代码\n    return 0;\n}\n",
+          "starterCode": "",
           "referenceCode": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n\ntypedef struct node {\n    int type; /* 0: int, 1: double */\n    union {\n        int ival;\n        double dval;\n    } dat;\n} NodeType;\n\nstatic double AsDouble(NodeType n) {\n    return n.type == 1 ? n.dat.dval : (double)n.dat.ival;\n}\n\nint main(void) {\n    NodeType st[100];\n    int top = 0;\n    char tok[64];\n    while (scanf(\"%63s\", tok) == 1 && strcmp(tok, \"#\") != 0) {\n        if (strlen(tok) == 1 && (tok[0] == '+' || tok[0] == '-' || tok[0] == '*' || tok[0] == '/')) {\n            NodeType b = st[--top];\n            NodeType a = st[--top];\n            NodeType r;\n            if (a.type == 0 && b.type == 0 && tok[0] != '/') {\n                r.type = 0;\n                if (tok[0] == '+') r.dat.ival = a.dat.ival + b.dat.ival;\n                else if (tok[0] == '-') r.dat.ival = a.dat.ival - b.dat.ival;\n                else r.dat.ival = a.dat.ival * b.dat.ival;\n            } else if (a.type == 0 && b.type == 0 && tok[0] == '/' && b.dat.ival != 0 && a.dat.ival % b.dat.ival == 0) {\n                r.type = 0;\n                r.dat.ival = a.dat.ival / b.dat.ival;\n            } else {\n                double da = AsDouble(a), db = AsDouble(b);\n                r.type = 1;\n                if (tok[0] == '+') r.dat.dval = da + db;\n                else if (tok[0] == '-') r.dat.dval = da - db;\n                else if (tok[0] == '*') r.dat.dval = da * db;\n                else r.dat.dval = da / db;\n            }\n            st[top++] = r;\n        } else {\n            NodeType n;\n            if (strchr(tok, '.') != NULL) {\n                n.type = 1;\n                n.dat.dval = atof(tok);\n            } else {\n                n.type = 0;\n                n.dat.ival = atoi(tok);\n            }\n            st[top++] = n;\n        }\n    }\n    if (top > 0) {\n        NodeType ans = st[top - 1];\n        if (ans.type == 0) printf(\"%d\\n\", ans.dat.ival);\n        else printf(\"%.2f\\n\", ans.dat.dval);\n    }\n    return 0;\n}\n",
           "testCases": [
             {

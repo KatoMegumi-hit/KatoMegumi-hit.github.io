@@ -138,7 +138,7 @@
             subjectName: 'C 语言教材例题',
             sourceLabel: `C语言教材 · ${ch.title} · ${ex.label}`,
             stem: `<p><strong>【${escHtml(ex.label)}】${escHtml(ex.title)}</strong>${mergeTag}</p>${stemBody}`,
-            starterCode: ex.starterCode || '#include <stdio.h>\n\nint main(void) {\n    \n    return 0;\n}\n',
+            starterCode: '',
             referenceCode: ex.code,
             testCases: ex.testCases || [],
             isTextbookExample: true,
@@ -466,7 +466,7 @@
     const customInputs = {};
     list.forEach(q => {
       if (isCodingType(q.type)) {
-        codeDrafts[q.uid] = q.starterCode || '#include <stdio.h>\n\nint main() {\n    \n    return 0;\n}\n';
+        codeDrafts[q.uid] = q.type === 'bugfix' ? (q.starterCode || '') : '';
         customInputs[q.uid] = (q.testCases && q.testCases[0] && q.testCases[0].input) || '';
       }
     });
@@ -2076,7 +2076,7 @@
       const resetBtn = document.getElementById('btnResetCode');
       if (resetBtn) {
         resetBtn.onclick = () => {
-          s.codeDrafts[q.uid] = q.starterCode || '#include <stdio.h>\n\nint main() {\n    \n    return 0;\n}\n';
+          s.codeDrafts[q.uid] = q.type === 'bugfix' ? (q.starterCode || '') : '';
           render();
         };
       }
