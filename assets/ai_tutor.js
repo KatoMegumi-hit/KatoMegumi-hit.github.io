@@ -237,9 +237,15 @@
     } catch (_) {}
   }
 
-  function getThread(uid) {
-    if (!state.threads[uid]) state.threads[uid] = [];
-    return state.threads[uid];
+  function threadKeyOf(q) {
+    if (!q) return '';
+    return Array.isArray(q._optOrder) ? `${q.uid}@${q._optOrder.join('')}` : q.uid;
+  }
+
+  function getThread(qOrKey) {
+    const key = typeof qOrKey === 'string' ? qOrKey : threadKeyOf(qOrKey);
+    if (!state.threads[key]) state.threads[key] = [];
+    return state.threads[key];
   }
 
   async function sendQuestion(userText) {
@@ -248,7 +254,7 @@
     const text = String(userText || '').trim();
     if (!text) return;
 
-    const thread = getThread(q.uid);
+    const thread = getThread(q);
     thread.push({ role: 'user', content: text });
     const assistantMsg = { role: 'assistant', content: '', reasoning: '', streaming: true, error: false };
     thread.push(assistantMsg);
@@ -532,7 +538,7 @@
     const q = state.currentQ;
     const ctx = state.currentCtx || {};
     const isCode = q.type === 'coding' || q.type === 'bugfix';
-    const thread = getThread(q.uid);
+    const thread = getThread(q);
     const quotaText = formatQuotaPct(state.quota);
 
     const starters = isCode
@@ -623,7 +629,7 @@
     const clearBtn = document.getElementById('aiClearBtn');
     if (clearBtn) {
       clearBtn.onclick = () => {
-        state.threads[q.uid] = [];
+        state.threads[threadKeyOf(q)] = [];
         renderView();
       };
     }
@@ -682,7 +688,7 @@
       close();
       return;
     }
-    const changed = !state.currentQ || state.currentQ.uid !== q.uid;
+    const changed = !state.currentQ || threadKeyOf(state.currentQ) !== threadKeyOf(q);
     state.currentQ = q;
     state.currentCtx = ctx || null;
     if (changed) {

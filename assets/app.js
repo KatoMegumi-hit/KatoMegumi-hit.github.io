@@ -9,6 +9,8 @@
   let store = loadStore();
   // Global index of all questions by uid
   const Q_INDEX = {};
+  // Remember last option permutation per uid within current page session so re-opening guarantees a fresh order
+  const lastOptOrderByUid = {};
 
   // Current UI view state
   const ui = {
@@ -199,13 +201,122 @@
       .trim();
   }
 
+  function randInt(max) {
+    if (max <= 1) return 0;
+    if (window.crypto && window.crypto.getRandomValues) {
+      const limit = Math.floor(0x100000000 / max) * max;
+      const buf = new Uint32Array(1);
+      let r;
+      do {
+        window.crypto.getRandomValues(buf);
+        r = buf[0];
+      } while (r >= limit);
+      return r % max;
+    }
+    return Math.floor(Math.random() * max);
+  }
+
   function shuffle(arr) {
     const a = arr.slice();
     for (let i = a.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
+      const j = randInt(i + 1);
       [a[i], a[j]] = [a[j], a[i]];
     }
     return a;
+  }
+
+  const OPT_LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
+  const ANCHOR_OPT_RE = /^(?:以上|上述|包括其他|其余(?:都|选项|说法|全)?|其他(?:选项|说法)?(?:都|均|有不正确|不是|全)|其它(?:选项|说法)?(?:都|均|不是|全)|全[都部]?(?:正确|对|错|不是|不对|是)|都不(?:对|正确|是)|均(?:不对|不正确|正确|错误|不是)|无正确(?:答案|选项)|都不是|都不正确|不仅仅(?:有|包含).*还包括其他)/;
+
+  function isAnchorOption(optHtml) {
+    const plain = stripHtml(optHtml);
+    return !!plain && ANCHOR_OPT_RE.test(plain);
+  }
+
+  function resolveOptTokens(str, origToNew) {
+    if (typeof str !== 'string' || !str || str.indexOf('{{OPT:') === -1) return str;
+    return str.replace(/\{\{OPT:([A-F](?:[、,\/和与及][A-F])*)\}\}/g, (_, body) => {
+      const sepMatch = body.match(/[、,\/和与及]/);
+      const sep = sepMatch ? (sepMatch[0] === ',' ? '、' : sepMatch[0]) : '';
+      const mapped = body
+        .split(/[、,\/和与及]/)
+        .map(ch => (origToNew && origToNew[ch]) || ch)
+        .sort();
+      return mapped.join(sep);
+    });
+  }
+
+  function shuffleQuestionOptions(origQ, prevOrder) {
+    if (!origQ) return origQ;
+    const canShuffle = (origQ.type === 'single' || origQ.type === 'multiple')
+      && Array.isArray(origQ.options)
+      && origQ.options.length >= 2;
+    if (!canShuffle) {
+      if (origQ.explanation) {
+        const exp = Object.assign({}, origQ.explanation);
+        ['sc', 'shortcut', 'st', 'standard'].forEach(k => {
+          if (typeof exp[k] === 'string') exp[k] = resolveOptTokens(exp[k], null);
+        });
+        return Object.assign({}, origQ, { explanation: exp });
+      }
+      return origQ;
+    }
+
+    const n = origQ.options.length;
+    const movable = [];
+    const anchored = [];
+    for (let i = 0; i < n; i++) {
+      if (isAnchorOption(origQ.options[i])) anchored.push(i);
+      else movable.push(i);
+    }
+
+    let permMovable = shuffle(movable);
+    if (prevOrder && movable.length >= 2) {
+      let tries = 0;
+      while (tries < 6 && permMovable.every((v, idx) => v === prevOrder[idx])) {
+        permMovable = shuffle(movable);
+        tries++;
+      }
+    }
+    const order = permMovable.concat(anchored);
+    const newOptions = order.map(origIdx => origQ.options[origIdx]);
+    const origToNew = {};
+    order.forEach((origIdx, newIdx) => {
+      origToNew[OPT_LETTERS[origIdx]] = OPT_LETTERS[newIdx];
+    });
+
+    let newAnswer = origQ.answer;
+    if (typeof origQ.answer === 'string' && origQ.answer.trim()) {
+      newAnswer = origQ.answer
+        .trim()
+        .toUpperCase()
+        .split('')
+        .map(ch => origToNew[ch] || ch)
+        .sort()
+        .join('');
+    }
+
+    let newExpl = origQ.explanation;
+    if (origQ.explanation) {
+      newExpl = Object.assign({}, origQ.explanation);
+      ['sc', 'shortcut', 'st', 'standard'].forEach(k => {
+        if (typeof newExpl[k] === 'string') {
+          newExpl[k] = resolveOptTokens(newExpl[k], origToNew);
+        }
+      });
+    }
+    const newRawExpl = typeof origQ.raw_expl === 'string'
+      ? resolveOptTokens(origQ.raw_expl, origToNew)
+      : origQ.raw_expl;
+
+    return Object.assign({}, origQ, {
+      options: newOptions,
+      answer: newAnswer,
+      explanation: newExpl,
+      raw_expl: newRawExpl,
+      _optOrder: order,
+      _origQ: origQ
+    });
   }
 
   function formatTime(sec) {
@@ -339,7 +450,13 @@
   /* ================= Session Creation ================= */
   function startSession({ mode, title, subtitle, questions, backFn, examYear, orderMode, lastItemAction }) {
     stopExamTimer();
-    const list = (orderMode === 'random' && mode !== 'exam') ? shuffle(questions) : questions.slice();
+    const rawOrig = (questions || []).map(q => (q && q._origQ) ? q._origQ : q);
+    const ordered = (orderMode === 'random' && mode !== 'exam') ? shuffle(rawOrig) : rawOrig.slice();
+    const list = ordered.map(q => {
+      const sq = shuffleQuestionOptions(q, q && lastOptOrderByUid[q.uid]);
+      if (sq && sq.uid && sq._optOrder) lastOptOrderByUid[sq.uid] = sq._optOrder;
+      return sq;
+    });
     if (!list.length) {
       showModal('提示', '当前列表暂无题目。', [{ text: '知道了', cls: 'btn btn-primary' }]);
       return;
@@ -360,7 +477,7 @@
       title,
       subtitle: subtitle || '',
       questions: list,
-      origQuestions: questions.slice(),
+      origQuestions: rawOrig,
       index: 0,
       backFn,
       lastItemAction: lastItemAction || null,
@@ -1917,6 +2034,11 @@
       retryBtn.onclick = () => {
         delete s.confirmed[q.uid];
         delete s.selected[q.uid];
+        if (q._origQ) {
+          const sq = shuffleQuestionOptions(q._origQ, q._optOrder);
+          if (sq && sq.uid && sq._optOrder) lastOptOrderByUid[sq.uid] = sq._optOrder;
+          s.questions[s.index] = sq;
+        }
         render();
       };
     }
