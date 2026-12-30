@@ -192,6 +192,32 @@
       .replace(/"/g, '&quot;');
   }
 
+  function escInlineMath(s) {
+    return escHtml(s).replace(/&lt;(\/?(?:sup|sub|code))&gt;/gi, '<$1>');
+  }
+
+  function openImageLightbox(src, alt) {
+    if (!src) return;
+    let lb = document.getElementById('imgLightbox');
+    if (!lb) {
+      lb = document.createElement('div');
+      lb.id = 'imgLightbox';
+      lb.className = 'img-lightbox hidden';
+      lb.innerHTML = `<div class="img-lightbox-card"><img id="imgLightboxPic" alt=""><div class="img-lightbox-hint">点击空白处或按 Esc 关闭原图预览</div></div>`;
+      lb.addEventListener('click', e => {
+        if (e.target === lb) lb.classList.add('hidden');
+      });
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && !lb.classList.contains('hidden')) lb.classList.add('hidden');
+      });
+      document.body.appendChild(lb);
+    }
+    const pic = document.getElementById('imgLightboxPic');
+    pic.src = src;
+    pic.alt = alt || '原图预览';
+    lb.classList.remove('hidden');
+  }
+
   function stripHtml(s) {
     return String(s || '')
       .replace(/<img[^>]*>/gi, '[图]')
@@ -1663,13 +1689,13 @@
       }
     } else if (sc && st) {
       mainExplHtml = `
-        <div class="expl-block"><span class="expl-label lbl-shortcut">速解 / 特例</span>${escHtml(sc)}</div>
+        <div class="expl-block"><span class="expl-label lbl-shortcut">速解 / 特例</span>${escInlineMath(sc)}</div>
         <div class="expl-block"><span class="expl-label lbl-standard">常规完整做法</span>${st}</div>
       `;
     } else if (st) {
       mainExplHtml = `<div class="expl-block"><span class="expl-label lbl-ans">答案解析</span>${st}</div>`;
     } else if (sc) {
-      mainExplHtml = `<div class="expl-block"><span class="expl-label lbl-ans">答案解析</span>${escHtml(sc)}</div>`;
+      mainExplHtml = `<div class="expl-block"><span class="expl-label lbl-ans">答案解析</span>${escInlineMath(sc)}</div>`;
     }
 
     return `
@@ -1928,6 +1954,12 @@
     const topTutorBtn = document.getElementById('btnOpenTutorTop');
     if (topTutorBtn) topTutorBtn.onclick = openTutor;
     root.querySelectorAll('[data-open-tutor]').forEach(btn => { btn.onclick = openTutor; });
+
+    // Stem image click-to-zoom lightbox
+    root.querySelectorAll('.q-stem-body .q-img').forEach(img => {
+      img.title = '点击放大查看原图';
+      img.onclick = () => openImageLightbox(img.src, img.alt);
+    });
 
     // Sidebar jumps
     root.querySelectorAll('[data-jump]').forEach(btn => {

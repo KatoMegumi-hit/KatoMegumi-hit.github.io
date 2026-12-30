@@ -54,6 +54,10 @@
       .replace(/"/g, '&quot;');
   }
 
+  function escInlineMath(s) {
+    return escHtml(s).replace(/&lt;(\/?(?:sup|sub|code))&gt;/gi, '<$1>');
+  }
+
   function typeLabel(t) {
     if (t === 'single') return '单选题';
     if (t === 'multiple') return '多选题';
@@ -96,6 +100,14 @@
       const span = document.createElement('span');
       span.textContent = '\n```\n' + code + '\n```\n';
       pre.replaceWith(span);
+    });
+    box.querySelectorAll('sub').forEach(sub => {
+      const t = sub.textContent.trim();
+      sub.replaceWith(document.createTextNode(t.length > 1 ? `_{${t}}` : `_${t}`));
+    });
+    box.querySelectorAll('sup').forEach(sup => {
+      const t = sup.textContent.trim();
+      sup.replaceWith(document.createTextNode(t.length > 1 ? `^(${t})` : `^${t}`));
     });
     box.querySelectorAll('br').forEach(br => br.replaceWith(document.createTextNode('\n')));
     box.querySelectorAll('p, li, div').forEach(el => {
@@ -492,12 +504,12 @@
       }
     } else {
       if (sc && st) {
-        explInner += `<div class="expl-block"><span class="expl-label lbl-shortcut">速解 / 特例</span>${escHtml(sc)}</div>`;
+        explInner += `<div class="expl-block"><span class="expl-label lbl-shortcut">速解 / 特例</span>${escInlineMath(sc)}</div>`;
         explInner += `<div class="expl-block"><span class="expl-label lbl-standard">常规完整做法</span>${st}</div>`;
       } else if (st) {
         explInner += `<div class="expl-block"><span class="expl-label lbl-ans">原题解析</span>${st}</div>`;
       } else if (sc) {
-        explInner += `<div class="expl-block"><span class="expl-label lbl-ans">原题解析</span>${escHtml(sc)}</div>`;
+        explInner += `<div class="expl-block"><span class="expl-label lbl-ans">原题解析</span>${escInlineMath(sc)}</div>`;
       }
     }
 

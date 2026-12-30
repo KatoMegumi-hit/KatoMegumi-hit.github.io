@@ -929,15 +929,64 @@ html, body {
   border-radius: 4px;
 }
 .q-stem-body pre code { background: transparent; padding: 0; }
+.q-stem-body sup, .opt-content sup, .expl-box sup, .ai-left-card sup,
+.q-stem-body sub, .opt-content sub, .expl-box sub, .ai-left-card sub {
+  font-size: 0.74em;
+  line-height: 0;
+  position: relative;
+  vertical-align: baseline;
+}
+.q-stem-body sup, .opt-content sup, .expl-box sup, .ai-left-card sup { top: -0.45em; }
+.q-stem-body sub, .opt-content sub, .expl-box sub, .ai-left-card sub { bottom: -0.22em; }
 .q-img {
   display: block;
   max-width: 100%;
-  max-height: 360px;
+  width: auto;
+  height: auto;
   margin: 8px 0;
-  border-radius: 6px;
-  border: 1px solid var(--border);
-  background: var(--card);
-  padding: 4px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  padding: 0;
+  mix-blend-mode: multiply;
+}
+.q-stem-body .q-img, .ai-left-card .q-stem-body .q-img {
+  cursor: zoom-in;
+}
+.img-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  background: rgba(15, 23, 42, 0.72);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  cursor: zoom-out;
+}
+.img-lightbox.hidden { display: none; }
+.img-lightbox-card {
+  max-width: 94vw;
+  max-height: 92vh;
+  overflow: auto;
+  background: #f8fafc;
+  border-radius: 12px;
+  padding: 18px 20px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+  position: relative;
+  cursor: default;
+}
+.img-lightbox-card img {
+  display: block;
+  max-width: none;
+  height: auto;
+  mix-blend-mode: multiply;
+}
+.img-lightbox-hint {
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--muted);
+  text-align: center;
 }
 .diagram {
   text-align: center;
@@ -1062,7 +1111,7 @@ html, body {
   color: #fff;
 }
 .opt-content { flex: 1; min-width: 0; overflow-x: auto; }
-.opt-content .q-img { max-height: 180px; margin: 4px 0 0 0; }
+.opt-content .q-img { margin: 2px 0; }
 .opt-content .tbl { margin: 2px 0; background: var(--card); }
 
 /* Fill-in Input */
