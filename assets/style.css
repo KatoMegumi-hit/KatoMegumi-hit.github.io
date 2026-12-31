@@ -2356,10 +2356,36 @@ body.ai-split-open {
 .ai-h3 {
   font-weight: 700;
   color: var(--navy);
-  margin: 8px 0 4px 0;
+  margin: 10px 0 4px 0;
 }
-.ai-li { padding-left: 2px; margin: 2px 0; }
-.ai-gap { height: 8px; }
+.ai-li { padding-left: 2px; margin: 3px 0; }
+.ai-ol-num { font-weight: 600; color: var(--navy); }
+.ai-gap { height: 7px; }
+.ai-hr {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 10px 0;
+}
+.ai-math-block {
+  margin: 8px 0;
+  padding: 6px 10px;
+  border-radius: 7px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  overflow-x: auto;
+  text-align: center;
+}
+.ai-math-block .katex-display { margin: 2px 0; }
+.ai-msg .katex { font-size: 1.03em; }
+.ai-tbl-wrap {
+  margin: 8px 0;
+  overflow-x: auto;
+}
+.ai-tbl-wrap .tbl {
+  margin: 0;
+  background: var(--card);
+  font-size: 13px;
+}
 .ai-inline-code {
   font-family: var(--font-mono);
   font-size: 0.88em;

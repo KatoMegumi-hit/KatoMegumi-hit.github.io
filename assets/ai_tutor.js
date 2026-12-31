@@ -181,8 +181,38 @@
     return lines.join('\n');
   }
 
+  function renderTexExpr(tex, displayMode) {
+    const clean = String(tex || '').trim();
+    if (!clean) return '';
+    if (window.katex && typeof window.katex.renderToString === 'function') {
+      try {
+        const rendered = window.katex.renderToString(clean, {
+          displayMode: !!displayMode,
+          throwOnError: false,
+          strict: false
+        });
+        return displayMode ? `<div class="ai-math-block">${rendered}</div>` : rendered;
+      } catch (_) {}
+    }
+    // Lightweight fallback if KaTeX unavailable
+    const fallback = escHtml(clean)
+      .replace(/\\(?:varnothing|emptyset)/g, '∅')
+      .replace(/\\\{/g, '{').replace(/\\\}/g, '}')
+      .replace(/\\neq|\\ne\b/g, '≠')
+      .replace(/\\subseteq/g, '⊆').replace(/\\subset/g, '⊂')
+      .replace(/\\notin/g, '∉').replace(/\\in\b/g, '∈')
+      .replace(/\\cup/g, '∪').replace(/\\cap/g, '∩')
+      .replace(/\\times/g, '×').replace(/\\cdot/g, '·')
+      .replace(/\\le\b|\\leq/g, '≤').replace(/\\ge\b|\\geq/g, '≥')
+      .replace(/\\to\b|\\rightarrow/g, '→').replace(/\\Rightarrow/g, '⇒')
+      .replace(/\\Leftrightarrow/g, '⇔')
+      .replace(/\\forall/g, '∀').replace(/\\exists/g, '∃')
+      .replace(/\\neg|\\lnot/g, '¬').replace(/\\land|\\wedge/g, '∧').replace(/\\lor|\\vee/g, '∨');
+    return displayMode ? `<div class="ai-math-block">${fallback}</div>` : `<span class="math">${fallback}</span>`;
+  }
+
   function renderMarkdown(md) {
-    const src = String(md || '');
+    const src = String(md || '').replace(/\r\n/g, '\n');
     const parts = src.split(/(```[\w-]*\n[\s\S]*?```)/g);
     return parts.map(part => {
       const m = part.match(/^```([\w-]*)\n([\s\S]*?)```$/);
@@ -194,13 +224,64 @@
           : escHtml(codeStr);
         return `<pre class="ai-code"><code>${body}</code></pre>`;
       }
-      let html = escHtml(part);
-      html = html.replace(/`([^`\n]+)`/g, '<code class="ai-inline-code">$1</code>');
-      html = html.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
-      html = html.replace(/^###\s+(.+)$/gm, '<div class="ai-h3">$1</div>');
-      html = html.replace(/^##\s+(.+)$/gm, '<div class="ai-h3">$1</div>');
-      html = html.replace(/^[-*]\s+(.+)$/gm, '<div class="ai-li">• $1</div>');
-      html = html.replace(/\n{2,}/g, '<div class="ai-gap"></div>').replace(/\n/g, '<br>');
+
+      // Stash inline code spans and LaTeX math BEFORE escaping HTML & formatting Markdown
+      const stashed = [];
+      const stash = (html) => {
+        const idx = stashed.length;
+        stashed.push(html);
+        return `\uE010${idx}\uE011`;
+      };
+
+      let s = part;
+      // 1. Inline code `...`
+      s = s.replace(/`([^`\n]+)`/g, (_, c) => stash(`<code class="ai-inline-code">${escHtml(c)}</code>`));
+      // 2. Display math \[ ... \] and $$ ... $$
+      s = s.replace(/\\\[([\s\S]+?)\\\]/g, (_, tex) => stash(renderTexExpr(tex, true)));
+      s = s.replace(/\$\$([\s\S]+?)\$\$/g, (_, tex) => stash(renderTexExpr(tex, true)));
+      // 3. Inline math \( ... \)
+      s = s.replace(/\\\(([\s\S]+?)\\\)/g, (_, tex) => stash(renderTexExpr(tex, false)));
+      // 4. Inline math $ ... $ (single-line, non-empty, paired delimiters)
+      s = s.replace(/\$(?!\s)([^$\n]+?)(?<!\s)\$/g, (_, tex) => stash(renderTexExpr(tex, false)));
+
+      // Escape remaining plain text
+      let html = escHtml(s);
+
+      // Markdown tables (consecutive |...| lines with a separator row |---|)
+      html = html.replace(/(?:^|\n)((?:\|[^\n]+\|\n?){2,})/g, (full, block) => {
+        const rows = block.trim().split('\n').map(r => r.trim());
+        if (rows.length < 2 || !/^\|[\s:|-]+\|$/.test(rows[1])) return full;
+        const parseCells = row => row.slice(1, -1).split('|').map(c => c.trim());
+        const headers = parseCells(rows[0]);
+        const bodyRows = rows.slice(2).filter(r => r.startsWith('|') && r.endsWith('|')).map(parseCells);
+        const thead = `<thead><tr>${headers.map(h => `<th>${h}</th>`).join('')}</tr></thead>`;
+        const tbody = `<tbody>${bodyRows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody>`;
+        return '\n' + stash(`<div class="ai-tbl-wrap"><table class="tbl">${thead}${tbody}</table></div>`) + '\n';
+      });
+
+      // Bold & headings & rules & lists
+      html = html.replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>');
+      html = html.replace(/^#{1,4}\s+(.+)$/gm, '<div class="ai-h3">$1</div>');
+      html = html.replace(/^[-*_]{3,}$/gm, '<hr class="ai-hr">');
+      html = html.replace(/^[ \t]*[-*•]\s+(.+)$/gm, '<div class="ai-li">• $1</div>');
+      html = html.replace(/^[ \t]*(\d+)\.\s+(.+)$/gm, '<div class="ai-li"><span class="ai-ol-num">$1.</span> $2</div>');
+
+      // Remove excessive blank lines directly around block tags (math blocks, headings, list items, hr)
+      html = html
+        .replace(/(<\/div>|<hr class="ai-hr">)\n+/g, '$1')
+        .replace(/\n+(<div class="ai-(?:h3|li|math-block|tbl-wrap)">|<hr class="ai-hr">)/g, '$1')
+        .replace(/\n{2,}/g, '<div class="ai-gap"></div>')
+        .replace(/\n/g, '<br>');
+
+      // Restore stashed HTML iteratively (handles KaTeX/code nested inside Markdown tables)
+      let prevHtml;
+      do {
+        prevHtml = html;
+        html = html.replace(/\uE010(\d+)\uE011/g, (_, i) => stashed[Number(i)]);
+      } while (html !== prevHtml);
+      html = html
+        .replace(/(?:<br>|<div class="ai-gap"><\/div>)+(<div class="ai-(?:math-block|tbl-wrap)">)/g, '$1')
+        .replace(/(<\/div>)(?:<br>)+/g, '$1');
       return html;
     }).join('');
   }
