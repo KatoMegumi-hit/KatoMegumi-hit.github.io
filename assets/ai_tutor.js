@@ -181,6 +181,201 @@
     return lines.join('\n');
   }
 
+  const mermaidSvgCache = {};
+  let mermaidLoaderPromise = null;
+  let markedInst = null;
+  let mermaidRenderSeq = 0;
+
+  function hashStr(str) {
+    let h = 2166136261;
+    for (let i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return (h >>> 0).toString(36);
+  }
+
+  function getMarked() {
+    if (markedInst) return markedInst;
+    if (window.marked && typeof window.marked.Marked === 'function') {
+      const inst = new window.marked.Marked({ gfm: true, breaks: true });
+      const baseTable = window.marked.Renderer && window.marked.Renderer.prototype && window.marked.Renderer.prototype.table;
+      inst.use({
+        renderer: {
+          html(tok) {
+            const raw = typeof tok === 'string' ? tok : (tok && tok.raw ? tok.raw : '');
+            if (/^<(?:br\s*\/?|\/?(?:sup|sub))>$/i.test(raw.trim())) return raw;
+            return escHtml(raw);
+          },
+          link(tok) {
+            const href = (tok && tok.href) || '';
+            const txt = (tok && tok.tokens && this.parser) ? this.parser.parseInline(tok.tokens) : escHtml((tok && tok.text) || href);
+            if (/^https?:\/\//i.test(href)) {
+              return `<a class="ai-link" href="${escHtml(href)}" target="_blank" rel="noopener noreferrer">${txt}</a>`;
+            }
+            return txt;
+          },
+          table(tok) {
+            const tblHtml = baseTable ? baseTable.call(this, tok) : '';
+            return `<div class="ai-tbl-wrap">${tblHtml.replace('<table>', '<table class="tbl">')}</div>`;
+          }
+        }
+      });
+      markedInst = inst;
+      return inst;
+    }
+    return null;
+  }
+
+  function sanitizeSvg(rawSvg) {
+    try {
+      const m = String(rawSvg || '').match(/<svg[\s\S]*?<\/svg>/i);
+      if (!m) return null;
+      const doc = new DOMParser().parseFromString(m[0], 'image/svg+xml');
+      if (doc.querySelector('parsererror')) return null;
+      const root = doc.documentElement;
+      if (!root || root.tagName.toLowerCase() !== 'svg') return null;
+      const forbidden = ['script', 'foreignobject', 'iframe', 'object', 'embed', 'link', 'meta'];
+      forbidden.forEach(tag => {
+        doc.querySelectorAll(tag).forEach(el => el.remove());
+      });
+      const all = [root, ...root.querySelectorAll('*')];
+      all.forEach(el => {
+        [...el.attributes].forEach(attr => {
+          const name = attr.name.toLowerCase();
+          const val = String(attr.value || '').trim().toLowerCase();
+          if (name.startsWith('on')) {
+            el.removeAttribute(attr.name);
+          } else if ((name === 'href' || name === 'xlink:href') && (val.startsWith('javascript:') || val.startsWith('data:text/html'))) {
+            el.removeAttribute(attr.name);
+          }
+        });
+      });
+      root.style.maxWidth = '100%';
+      root.style.height = 'auto';
+      return new XMLSerializer().serializeToString(root);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function ensureMermaid() {
+    if (window.mermaid && typeof window.mermaid.render === 'function') {
+      return Promise.resolve(window.mermaid);
+    }
+    if (mermaidLoaderPromise) return mermaidLoaderPromise;
+    mermaidLoaderPromise = new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = 'assets/vendor/mermaid.min.js?v=1';
+      script.onload = () => {
+        if (window.mermaid) {
+          try {
+            window.mermaid.initialize({
+              startOnLoad: false,
+              theme: 'default',
+              securityLevel: 'strict',
+              fontFamily: 'inherit'
+            });
+          } catch (_) {}
+          resolve(window.mermaid);
+        } else {
+          reject(new Error('Mermaid failed to load'));
+        }
+      };
+      script.onerror = () => {
+        mermaidLoaderPromise = null;
+        reject(new Error('Mermaid script load error'));
+      };
+      document.head.appendChild(script);
+    });
+    return mermaidLoaderPromise;
+  }
+
+  async function hydrateMermaidBlocks(container) {
+    if (!container) return;
+    const boxes = [...container.querySelectorAll('.ai-diagram-box[data-mermaid-key]:not([data-mmd-done])')];
+    if (!boxes.length) return;
+    let mmd;
+    try {
+      mmd = await ensureMermaid();
+    } catch (_) {
+      boxes.forEach(box => {
+        box.setAttribute('data-mmd-done', 'err');
+        const hd = box.querySelector('.ai-diagram-head span');
+        if (hd) hd.textContent = 'Mermaid 图示（源码）';
+      });
+      return;
+    }
+    for (const box of boxes) {
+      if (!box.isConnected) continue;
+      const key = box.dataset.mermaidKey;
+      const src = box.dataset.mermaidSrc || '';
+      if (!src) continue;
+      if (mermaidSvgCache[key]) {
+        box.innerHTML = mermaidSvgCache[key];
+        box.setAttribute('data-mmd-done', '1');
+        continue;
+      }
+      const rid = 'ai_mmd_' + (++mermaidRenderSeq);
+      try {
+        const res = await mmd.render(rid, src);
+        const svg = (typeof res === 'string') ? res : (res && res.svg ? res.svg : '');
+        if (svg && box.isConnected) {
+          const renderedHtml = `
+            <div class="ai-diagram-head"><span>Mermaid 图示</span></div>
+            <div class="ai-diagram-svg">${svg}</div>
+            <details class="ai-diagram-src"><summary>查看源码</summary><pre class="ai-code-plain"><code>${escHtml(src)}</code></pre></details>
+          `;
+          mermaidSvgCache[key] = renderedHtml;
+          box.innerHTML = renderedHtml;
+          box.setAttribute('data-mmd-done', '1');
+        }
+      } catch (_) {
+        // Remove any temporary error element Mermaid appended to body
+        const stray = document.getElementById('d' + rid) || document.getElementById(rid);
+        if (stray && stray.parentElement === document.body) stray.remove();
+        if (box.isConnected) {
+          box.setAttribute('data-mmd-done', 'err');
+          const hd = box.querySelector('.ai-diagram-head');
+          if (hd) hd.innerHTML = `<span>Mermaid 图示（源码视图）</span>`;
+        }
+      }
+    }
+  }
+
+  function hydrateRichBlocks(container) {
+    if (!container) return;
+    container.querySelectorAll('.ai-code-copy:not([data-bound])').forEach(btn => {
+      btn.setAttribute('data-bound', '1');
+      btn.onclick = async () => {
+        const card = btn.closest('.ai-code-card, .ai-ascii-box');
+        const codeEl = card && card.querySelector('pre code');
+        const text = codeEl ? codeEl.textContent : '';
+        if (!text) return;
+        let ok = false;
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+            ok = true;
+          }
+        } catch (_) {}
+        if (!ok) {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          try { ok = document.execCommand('copy'); } catch (_) {}
+          ta.remove();
+        }
+        btn.textContent = ok ? '已复制 ✓' : '复制失败';
+        setTimeout(() => { if (btn.isConnected) btn.textContent = '复制'; }, 1600);
+      };
+    });
+    hydrateMermaidBlocks(container);
+  }
+
   function renderTexExpr(tex, displayMode) {
     const clean = String(tex || '').trim();
     if (!clean) return '';
@@ -194,7 +389,6 @@
         return displayMode ? `<div class="ai-math-block">${rendered}</div>` : rendered;
       } catch (_) {}
     }
-    // Lightweight fallback if KaTeX unavailable
     const fallback = escHtml(clean)
       .replace(/\\(?:varnothing|emptyset)/g, '∅')
       .replace(/\\\{/g, '{').replace(/\\\}/g, '}')
@@ -211,79 +405,138 @@
     return displayMode ? `<div class="ai-math-block">${fallback}</div>` : `<span class="math">${fallback}</span>`;
   }
 
-  function renderMarkdown(md) {
-    const src = String(md || '').replace(/\r\n/g, '\n');
-    const parts = src.split(/(```[\w-]*\n[\s\S]*?```)/g);
-    return parts.map(part => {
-      const m = part.match(/^```([\w-]*)\n([\s\S]*?)```$/);
-      if (m) {
-        const lang = (m[1] || '').toLowerCase();
-        const codeStr = m[2].replace(/\n$/, '');
-        const body = (window.CodeEditorEnhance && (!lang || lang === 'c' || lang === 'cpp' || lang === 'c++'))
-          ? window.CodeEditorEnhance.highlightC(codeStr)
-          : escHtml(codeStr);
-        return `<pre class="ai-code"><code>${body}</code></pre>`;
+  function buildCodeBlockHtml(langRaw, codeStr, isPartial) {
+    const lang = String(langRaw || '').trim().toLowerCase();
+    const cleanCode = String(codeStr || '').replace(/\n$/, '');
+
+    // 1. Mermaid diagram block
+    if (lang === 'mermaid') {
+      if (isPartial) {
+        return `<div class="ai-diagram-box ai-diagram-loading"><div class="ai-diagram-head"><span>Mermaid 图示</span><span class="meta-inline">正在绘制…</span></div><pre class="ai-code-plain"><code>${escHtml(cleanCode)}</code></pre></div>`;
       }
+      const key = hashStr(cleanCode);
+      if (mermaidSvgCache[key]) {
+        return `<div class="ai-diagram-box" data-mmd-done="1">${mermaidSvgCache[key]}</div>`;
+      }
+      return `<div class="ai-diagram-box" data-mermaid-key="${key}" data-mermaid-src="${escHtml(cleanCode)}"><div class="ai-diagram-head"><span>图示渲染中…</span></div><pre class="ai-code-plain"><code>${escHtml(cleanCode)}</code></pre></div>`;
+    }
 
-      // Stash inline code spans and LaTeX math BEFORE escaping HTML & formatting Markdown
-      const stashed = [];
-      const stash = (html) => {
-        const idx = stashed.length;
-        stashed.push(html);
-        return `\uE010${idx}\uE011`;
-      };
+    // 2. SVG diagram block
+    if ((lang === 'svg' || lang === 'xml') && /<svg[\s\S]*?<\/svg>/i.test(cleanCode)) {
+      const safeSvg = sanitizeSvg(cleanCode);
+      if (safeSvg) {
+        return `<div class="ai-diagram-box ai-svg-box"><div class="ai-diagram-head"><span>示意图</span></div><div class="ai-diagram-svg">${safeSvg}</div></div>`;
+      }
+    }
 
-      let s = part;
-      // 1. Inline code `...`
-      s = s.replace(/`([^`\n]+)`/g, (_, c) => stash(`<code class="ai-inline-code">${escHtml(c)}</code>`));
-      // 2. Display math \[ ... \] and $$ ... $$
-      s = s.replace(/\\\[([\s\S]+?)\\\]/g, (_, tex) => stash(renderTexExpr(tex, true)));
-      s = s.replace(/\$\$([\s\S]+?)\$\$/g, (_, tex) => stash(renderTexExpr(tex, true)));
-      // 3. Inline math \( ... \)
-      s = s.replace(/\\\(([\s\S]+?)\\\)/g, (_, tex) => stash(renderTexExpr(tex, false)));
-      // 4. Inline math $ ... $ (single-line, non-empty, paired delimiters)
-      s = s.replace(/\$(?!\s)([^$\n]+?)(?<!\s)\$/g, (_, tex) => stash(renderTexExpr(tex, false)));
+    // 3. C / C++ highlighted code block vs ASCII / SQL / generic code block
+    const isC = lang === 'c' || lang === 'cpp' || lang === 'c++' || lang === 'h';
+    const isAsciiArt = !lang && /[┌┐└┘├┤┬┴┼─│═║╔╗╚╝╠╣╦╩╬▼▲▶◀→←↑↓]/.test(cleanCode);
+    if (isAsciiArt) {
+      return `<div class="ai-diagram-box ai-ascii-box"><div class="ai-diagram-head"><span>示意图</span><button type="button" class="btn btn-ghost btn-xs ai-code-copy">复制</button></div><pre class="ai-code-plain"><code>${escHtml(cleanCode)}</code></pre></div>`;
+    }
 
-      // Escape remaining plain text
-      let html = escHtml(s);
+    const body = (isC && window.CodeEditorEnhance)
+      ? window.CodeEditorEnhance.highlightC(cleanCode)
+      : escHtml(cleanCode);
+    const label = lang ? lang.toUpperCase() : 'TEXT';
+    return `<div class="ai-code-card"><div class="ai-code-head"><span>${escHtml(label)}</span><button type="button" class="ai-code-copy">复制</button></div><pre class="ai-code"><code>${body}</code></pre></div>`;
+  }
 
-      // Markdown tables (consecutive |...| lines with a separator row |---|)
-      html = html.replace(/(?:^|\n)((?:\|[^\n]+\|\n?){2,})/g, (full, block) => {
-        const rows = block.trim().split('\n').map(r => r.trim());
-        if (rows.length < 2 || !/^\|[\s:|-]+\|$/.test(rows[1])) return full;
-        const parseCells = row => row.slice(1, -1).split('|').map(c => c.trim());
-        const headers = parseCells(rows[0]);
-        const bodyRows = rows.slice(2).filter(r => r.startsWith('|') && r.endsWith('|')).map(parseCells);
-        const thead = `<thead><tr>${headers.map(h => `<th>${h}</th>`).join('')}</tr></thead>`;
-        const tbody = `<tbody>${bodyRows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody>`;
-        return '\n' + stash(`<div class="ai-tbl-wrap"><table class="tbl">${thead}${tbody}</table></div>`) + '\n';
+  function renderMarkdown(md, isStreaming) {
+    let src = String(md || '').replace(/\r\n/g, '\n');
+
+    // Auto-close an unclosed trailing code fence while streaming so code/mermaid doesn't explode
+    const fenceLines = src.match(/^[ \t]{0,3}```/gm);
+    let hasPartialFence = false;
+    if (fenceLines && fenceLines.length % 2 === 1) {
+      hasPartialFence = true;
+      src += '\n```';
+    }
+
+    const stashed = [];
+    const stash = (html) => {
+      const idx = stashed.length;
+      stashed.push(html);
+      return `@@AISTASH${idx}@@`;
+    };
+
+    // 1. Stash fenced code blocks (```lang ... ```) first so math/markdown never touch code
+    const fenceRe = /^([ \t]{0,3})```([^\n]*)\n([\s\S]*?)^\1```[ \t]*$/gm;
+    const matches = [...src.matchAll(fenceRe)];
+    if (matches.length) {
+      let out = '';
+      let last = 0;
+      matches.forEach((m, idx) => {
+        out += src.slice(last, m.index);
+        const isLastPartial = hasPartialFence && isStreaming && idx === matches.length - 1;
+        out += '\n' + stash(buildCodeBlockHtml(m[2], m[3], isLastPartial)) + '\n';
+        last = m.index + m[0].length;
       });
+      out += src.slice(last);
+      src = out;
+    }
 
-      // Bold & headings & rules & lists
-      html = html.replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>');
-      html = html.replace(/^#{1,4}\s+(.+)$/gm, '<div class="ai-h3">$1</div>');
-      html = html.replace(/^[-*_]{3,}$/gm, '<hr class="ai-hr">');
-      html = html.replace(/^[ \t]*[-*•]\s+(.+)$/gm, '<div class="ai-li">• $1</div>');
-      html = html.replace(/^[ \t]*(\d+)\.\s+(.+)$/gm, '<div class="ai-li"><span class="ai-ol-num">$1.</span> $2</div>');
+    // 2. Stash standalone inline <svg>...</svg> diagrams (sanitized)
+    src = src.replace(/<svg\b[\s\S]*?<\/svg>/gi, (rawSvg) => {
+      const safeSvg = sanitizeSvg(rawSvg);
+      return safeSvg ? '\n' + stash(`<div class="ai-diagram-box ai-svg-box"><div class="ai-diagram-svg">${safeSvg}</div></div>`) + '\n' : rawSvg;
+    });
 
-      // Remove excessive blank lines directly around block tags (math blocks, headings, list items, hr)
-      html = html
-        .replace(/(<\/div>|<hr class="ai-hr">)\n+/g, '$1')
-        .replace(/\n+(<div class="ai-(?:h3|li|math-block|tbl-wrap)">|<hr class="ai-hr">)/g, '$1')
-        .replace(/\n{2,}/g, '<div class="ai-gap"></div>')
-        .replace(/\n/g, '<br>');
+    // 3. Stash inline code spans (`...` and ``...``)
+    src = src.replace(/``([^`\n]+(?:`[^`\n]+)*)``/g, (_, c) => stash(`<code class="ai-inline-code">${escHtml(c.trim())}</code>`));
+    src = src.replace(/`([^`\n]+)`/g, (_, c) => stash(`<code class="ai-inline-code">${escHtml(c)}</code>`));
 
-      // Restore stashed HTML iteratively (handles KaTeX/code nested inside Markdown tables)
-      let prevHtml;
-      do {
-        prevHtml = html;
-        html = html.replace(/\uE010(\d+)\uE011/g, (_, i) => stashed[Number(i)]);
-      } while (html !== prevHtml);
-      html = html
-        .replace(/(?:<br>|<div class="ai-gap"><\/div>)+(<div class="ai-(?:math-block|tbl-wrap)">)/g, '$1')
-        .replace(/(<\/div>)(?:<br>)+/g, '$1');
-      return html;
-    }).join('');
+    // 4. Stash ALL LaTeX math BEFORE Markdown parsing (prevents _ italic corruption & \\ stripping!)
+    src = src.replace(/\\\$/g, '@@AIDOLLAR@@');
+    // 4a. Display math: \[ ... \] and $$ ... $$
+    src = src.replace(/\\\[([\s\S]+?)\\\]/g, (_, tex) => '\n' + stash(renderTexExpr(tex, true)) + '\n');
+    src = src.replace(/\$\$([\s\S]+?)\$\$/g, (_, tex) => '\n' + stash(renderTexExpr(tex, true)) + '\n');
+    // 4b. Bare LaTeX environments (\begin{cases}...\end{cases}, \begin{aligned}...\end{aligned}, etc.)
+    src = src.replace(/\\begin\{(aligned|align\*?|cases|matrix|pmatrix|bmatrix|vmatrix|Bmatrix|Vmatrix|array|equation\*?|gather\*?)\}[\s\S]+?\\end\{\1\}/g, (full) => '\n' + stash(renderTexExpr(full, true)) + '\n');
+    // 4c. Inline math: \( ... \) and $ ... $
+    src = src.replace(/\\\(([\s\S]+?)\\\)/g, (_, tex) => stash(renderTexExpr(tex, false)));
+    src = src.replace(/\$(?!\s)([^$\n]+?)(?<!\s)\$/g, (_, tex) => stash(renderTexExpr(tex, false)));
+    src = src.replace(/@@AIDOLLAR@@/g, '$');
+
+    // 5. Parse full GFM Markdown (tables, alignment, <br> in tables, nested lists, blockquotes, bold/italic/strike, links)
+    let html = '';
+    const mk = getMarked();
+    if (mk) {
+      html = mk.parse(src);
+    } else {
+      html = escHtml(src).replace(/\n/g, '<br>');
+    }
+
+    // 6. Restore stashed HTML iteratively (handles KaTeX/code nested inside tables/lists/bold)
+    let prevHtml;
+    do {
+      prevHtml = html;
+      html = html.replace(/@@AISTASH(\d+)@@/g, (_, i) => stashed[Number(i)]);
+    } while (html !== prevHtml);
+
+    // Unwrap <p> directly wrapping block containers (display math / diagrams / code cards / tables)
+    html = html.replace(/<p>\s*(<div class="ai-(?:math-block|diagram-box|code-card|tbl-wrap)"[\s\S]*?<\/div>)\s*<\/p>/g, '$1');
+    return html;
+  }
+
+  function renderThinkContent(reasoning, isStreaming) {
+    if (!reasoning) return '';
+    if (isStreaming) return escHtml(reasoning);
+    let s = String(reasoning).replace(/\r\n/g, '\n');
+    const stashed = [];
+    const stash = (html) => {
+      const idx = stashed.length;
+      stashed.push(html);
+      return `@@THSTASH${idx}@@`;
+    };
+    s = s.replace(/\\\[([\s\S]+?)\\\]/g, (_, tex) => stash(renderTexExpr(tex, false)));
+    s = s.replace(/\$\$([\s\S]+?)\$\$/g, (_, tex) => stash(renderTexExpr(tex, false)));
+    s = s.replace(/\\\(([\s\S]+?)\\\)/g, (_, tex) => stash(renderTexExpr(tex, false)));
+    s = s.replace(/\$(?!\s)([^$\n]+?)(?<!\s)\$/g, (_, tex) => stash(renderTexExpr(tex, false)));
+    let out = escHtml(s).replace(/\n/g, '<br>');
+    out = out.replace(/@@THSTASH(\d+)@@/g, (_, i) => stashed[Number(i)]);
+    return out;
   }
 
   function ensureShell() {
@@ -468,7 +721,8 @@
       thinkBox.textContent = msg.reasoning;
     }
     if (contentBox) {
-      contentBox.innerHTML = msg.content ? renderMarkdown(msg.content) : '<span class="ai-typing">大肥鱼正在思考…</span>';
+      contentBox.innerHTML = msg.content ? renderMarkdown(msg.content, true) : '<span class="ai-typing">大肥鱼正在思考…</span>';
+      hydrateRichBlocks(contentBox);
     }
     body.scrollTop = body.scrollHeight;
   }
@@ -649,9 +903,9 @@
             <div class="ai-msg ai-msg-ai ${m.streaming ? 'ai-msg-streaming' : ''} ${m.error ? 'ai-msg-err' : ''}">
               <details class="ai-think ${hasThink ? '' : 'hidden'}" ${thinkOpen}>
                 <summary>思考过程</summary>
-                <div class="ai-think-body">${escHtml(m.reasoning || '')}</div>
+                <div class="ai-think-body">${renderThinkContent(m.reasoning || '', m.streaming)}</div>
               </details>
-              <div class="ai-msg-content">${m.content ? renderMarkdown(m.content) : '<span class="ai-typing">大肥鱼正在思考…</span>'}</div>
+              <div class="ai-msg-content ai-md">${m.content ? renderMarkdown(m.content, m.streaming) : '<span class="ai-typing">大肥鱼正在思考…</span>'}</div>
             </div>
           `;
         }).join('')
@@ -716,7 +970,10 @@
     const leftEl = document.getElementById('aiSplitLeft');
     if (leftEl && leftScrollTop) leftEl.scrollTop = leftScrollTop;
     const body = document.getElementById('aiDrawerBody');
-    if (body && scrollToBottom) body.scrollTop = body.scrollHeight;
+    if (body) {
+      hydrateRichBlocks(body);
+      if (scrollToBottom) body.scrollTop = body.scrollHeight;
+    }
 
     document.getElementById('aiCloseBtn').onclick = () => close();
     const clearBtn = document.getElementById('aiClearBtn');
