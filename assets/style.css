@@ -1010,6 +1010,65 @@ html, body {
   text-align: center;
 }
 .tbl th { background: var(--surface-sub); font-weight: 700; }
+.tbl-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 18px;
+  align-items: flex-start;
+  margin: 10px 0;
+}
+.tbl-item {
+  max-width: 100%;
+  overflow-x: auto;
+}
+.tbl-item .tbl {
+  margin: 4px 0 0 0;
+  font-size: 13px;
+}
+.tbl-item .tbl th, .tbl-item .tbl td {
+  padding: 4px 8px;
+}
+.tbl-cap {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--navy);
+  margin-bottom: 2px;
+}
+.u {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.q-fig {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 8px 0;
+  mix-blend-mode: multiply;
+}
+.opt-content .q-fig {
+  margin: 2px 0;
+  max-width: 100%;
+  height: auto;
+  width: auto;
+}
+.opt-content pre.code-block {
+  margin: 2px 0;
+  padding: 7px 10px;
+  font-size: 12.8px;
+  line-height: 1.48;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.opt-content code {
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+  background: rgba(37, 99, 235, 0.06);
+  padding: 1px 5px;
+  border-radius: 4px;
+}
 .io-box {
   background: var(--surface-sub);
   border: 1px solid var(--border);
