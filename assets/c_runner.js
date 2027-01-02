@@ -2,6 +2,10 @@
 window.CRunner = (function () {
   const GODBOLT_URL = 'https://godbolt.org/api/compiler/cg142/compile';
 
+  function stripAnsi(s) {
+    return String(s || '').replace(/\x1b\[[0-9;]*[a-zA-Z]/g, '');
+  }
+
   function normalizeOutput(s) {
     return String(s || '')
       .replace(/\r\n/g, '\n')
@@ -9,6 +13,36 @@ window.CRunner = (function () {
       .map(line => line.replace(/[ \t]+$/g, ''))
       .join('\n')
       .replace(/\n+$/g, '');
+  }
+
+  function buildCompileHint(errText) {
+    const tips = [];
+    if (/stray '\\3(?:4[0-7]|5[0-7])'|extended character|U\+(?:FF|20|22|30)|invalid suffix "[^"]*[^\x00-\x7f]|error:[^\n]*[；，（）“”‘’：！？−—]/i.test(errText)) {
+      tips.push('检测到中文/全角符号（如 ；，（）“” 或全角减号 −），请全部替换为英文半角符号。');
+    }
+    if (/implicit declaration of function/i.test(errText)) {
+      tips.push('存在未声明函数或漏写头文件（如 sqrt/fabs 在 <math.h>，malloc/free/abs 在 <stdlib.h>）。');
+    }
+    if (/expected [';')}]/.test(errText)) {
+      tips.push('请检查报错行或其上一行末尾是否漏写分号 ; 或括号未成对闭合。');
+    }
+    if (/undefined reference to/i.test(errText)) {
+      tips.push('链接阶段找不到函数定义，请检查函数名拼写与大小写（注意 C 语言区分大小写）。');
+    }
+    return tips.length ? '\n\n【常见排错提示】\n• ' + tips.join('\n• ') : '';
+  }
+
+  function buildRuntimeHint(code, stderrText) {
+    if (code === 139 || /SIGSEGV/i.test(stderrText)) {
+      return '\n【运行提示】发生段错误（SIGSEGV）：常见原因为 scanf 漏写取地址符 &、数组下标越界或解引用空指针。';
+    }
+    if (code === 136 || /SIGFPE/i.test(stderrText)) {
+      return '\n【运行提示】发生算术异常（SIGFPE）：请检查是否出现了除以 0 或对 0 取余。';
+    }
+    if (code === 134 || /SIGABRT/i.test(stderrText)) {
+      return '\n【运行提示】程序异常中止（SIGABRT）：常见原因为非法释放内存或越界破坏堆内存。';
+    }
+    return '';
   }
 
   async function runOnlineGCC(code, stdin) {
@@ -26,7 +60,9 @@ window.CRunner = (function () {
           source: code,
           lang: 'c',
           options: {
-            userArguments: '-O2 -lm',
+            // -std=gnu99 -fpermissive matches Code::Blocks / Dev-C++ / HIT textbook C compatibility
+            // (allows textbook habits such as math.h + abs(), gets(), implicit int main, C99 for-init, M_PI)
+            userArguments: '-O2 -std=gnu99 -fpermissive -fdiagnostics-color=never -lm',
             executeParameters: { args: [], stdin: stdin || '' },
             compilerOptions: { executorRequest: true },
             filters: { execute: true }
@@ -39,17 +75,18 @@ window.CRunner = (function () {
       }
       const data = await resp.json();
       const elapsed = Math.round(performance.now() - t0);
-      const buildStderr = (data.buildResult && data.buildResult.stderr || []).map(x => x.text).join('\n');
-      const runStdout = (data.stdout || []).map(x => x.text).join('\n');
-      const runStderr = (data.stderr || []).map(x => x.text).join('\n');
+      const buildStderr = stripAnsi((data.buildResult && data.buildResult.stderr || []).map(x => x.text).join('\n'));
+      const runStdout = stripAnsi((data.stdout || []).map(x => x.text).join('\n'));
+      const runStderr = stripAnsi((data.stderr || []).map(x => x.text).join('\n'));
 
       if (data.buildResult && data.buildResult.code !== 0) {
+        const msg = (buildStderr || '编译失败') + buildCompileHint(buildStderr);
         return {
           ok: false,
           engine: 'GCC 14.2（在线）',
-          compileError: buildStderr || '编译失败',
+          compileError: msg,
           stdout: '',
-          stderr: buildStderr,
+          stderr: msg,
           elapsed
         };
       }
@@ -63,12 +100,16 @@ window.CRunner = (function () {
           elapsed
         };
       }
+      const isCrash = data.code < 0 || data.code >= 128 || /signal|segfault|abort|floating point|killed/i.test(runStderr);
+      const isVoidMain = /\bvoid\s+main\s*\(/.test(code);
+      const runOk = data.code === 0 || (!isCrash && isVoidMain);
+      const finalStderr = runOk ? runStderr : (runStderr + buildRuntimeHint(data.code, runStderr));
       return {
-        ok: data.code === 0,
+        ok: runOk,
         engine: 'GCC 14.2（在线）',
         compileError: '',
         stdout: runStdout,
-        stderr: runStderr,
+        stderr: finalStderr,
         elapsed
       };
     } finally {
@@ -149,9 +190,14 @@ window.CRunner = (function () {
   async function runTestCases(code, testCases, preferredMode) {
     const results = [];
     let passed = 0;
+    let effectiveMode = preferredMode;
     for (let i = 0; i < testCases.length; i++) {
       const tc = testCases[i];
-      const r = await runCode(code, tc.input || '', preferredMode);
+      const r = await runCode(code, tc.input || '', effectiveMode);
+      // If auto mode fell back to offline on case 1 due to network failure, keep offline for remaining cases
+      if (effectiveMode === 'auto' && r.fallbackNote) {
+        effectiveMode = 'offline';
+      }
       const actualNorm = normalizeOutput(r.stdout);
       const expectedNorm = normalizeOutput(tc.expectedOutput);
       const isPass = r.ok && !r.compileError && actualNorm === expectedNorm;

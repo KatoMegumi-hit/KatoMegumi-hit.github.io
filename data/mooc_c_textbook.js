@@ -50,7 +50,7 @@ window.MOOC_BANKS.c_textbook = {
           "sourceLabelOverride": "C语言教材 · 习题 3.2",
           "stem": "<p><strong>【习题 3.2】</strong>参考例 3.1 程序，从键盘任意输入一个 3 位整数，编程计算并输出它的逆序数（忽略整数前的正负号）。</p><p><strong>示例：</strong>输入 <code>-123</code>，忽略负号后分离出百位 1、十位 2、个位 3，计算 <code>3*100 + 2*10 + 1 = 321</code>，输出 <code>321</code>。</p>",
           "starterCode": "",
-          "referenceCode": "#include <stdio.h>\n#include <stdlib.h>\n\nint main(void) {\n    int n, b0, b1, b2, rev;\n    if (scanf(\"%d\", &n) != 1) return 0;\n    n = abs(n);\n    b2 = n / 100;\n    b1 = (n / 10) % 10;\n    b0 = n % 10;\n    rev = b0 * 100 + b1 * 10 + b2;\n    printf(\"%d\\n\", rev);\n    return 0;\n}\n",
+          "referenceCode": "#include <stdio.h>\n\nint main(void) {\n    int n, b0, b1, b2, rev;\n    if (scanf(\"%d\", &n) != 1) return 0;\n    if (n < 0) n = -n;\n    b2 = n / 100;\n    b1 = (n / 10) % 10;\n    b0 = n % 10;\n    rev = b0 * 100 + b1 * 10 + b2;\n    printf(\"%d\\n\", rev);\n    return 0;\n}",
           "testCases": [
             {
               "input": "-123\n",
@@ -69,12 +69,12 @@ window.MOOC_BANKS.c_textbook = {
             }
           ],
           "explanation": {
-            "st": "先用 <code>abs(n)</code>（或 <code>if (n &lt; 0) n = -n;</code>）去掉负号；再用整除 <code>/</code> 和求余 <code>%</code> 拆分百位 <code>n/100</code>、十位 <code>(n/10)%10</code>、个位 <code>n%10</code>，最后按 <code>b0*100 + b1*10 + b2</code> 拼出逆序数即可。",
+            "st": "直接用 <code>if (n &lt; 0) n = -n;</code> 去掉负号（仅需 <code>&lt;stdio.h&gt;</code>，避免因 <code>abs()</code> 头文件差异踩坑）；再用整除 <code>/</code> 和求余 <code>%</code> 拆分百位 <code>n/100</code>、十位 <code>(n/10)%10</code>、个位 <code>n%10</code>，最后按 <code>b0*100 + b1*10 + b2</code> 拼出逆序数即可。",
             "sc": "",
             "kp": [
               "整除与求余",
               "数位拆分",
-              "abs函数"
+              "负数取绝对值"
             ]
           }
         },
@@ -2295,7 +2295,7 @@ window.MOOC_BANKS.c_textbook = {
           "sourceLabelOverride": "C语言教材 · 习题 10.6",
           "stem": "<p><strong>【习题 10.6】</strong>输入一个不含空格的字符串，编程实现在字符串每两个相邻字符之间插入一个空格（首尾不加多余空格）并输出。</p>",
           "starterCode": "",
-          "referenceCode": "#include <stdio.h>\n#include <string.h>\n\nvoid InsertSpace(char s[]) {\n    int len = (int)strlen(s);\n    int i;\n    if (len <= 1) return;\n    s[2 * len - 1] = '\\0';\n    for (i = len - 1; i >= 0; i--) {\n        s[2 * i] = s[i];\n        if (i > 0) s[2 * i - 1] = ' ';\n    }\n}\n\nint main(void) {\n    char s[200];\n    if (scanf(\"%s\", s) != 1) return 0;\n    InsertSpace(s);\n    printf(\"%s\\n\", s);\n    return 0;\n}\n",
+          "referenceCode": "#include <stdio.h>\n\nvoid InsertSpace(char s[]) {\n    int len = 0, i;\n    while (s[len] != '\\0') len++;\n    if (len <= 1) return;\n    s[2 * len - 1] = '\\0';\n    for (i = len - 1; i >= 0; i--) {\n        s[2 * i] = s[i];\n        if (i > 0) s[2 * i - 1] = ' ';\n    }\n}\n\nint main(void) {\n    char s[200];\n    if (scanf(\"%s\", s) != 1) return 0;\n    InsertSpace(s);\n    printf(\"%s\\n\", s);\n    return 0;\n}",
           "testCases": [
             {
               "input": "abcd\n",
@@ -2329,7 +2329,7 @@ window.MOOC_BANKS.c_textbook = {
           "sourceLabelOverride": "C语言教材 · 习题 10.7",
           "stem": "<p><strong>【习题 10.7】</strong>输入一个字符串，用函数编程实现将该字符串<strong>原地逆序存放</strong>后输出。</p>",
           "starterCode": "",
-          "referenceCode": "#include <stdio.h>\n#include <string.h>\n\nvoid ReverseStr(char *s) {\n    int i = 0, j = (int)strlen(s) - 1;\n    while (i < j) {\n        char t = s[i];\n        s[i] = s[j];\n        s[j] = t;\n        i++;\n        j--;\n    }\n}\n\nint main(void) {\n    char s[200];\n    if (scanf(\"%s\", s) != 1) return 0;\n    ReverseStr(s);\n    printf(\"%s\\n\", s);\n    return 0;\n}\n",
+          "referenceCode": "#include <stdio.h>\n\nvoid ReverseStr(char *s) {\n    int len = 0, i, j;\n    while (s[len] != '\\0') len++;\n    i = 0;\n    j = len - 1;\n    while (i < j) {\n        char t = s[i];\n        s[i] = s[j];\n        s[j] = t;\n        i++;\n        j--;\n    }\n}\n\nint main(void) {\n    char s[200];\n    if (scanf(\"%s\", s) != 1) return 0;\n    ReverseStr(s);\n    printf(\"%s\\n\", s);\n    return 0;\n}",
           "testCases": [
             {
               "input": "abcdef\n",
@@ -2348,11 +2348,11 @@ window.MOOC_BANKS.c_textbook = {
             }
           ],
           "explanation": {
-            "st": "首尾双指针 <code>i = 0, j = strlen(s) - 1</code> 相向靠拢并交换 <code>s[i]</code> 与 <code>s[j]</code>，直到 <code>i &gt;= j</code> 为止，原地 <code>O(1)</code> 额外空间完成逆序。",
+            "st": "先用循环 <code>while (s[len] != '\\0') len++;</code> 求出字符串长度，再用首尾双指针 <code>i = 0, j = len - 1</code> 相向靠拢并交换 <code>s[i]</code> 与 <code>s[j]</code>，直到 <code>i &gt;= j</code> 为止，原地 <code>O(1)</code> 额外空间完成逆序。",
             "sc": "",
             "kp": [
               "双指针原地逆序",
-              "strlen长度"
+              "手写求串长"
             ]
           }
         },
@@ -2397,7 +2397,7 @@ window.MOOC_BANKS.c_textbook = {
           "sourceLabelOverride": "C语言教材 · 习题 10.9",
           "stem": "<p><strong>【习题 10.9】</strong>参考例 10.4，输入 5 个国家英文名称（每个不含空格），编程找出并输出按字典序排在最前面的国名。</p>",
           "starterCode": "",
-          "referenceCode": "#include <stdio.h>\n#include <string.h>\n\nint main(void) {\n    char s[50], best[50];\n    int i;\n    if (scanf(\"%s\", best) != 1) return 0;\n    for (i = 1; i < 5; i++) {\n        scanf(\"%s\", s);\n        if (strcmp(s, best) < 0) {\n            strcpy(best, s);\n        }\n    }\n    printf(\"%s\\n\", best);\n    return 0;\n}\n",
+          "referenceCode": "#include <stdio.h>\n\nint MyStrcmp(const char a[], const char b[]) {\n    int i = 0;\n    while (a[i] != '\\0' && a[i] == b[i]) i++;\n    return (unsigned char)a[i] - (unsigned char)b[i];\n}\n\nvoid MyStrcpy(char dst[], const char src[]) {\n    int i = 0;\n    while (src[i] != '\\0') {\n        dst[i] = src[i];\n        i++;\n    }\n    dst[i] = '\\0';\n}\n\nint main(void) {\n    char s[50], best[50];\n    int i;\n    if (scanf(\"%49s\", best) != 1) return 0;\n    for (i = 1; i < 5; i++) {\n        scanf(\"%49s\", s);\n        if (MyStrcmp(s, best) < 0) {\n            MyStrcpy(best, s);\n        }\n    }\n    printf(\"%s\\n\", best);\n    return 0;\n}",
           "testCases": [
             {
               "input": "China Japan America France Britain\n",
@@ -2416,11 +2416,11 @@ window.MOOC_BANKS.c_textbook = {
             }
           ],
           "explanation": {
-            "st": "字符串比较必须用 <code>strcmp(s, best) &lt; 0</code>（不能用 <code>&lt;</code>），字符串赋值必须用 <code>strcpy(best, s)</code>（不能用 <code>=</code>）。打擂台一次遍历即可得出字典序最小国名。",
+            "st": "字符串不能直接用 <code>&lt;</code> 比较或用 <code>=</code> 赋值；手写普通逐字符比较函数 <code>MyStrcmp</code> 与复制函数 <code>MyStrcpy</code>（仅需 <code>&lt;stdio.h&gt;</code>），打擂台遍历一次即可找出字典序最前的国名。",
             "sc": "",
             "kp": [
-              "strcmp比较",
-              "strcpy复制",
+              "手写字符串比较",
+              "手写字符串复制",
               "字符串打擂台"
             ]
           }
@@ -2432,7 +2432,7 @@ window.MOOC_BANKS.c_textbook = {
           "sourceLabelOverride": "C语言教材 · 习题 10.10",
           "stem": "<p><strong>【习题 10.10（选做）】</strong>输入一个英文星期名（首字母大写，如 <code>Sunday</code>、<code>Monday</code> … <code>Saturday</code>），查找星期表并输出对应数字（<code>Sunday</code> 对应 <code>0</code>，…，<code>Saturday</code> 对应 <code>6</code>）；若未找到，输出 <code>Not found</code>。</p>",
           "starterCode": "",
-          "referenceCode": "#include <stdio.h>\n#include <string.h>\n\nint main(void) {\n    const char *week[7] = {\n        \"Sunday\", \"Monday\", \"Tuesday\", \"Wednesday\",\n        \"Thursday\", \"Friday\", \"Saturday\"\n    };\n    char input[32];\n    int i;\n    if (scanf(\"%s\", input) != 1) return 0;\n    for (i = 0; i < 7; i++) {\n        if (strcmp(input, week[i]) == 0) {\n            printf(\"%d\\n\", i);\n            return 0;\n        }\n    }\n    printf(\"Not found\\n\");\n    return 0;\n}\n",
+          "referenceCode": "#include <stdio.h>\n\nint StrEqual(const char *a, const char *b) {\n    int i = 0;\n    while (a[i] != '\\0' && b[i] != '\\0') {\n        if (a[i] != b[i]) return 0;\n        i++;\n    }\n    return a[i] == '\\0' && b[i] == '\\0';\n}\n\nint main(void) {\n    const char *week[7] = {\n        \"Sunday\", \"Monday\", \"Tuesday\", \"Wednesday\",\n        \"Thursday\", \"Friday\", \"Saturday\"\n    };\n    char input[32];\n    int i;\n    if (scanf(\"%31s\", input) != 1) return 0;\n    for (i = 0; i < 7; i++) {\n        if (StrEqual(input, week[i])) {\n            printf(\"%d\\n\", i);\n            return 0;\n        }\n    }\n    printf(\"Not found\\n\");\n    return 0;\n}",
           "testCases": [
             {
               "input": "Sunday\n",
@@ -2451,11 +2451,11 @@ window.MOOC_BANKS.c_textbook = {
             }
           ],
           "explanation": {
-            "st": "用字符串数组（或指针数组）建立下标 <code>0..6</code> 与星期英文名的映射，线性查找并用 <code>strcmp(input, week[i]) == 0</code> 判等。",
+            "st": "用字符串指针数组建立下标 <code>0..6</code> 与星期英文名的映射，线性查找并逐字符比对（<code>StrEqual</code> 函数，仅需 <code>&lt;stdio.h&gt;</code>），匹配则输出对应下标，否则输出 <code>Not found</code>。",
             "sc": "",
             "kp": [
               "字符串表查找",
-              "strcmp判等"
+              "手写字符串判等"
             ]
           }
         }
@@ -2809,7 +2809,7 @@ window.MOOC_BANKS.c_textbook = {
           "sourceLabelOverride": "C语言教材 · 习题 12.4",
           "stem": "<p><strong>【习题 12.4 · 结构体数组计票】</strong>有 3 位候选人 <code>zhang</code>、<code>li</code>、<code>wang</code>（输入名字<strong>不区分大小写</strong>），10 位选民依次投票（每行一个名字），输错姓名计为废票。用结构体数组 <code>candidate</code> 统计并依次输出三人的票数及废票数（格式：<code>zhang:票数</code>、<code>li:票数</code>、<code>wang:票数</code>、<code>invalid:废票数</code>，各占一行）。</p>",
           "starterCode": "",
-          "referenceCode": "#include <stdio.h>\n#include <string.h>\n#include <ctype.h>\n\ntypedef struct {\n    char name[20];\n    int count;\n} CANDIDATE;\n\nvoid ToLowerStr(char *s) {\n    int i;\n    for (i = 0; s[i] != '\\0'; i++) {\n        s[i] = (char)tolower((unsigned char)s[i]);\n    }\n}\n\nint main(void) {\n    CANDIDATE cand[3] = {{\"zhang\", 0}, {\"li\", 0}, {\"wang\", 0}};\n    char vote[40];\n    int i, j, invalid = 0;\n    for (i = 0; i < 10; i++) {\n        if (scanf(\"%39s\", vote) != 1) break;\n        ToLowerStr(vote);\n        int matched = 0;\n        for (j = 0; j < 3; j++) {\n            if (strcmp(vote, cand[j].name) == 0) {\n                cand[j].count++;\n                matched = 1;\n                break;\n            }\n        }\n        if (!matched) invalid++;\n    }\n    for (j = 0; j < 3; j++) {\n        printf(\"%s:%d\\n\", cand[j].name, cand[j].count);\n    }\n    printf(\"invalid:%d\\n\", invalid);\n    return 0;\n}\n",
+          "referenceCode": "#include <stdio.h>\n\ntypedef struct {\n    char name[20];\n    int count;\n} CANDIDATE;\n\nvoid ToLowerStr(char *s) {\n    int i;\n    for (i = 0; s[i] != '\\0'; i++) {\n        if (s[i] >= 'A' && s[i] <= 'Z') {\n            s[i] = s[i] - 'A' + 'a';\n        }\n    }\n}\n\nint StrEqual(const char *a, const char *b) {\n    int i = 0;\n    while (a[i] != '\\0' && b[i] != '\\0') {\n        if (a[i] != b[i]) return 0;\n        i++;\n    }\n    return a[i] == '\\0' && b[i] == '\\0';\n}\n\nint main(void) {\n    CANDIDATE cand[3] = {{\"zhang\", 0}, {\"li\", 0}, {\"wang\", 0}};\n    char vote[40];\n    int i, j, invalid = 0;\n    for (i = 0; i < 10; i++) {\n        if (scanf(\"%39s\", vote) != 1) break;\n        ToLowerStr(vote);\n        int matched = 0;\n        for (j = 0; j < 3; j++) {\n            if (StrEqual(vote, cand[j].name)) {\n                cand[j].count++;\n                matched = 1;\n                break;\n            }\n        }\n        if (!matched) invalid++;\n    }\n    for (j = 0; j < 3; j++) {\n        printf(\"%s:%d\\n\", cand[j].name, cand[j].count);\n    }\n    printf(\"invalid:%d\\n\", invalid);\n    return 0;\n}",
           "testCases": [
             {
               "input": "zhang\nLI\nWang\nZHANG\nli\nfoo\nwang\nzhang\nbar\nLi\n",
@@ -2828,12 +2828,12 @@ window.MOOC_BANKS.c_textbook = {
             }
           ],
           "explanation": {
-            "st": "结构体数组初始化 <code>cand[3]</code> 保存姓名与票数；为实现不区分大小写，先用 <code>tolower</code> 将输入统一转小写后再 <code>strcmp</code> 匹配，未命中则 <code>invalid++</code>。",
+            "st": "结构体数组初始化 <code>cand[3]</code> 保存姓名与票数；为不区分大小写，直接用 <code>s[i] = s[i] - 'A' + 'a'</code> 将大写字母转为小写，再逐字符比对（<code>StrEqual</code>）统计票数，未命中则 <code>invalid++</code>，全程仅需 <code>&lt;stdio.h&gt;</code>。",
             "sc": "",
             "kp": [
               "结构体数组初始化",
-              "tolower忽略大小写",
-              "strcmp匹配"
+              "ASCII大小写转换",
+              "手写字符串匹配"
             ]
           }
         },
@@ -2844,7 +2844,7 @@ window.MOOC_BANKS.c_textbook = {
           "sourceLabelOverride": "C语言教材 · 习题 12.5",
           "stem": "<p><strong>【习题 12.5 · 扑克牌结构体数组】</strong>用结构体数组 <code>CARD deck[52]</code> 表示一副 52 张扑克牌（花色依次为 <code>Spades, Hearts, Clubs, Diamonds</code>，牌面依次为 <code>A, 2..10, Jack, Queen, King</code>）。输入一个发牌索引 <code>k</code>（<code>0 ≤ k ≤ 51</code>），初始化整副牌并按给定交换步长 <code>step</code>（<code>0 ≤ step ≤ 51</code>，对 <code>i = 0..51</code> 依次交换 <code>deck[i]</code> 与 <code>deck[(i + step) % 52]</code> 完成确定性洗牌）后，输出第 <code>k</code> 张牌的花色与牌面（格式：<code>Suit Face</code>）。</p>",
           "starterCode": "",
-          "referenceCode": "#include <stdio.h>\n#include <string.h>\n\ntypedef struct card {\n    char suit[10];\n    char face[10];\n} CARD;\n\nint main(void) {\n    const char *suits[4] = {\"Spades\", \"Hearts\", \"Clubs\", \"Diamonds\"};\n    const char *faces[13] = {\"A\", \"2\", \"3\", \"4\", \"5\", \"6\", \"7\", \"8\", \"9\", \"10\", \"Jack\", \"Queen\", \"King\"};\n    CARD deck[52], tmp;\n    int i, k, step;\n    if (scanf(\"%d %d\", &k, &step) != 2) return 0;\n    for (i = 0; i < 52; i++) {\n        strcpy(deck[i].suit, suits[i / 13]);\n        strcpy(deck[i].face, faces[i % 13]);\n    }\n    if (step > 0) {\n        for (i = 0; i < 52; i++) {\n            int j = (i + step) % 52;\n            tmp = deck[i];\n            deck[i] = deck[j];\n            deck[j] = tmp;\n        }\n    }\n    printf(\"%s %s\\n\", deck[k].suit, deck[k].face);\n    return 0;\n}\n",
+          "referenceCode": "#include <stdio.h>\n\ntypedef struct card {\n    char suit[10];\n    char face[10];\n} CARD;\n\nvoid MyStrcpy(char dst[], const char src[]) {\n    int i = 0;\n    while (src[i] != '\\0') {\n        dst[i] = src[i];\n        i++;\n    }\n    dst[i] = '\\0';\n}\n\nint main(void) {\n    const char *suits[4] = {\"Spades\", \"Hearts\", \"Clubs\", \"Diamonds\"};\n    const char *faces[13] = {\"A\", \"2\", \"3\", \"4\", \"5\", \"6\", \"7\", \"8\", \"9\", \"10\", \"Jack\", \"Queen\", \"King\"};\n    CARD deck[52], tmp;\n    int i, k, step;\n    if (scanf(\"%d %d\", &k, &step) != 2) return 0;\n    for (i = 0; i < 52; i++) {\n        MyStrcpy(deck[i].suit, suits[i / 13]);\n        MyStrcpy(deck[i].face, faces[i % 13]);\n    }\n    if (step > 0) {\n        for (i = 0; i < 52; i++) {\n            int j = (i + step) % 52;\n            tmp = deck[i];\n            deck[i] = deck[j];\n            deck[j] = tmp;\n        }\n    }\n    printf(\"%s %s\\n\", deck[k].suit, deck[k].face);\n    return 0;\n}",
           "testCases": [
             {
               "input": "0 0\n",
@@ -2878,7 +2878,7 @@ window.MOOC_BANKS.c_textbook = {
           "sourceLabelOverride": "C语言教材 · 习题 12.6",
           "stem": "<p><strong>【习题 12.6（选做）· 共用体混合类型逆波兰表达式求值】</strong>使用教材定义的含共用体 <code>union</code> 的结构体 <code>NodeType</code>（区分 <code>int</code> 与 <code>double</code>）和顺序栈，输入一行以空格分隔的逆波兰表达式（后缀表达式，支持 <code>+ - * /</code>，整数与浮点数可混合运算，以 <code>#</code> 结束）。若最终结果为纯整型且未经过浮点运算则按整数输出，否则按 <code>%.2f</code> 输出。</p><p><strong>示例：</strong>输入 <code>3 4 + 2 * #</code> 输出 <code>14</code>；输入 <code>3 2.5 + 2 * #</code> 输出 <code>11.00</code>。</p>",
           "starterCode": "",
-          "referenceCode": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n\ntypedef struct node {\n    int type; /* 0: int, 1: double */\n    union {\n        int ival;\n        double dval;\n    } dat;\n} NodeType;\n\nstatic double AsDouble(NodeType n) {\n    return n.type == 1 ? n.dat.dval : (double)n.dat.ival;\n}\n\nint main(void) {\n    NodeType st[100];\n    int top = 0;\n    char tok[64];\n    while (scanf(\"%63s\", tok) == 1 && strcmp(tok, \"#\") != 0) {\n        if (strlen(tok) == 1 && (tok[0] == '+' || tok[0] == '-' || tok[0] == '*' || tok[0] == '/')) {\n            NodeType b = st[--top];\n            NodeType a = st[--top];\n            NodeType r;\n            if (a.type == 0 && b.type == 0 && tok[0] != '/') {\n                r.type = 0;\n                if (tok[0] == '+') r.dat.ival = a.dat.ival + b.dat.ival;\n                else if (tok[0] == '-') r.dat.ival = a.dat.ival - b.dat.ival;\n                else r.dat.ival = a.dat.ival * b.dat.ival;\n            } else if (a.type == 0 && b.type == 0 && tok[0] == '/' && b.dat.ival != 0 && a.dat.ival % b.dat.ival == 0) {\n                r.type = 0;\n                r.dat.ival = a.dat.ival / b.dat.ival;\n            } else {\n                double da = AsDouble(a), db = AsDouble(b);\n                r.type = 1;\n                if (tok[0] == '+') r.dat.dval = da + db;\n                else if (tok[0] == '-') r.dat.dval = da - db;\n                else if (tok[0] == '*') r.dat.dval = da * db;\n                else r.dat.dval = da / db;\n            }\n            st[top++] = r;\n        } else {\n            NodeType n;\n            if (strchr(tok, '.') != NULL) {\n                n.type = 1;\n                n.dat.dval = atof(tok);\n            } else {\n                n.type = 0;\n                n.dat.ival = atoi(tok);\n            }\n            st[top++] = n;\n        }\n    }\n    if (top > 0) {\n        NodeType ans = st[top - 1];\n        if (ans.type == 0) printf(\"%d\\n\", ans.dat.ival);\n        else printf(\"%.2f\\n\", ans.dat.dval);\n    }\n    return 0;\n}\n",
+          "referenceCode": "#include <stdio.h>\n\ntypedef struct node {\n    int type; /* 0: int, 1: double */\n    union {\n        int ival;\n        double dval;\n    } dat;\n} NodeType;\n\nstatic double AsDouble(NodeType n) {\n    return n.type == 1 ? n.dat.dval : (double)n.dat.ival;\n}\n\nstatic int HasDot(const char s[]) {\n    int i;\n    for (i = 0; s[i] != '\\0'; i++) {\n        if (s[i] == '.') return 1;\n    }\n    return 0;\n}\n\nstatic int StrToInt(const char s[]) {\n    int i = 0, sign = 1, val = 0;\n    if (s[0] == '-' || s[0] == '+') {\n        if (s[0] == '-') sign = -1;\n        i = 1;\n    }\n    while (s[i] >= '0' && s[i] <= '9') {\n        val = val * 10 + (s[i] - '0');\n        i++;\n    }\n    return sign * val;\n}\n\nstatic double StrToDouble(const char s[]) {\n    int i = 0, sign = 1;\n    double val = 0.0, weight = 0.1;\n    if (s[0] == '-' || s[0] == '+') {\n        if (s[0] == '-') sign = -1;\n        i = 1;\n    }\n    while (s[i] >= '0' && s[i] <= '9') {\n        val = val * 10.0 + (s[i] - '0');\n        i++;\n    }\n    if (s[i] == '.') {\n        i++;\n        while (s[i] >= '0' && s[i] <= '9') {\n            val += (s[i] - '0') * weight;\n            weight *= 0.1;\n            i++;\n        }\n    }\n    return sign * val;\n}\n\nint main(void) {\n    NodeType st[100];\n    int top = 0;\n    char tok[64];\n    while (scanf(\"%63s\", tok) == 1 && !(tok[0] == '#' && tok[1] == '\\0')) {\n        if (tok[1] == '\\0' && (tok[0] == '+' || tok[0] == '-' || tok[0] == '*' || tok[0] == '/')) {\n            NodeType b = st[--top];\n            NodeType a = st[--top];\n            NodeType r;\n            if (a.type == 0 && b.type == 0 && tok[0] != '/') {\n                r.type = 0;\n                if (tok[0] == '+') r.dat.ival = a.dat.ival + b.dat.ival;\n                else if (tok[0] == '-') r.dat.ival = a.dat.ival - b.dat.ival;\n                else r.dat.ival = a.dat.ival * b.dat.ival;\n            } else if (a.type == 0 && b.type == 0 && tok[0] == '/' && b.dat.ival != 0 && a.dat.ival % b.dat.ival == 0) {\n                r.type = 0;\n                r.dat.ival = a.dat.ival / b.dat.ival;\n            } else {\n                double da = AsDouble(a), db = AsDouble(b);\n                r.type = 1;\n                if (tok[0] == '+') r.dat.dval = da + db;\n                else if (tok[0] == '-') r.dat.dval = da - db;\n                else if (tok[0] == '*') r.dat.dval = da * db;\n                else r.dat.dval = da / db;\n            }\n            st[top++] = r;\n        } else {\n            NodeType n;\n            if (HasDot(tok)) {\n                n.type = 1;\n                n.dat.dval = StrToDouble(tok);\n            } else {\n                n.type = 0;\n                n.dat.ival = StrToInt(tok);\n            }\n            st[top++] = n;\n        }\n    }\n    if (top > 0) {\n        NodeType ans = st[top - 1];\n        if (ans.type == 0) printf(\"%d\\n\", ans.dat.ival);\n        else printf(\"%.2f\\n\", ans.dat.dval);\n    }\n    return 0;\n}",
           "testCases": [
             {
               "input": "3 4 + 2 * #\n",

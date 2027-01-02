@@ -305,7 +305,7 @@ window.STUDY_C_BOOK = {
           "label": "例 5.4",
           "title": "多分支求解一元二次方程全部 4 种情况（含共轭复根）",
           "stemHtml": "<p><strong>题目要求：</strong>编程求解一元二次方程 <code>ax² + bx + c = 0</code> 的根，需完整处理以下 4 种情况（浮点判零阈值取 <code>EPS = 1e-6</code>，判别式 <code>disc = b*b - 4*a*c</code>，令 <code>p = -b/(2*a)</code>、<code>q = sqrt(fabs(disc))/(2*a)</code>）：<br>1. 若 <code>fabs(a) &lt;= EPS</code>，不是一元二次方程；<br>2. 若 <code>fabs(disc) &lt;= EPS</code>，有两个相等实根 <code>x1 = x2 = p</code>；<br>3. 若 <code>disc &gt; EPS</code>，有两个不等实根 <code>x1 = p + q</code>、<code>x2 = p - q</code>；<br>4. 若 <code>disc &lt; -EPS</code>，有一对共轭复根 <code>p ± |q|i</code>。</p>\n<p><strong>输入格式：</strong>一行，输入三个实数 <code>a</code>、<code>b</code>、<code>c</code>，以空格分隔。</p>\n<p><strong>输出格式：</strong>一行，所有数值保留 2 位小数，严格对应上述 4 种情况输出：<br>• 非二次方程：<code>It is not a quadratic equation!</code><br>• 等实根：<code>x1=x2=%.2f</code><br>• 不等实根：<code>x1=%.2f,x2=%.2f</code><br>• 共轭复根：<code>x1=%.2f+%.2fi,x2=%.2f-%.2fi</code>（虚部取 <code>fabs(q)</code>）</p>",
-          "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <math.h>\n#define EPS 1e-6\n\nint main(void) {\n    double a, b, c, disc, p, q;\n    if (scanf(\"%lf %lf %lf\", &a, &b, &c) != 3) return 0;\n    if (fabs(a) <= EPS) {\n        printf(\"It is not a quadratic equation!\\n\");\n        exit(0);\n    }\n    disc = b * b - 4 * a * c;\n    p = -b / (2 * a);\n    q = sqrt(fabs(disc)) / (2 * a);\n    if (fabs(disc) <= EPS) {\n        printf(\"x1=x2=%.2f\\n\", p);\n    } else if (disc > EPS) {\n        printf(\"x1=%.2f,x2=%.2f\\n\", p + q, p - q);\n    } else {\n        printf(\"x1=%.2f+%.2fi,x2=%.2f-%.2fi\\n\", p, fabs(q), p, fabs(q));\n    }\n    return 0;\n}\n",
+          "code": "#include <stdio.h>\n#include <math.h>\n#define EPS 1e-6\n\nint main(void) {\n    double a, b, c, disc, p, q;\n    if (scanf(\"%lf %lf %lf\", &a, &b, &c) != 3) return 0;\n    if (fabs(a) <= EPS) {\n        printf(\"It is not a quadratic equation!\\n\");\n        return 0;\n    }\n    disc = b * b - 4 * a * c;\n    p = -b / (2 * a);\n    q = sqrt(fabs(disc)) / (2 * a);\n    if (fabs(disc) <= EPS) {\n        printf(\"x1=x2=%.2f\\n\", p);\n    } else if (disc > EPS) {\n        printf(\"x1=%.2f,x2=%.2f\\n\", p + q, p - q);\n    } else {\n        printf(\"x1=%.2f+%.2fi,x2=%.2f-%.2fi\\n\", p, fabs(q), p, fabs(q));\n    }\n    return 0;\n}",
           "starterCode": "",
           "testCases": [
             {
@@ -988,7 +988,7 @@ window.STUDY_C_BOOK = {
           "label": "例 10.3",
           "title": "安全读入含空格人名并拼接含转义双引号的问候语",
           "stemHtml": "<p><strong>题目要求：</strong>从键盘安全读入一行可能包含空格的英文人名（使用 <code>fgets()</code> 并去除末尾可能带有的 <code>'\\n'</code> 和 <code>'\\r'</code>），然后将其与前缀字符串 <code>\"\\\"Hello\\\", I said to \"</code>（注意双引号转义）及结尾句点拼接输出。</p>\n<p><strong>输入格式：</strong>一行，输入一个可能包含空格的英文人名（长度不超过 60，例如 <code>Yang Li-wei</code>）。</p>\n<p><strong>输出格式：</strong>一行，输出格式为 <code>\"Hello\", I said to 人名.</code>。例如输入 <code>Yang Li-wei</code> 时输出：<code>\"Hello\", I said to Yang Li-wei.</code></p>",
-          "code": "#include <stdio.h>\n#include <string.h>\n\nint main(void) {\n    char name[64];\n    const char *prefix = \"\\\"Hello\\\", I said to \";\n    if (!fgets(name, sizeof(name), stdin)) return 0;\n    size_t len = strlen(name);\n    while (len > 0 && (name[len - 1] == '\\n' || name[len - 1] == '\\r')) {\n        name[--len] = '\\0';\n    }\n    printf(\"%s%s.\\n\", prefix, name);\n    return 0;\n}\n",
+          "code": "#include <stdio.h>\n\nint main(void) {\n    char name[64];\n    const char *prefix = \"\\\"Hello\\\", I said to \";\n    int len = 0;\n    if (!fgets(name, sizeof(name), stdin)) return 0;\n    while (name[len] != '\\0') len++;\n    while (len > 0 && (name[len - 1] == '\\n' || name[len - 1] == '\\r')) {\n        name[--len] = '\\0';\n    }\n    printf(\"%s%s.\\n\", prefix, name);\n    return 0;\n}",
           "starterCode": "",
           "testCases": [
             {
@@ -1008,9 +1008,9 @@ window.STUDY_C_BOOK = {
         {
           "id": "cex-10-4",
           "label": "例 10.4",
-          "title": "二维字符数组 + strcmp/strcpy 对国名按字典序排序",
-          "stemHtml": "<p><strong>题目要求：</strong>从键盘输入整数 <code>n</code> 和 <code>n</code> 个英文单词/国家名（不含空格，每个长度不超过 29），存放在二维字符数组 <code>char name[50][30]</code> 中。编写排序函数 <code>void SortString(char str[][30], int n)</code>，使用 <code>strcmp()</code> 比较大小、<code>strcpy()</code> 交换字符串，按字典序（ASCII 升序）排序并逐行输出。</p>\n<p><strong>输入格式：</strong>第 1 行输入单词个数 <code>n</code>（1 ≤ n ≤ 50）；<br>接下来输入 <code>n</code> 个不含空格的字符串（以空格或换行分隔）。</p>\n<p><strong>输出格式：</strong>共输出 <code>n</code> 行，每行一个按字典序升序排列后的字符串。</p>",
-          "code": "#include <stdio.h>\n#include <string.h>\n#define MAX_LEN 30\n\nvoid SortString(char str[][MAX_LEN], int n) {\n    char temp[MAX_LEN];\n    int i, j;\n    for (i = 0; i < n - 1; i++) {\n        for (j = i + 1; j < n; j++) {\n            if (strcmp(str[j], str[i]) < 0) {\n                strcpy(temp, str[i]);\n                strcpy(str[i], str[j]);\n                strcpy(str[j], temp);\n            }\n        }\n    }\n}\n\nint main(void) {\n    int n, i;\n    char name[50][MAX_LEN];\n    if (scanf(\"%d\", &n) != 1) return 0;\n    for (i = 0; i < n; i++) scanf(\"%29s\", name[i]);\n    SortString(name, n);\n    for (i = 0; i < n; i++) printf(\"%s\\n\", name[i]);\n    return 0;\n}\n",
+          "title": "二维字符数组按字典序对国名排序",
+          "stemHtml": "<p><strong>题目要求：</strong>从键盘输入整数 <code>n</code> 和 <code>n</code> 个英文单词/国家名（不含空格，每个长度不超过 29），存放在二维字符数组 <code>char name[50][30]</code> 中。编写排序函数 <code>void SortString(char str[][30], int n)</code>，通过逐字符比较与复制（普通循环实现字符串比较与交换，无需额外头文件），按字典序（ASCII 升序）排序并逐行输出。</p>\n<p><strong>输入格式：</strong>第 1 行输入单词个数 <code>n</code>（1 ≤ n ≤ 50）；<br>接下来输入 <code>n</code> 个不含空格的字符串（以空格或换行分隔）。</p>\n<p><strong>输出格式：</strong>共输出 <code>n</code> 行，每行一个按字典序升序排列后的字符串。</p>",
+          "code": "#include <stdio.h>\n#define MAX_LEN 30\n\nint MyStrcmp(const char a[], const char b[]) {\n    int i = 0;\n    while (a[i] != '\\0' && a[i] == b[i]) i++;\n    return (unsigned char)a[i] - (unsigned char)b[i];\n}\n\nvoid MyStrcpy(char dst[], const char src[]) {\n    int i = 0;\n    while (src[i] != '\\0') {\n        dst[i] = src[i];\n        i++;\n    }\n    dst[i] = '\\0';\n}\n\nvoid SortString(char str[][MAX_LEN], int n) {\n    char temp[MAX_LEN];\n    int i, j;\n    for (i = 0; i < n - 1; i++) {\n        for (j = i + 1; j < n; j++) {\n            if (MyStrcmp(str[j], str[i]) < 0) {\n                MyStrcpy(temp, str[i]);\n                MyStrcpy(str[i], str[j]);\n                MyStrcpy(str[j], temp);\n            }\n        }\n    }\n}\n\nint main(void) {\n    int n, i;\n    char name[50][MAX_LEN];\n    if (scanf(\"%d\", &n) != 1) return 0;\n    for (i = 0; i < n; i++) scanf(\"%29s\", name[i]);\n    SortString(name, n);\n    for (i = 0; i < n; i++) printf(\"%s\\n\", name[i]);\n    return 0;\n}",
           "starterCode": "",
           "testCases": [
             {
@@ -1024,7 +1024,7 @@ window.STUDY_C_BOOK = {
               "note": "3国排序"
             }
           ],
-          "note": "注意二维字符数组做物理排序要三次 <code>strcpy</code> 拷贝整个字符串；第 11 章 <code>例 11.4</code> 用指针数组实现索引排序只需换指针！"
+          "note": "手写 <code>MyStrcmp</code> 与 <code>MyStrcpy</code> 只需几行循环即可摆脱额外头文件依赖，且机试常直接考手写字符串处理函数；第 11 章 <code>例 11.4</code> 用指针数组实现索引排序只需换指针！"
         },
         {
           "id": "cex-10-5",
@@ -1071,9 +1071,9 @@ window.STUDY_C_BOOK = {
         {
           "id": "cex-10-8",
           "label": "例 10.8",
-          "title": "用 <ctype.h> 字符处理函数分类统计整行字符",
-          "stemHtml": "<p><strong>题目要求：</strong>从键盘读入一整行字符（可能包含空格、数字、标点，使用 <code>fgets</code> 读入且不统计末尾换行符），利用 <code>&lt;ctype.h&gt;</code> 中的字符分类函数 <code>isalpha()</code>、<code>isdigit()</code> 等，分别统计该行中<strong>英文字母</strong>、<strong>数字字符</strong>、<strong>空格</strong>（仅 <code>' '</code>）以及<strong>其他字符</strong>的个数。</p>\n<p><strong>输入格式：</strong>一行，输入任意非空文本行（长度不超过 190）。</p>\n<p><strong>输出格式：</strong>一行，依次输出 4 个整数（以单个空格分隔）：<code>英文字母数 数字数 空格数 其他字符数</code>。例如输入 <code>abcd 12345 @#$</code> 输出 <code>4 5 2 3</code>。</p>",
-          "code": "#include <stdio.h>\n#include <ctype.h>\n\nint main(void) {\n    char s[200];\n    int i, letter = 0, digit = 0, space = 0, other = 0;\n    if (!fgets(s, sizeof(s), stdin)) return 0;\n    for (i = 0; s[i] != '\\0' && s[i] != '\\n' && s[i] != '\\r'; i++) {\n        if (isalpha((unsigned char)s[i])) letter++;\n        else if (isdigit((unsigned char)s[i])) digit++;\n        else if (s[i] == ' ') space++;\n        else other++;\n    }\n    printf(\"%d %d %d %d\\n\", letter, digit, space, other);\n    return 0;\n}\n",
+          "title": "按字符 ASCII 范围分类统计整行字符",
+          "stemHtml": "<p><strong>题目要求：</strong>从键盘读入一整行字符（可能包含空格、数字、标点，使用 <code>fgets</code> 读入且不统计末尾换行符），利用字符的 ASCII 码范围直接判断，分别统计该行中<strong>英文字母</strong>、<strong>数字字符</strong>、<strong>空格</strong>（仅 <code>' '</code>）以及<strong>其他字符</strong>的个数。</p>\n<p><strong>输入格式：</strong>一行，输入任意非空文本行（长度不超过 190）。</p>\n<p><strong>输出格式：</strong>一行，依次输出 4 个整数（以单个空格分隔）：<code>英文字母数 数字数 空格数 其他字符数</code>。例如输入 <code>abcd 12345 @#$</code> 输出 <code>4 5 2 3</code>。</p>",
+          "code": "#include <stdio.h>\n\nint main(void) {\n    char s[200];\n    int i, letter = 0, digit = 0, space = 0, other = 0;\n    if (!fgets(s, sizeof(s), stdin)) return 0;\n    for (i = 0; s[i] != '\\0' && s[i] != '\\n' && s[i] != '\\r'; i++) {\n        if ((s[i] >= 'a' && s[i] <= 'z') || (s[i] >= 'A' && s[i] <= 'Z')) {\n            letter++;\n        } else if (s[i] >= '0' && s[i] <= '9') {\n            digit++;\n        } else if (s[i] == ' ') {\n            space++;\n        } else {\n            other++;\n        }\n    }\n    printf(\"%d %d %d %d\\n\", letter, digit, space, other);\n    return 0;\n}",
           "starterCode": "",
           "testCases": [
             {
@@ -1087,14 +1087,14 @@ window.STUDY_C_BOOK = {
               "note": "常规行"
             }
           ],
-          "note": "常用 <code>&lt;ctype.h&gt;</code> 函数还有 <code>isupper / islower / isspace / toupper / tolower</code>。"
+          "note": "用 <code>(c &gt;= 'a' &amp;&amp; c &lt;= 'z') || (c &gt;= 'A' &amp;&amp; c &lt;= 'Z')</code> 和 <code>(c &gt;= '0' &amp;&amp; c &lt;= '9')</code> 即可仅凭 <code>&lt;stdio.h&gt;</code> 完成分类统计，直观且不易漏写头文件。"
         },
         {
           "id": "cex-10-9",
           "label": "例 10.9",
-          "title": "用 atoi / atol / atof 将数值字符串转为整型与双精度数",
-          "stemHtml": "<p><strong>题目要求：</strong>使用标准库 <code>&lt;stdlib.h&gt;</code> 中的字符串转数值函数 <code>atoi()</code>、<code>atol()</code>、<code>atof()</code>，将从键盘读入的一行字符串（可能带前导空格、小数点或尾随非数字字符，如 <code>   123.5</code> 或 <code>-45.25abc</code>）分别转换为 <code>int</code>、<code>long</code> 和 <code>double</code> 并输出，观察各函数在遇到小数点或字母时的截断行为。</p>\n<p><strong>输入格式：</strong>一行，输入一个带前导空格或小数/字母的数字字符串。</p>\n<p><strong>输出格式：</strong>共输出 3 行（<code>double</code> 保留 6 位小数）：<br>第 1 行：<code>intNum = atoi结果</code><br>第 2 行：<code>longNum = atol结果</code><br>第 3 行：<code>doubleNum = atof结果</code></p>",
-          "code": "#include <stdio.h>\n#include <stdlib.h>\n\nint main(void) {\n    char str[64];\n    if (!fgets(str, sizeof(str), stdin)) return 0;\n    printf(\"intNum = %d\\n\", atoi(str));\n    printf(\"longNum = %ld\\n\", atol(str));\n    printf(\"doubleNum = %.6f\\n\", atof(str));\n    return 0;\n}\n",
+          "title": "逐字符解析将数值字符串转为整型与双精度数",
+          "stemHtml": "<p><strong>题目要求：</strong>编写普通逐字符解析程序，将从键盘读入的一行数值字符串（可能带前导空格、正负号、小数点或尾随非数字字符，如 <code>   123.5</code> 或 <code>-45.25abc</code>）分别转换为 <code>int</code>、<code>long</code>（截断小数部分）和 <code>double</code> 并输出，遇非数字字符立即停止解析。</p>\n<p><strong>输入格式：</strong>一行，输入一个带前导空格或小数/字母的数字字符串。</p>\n<p><strong>输出格式：</strong>共输出 3 行（<code>double</code> 保留 6 位小数）：<br>第 1 行：<code>intNum = 整型结果</code><br>第 2 行：<code>longNum = 长整型结果</code><br>第 3 行：<code>doubleNum = 双精度结果</code></p>",
+          "code": "#include <stdio.h>\n\nint main(void) {\n    char str[64];\n    int i = 0, sign = 1;\n    long longVal = 0;\n    double doubleVal = 0.0, weight = 0.1;\n    if (!fgets(str, sizeof(str), stdin)) return 0;\n    while (str[i] == ' ' || str[i] == '\\t') i++;\n    if (str[i] == '-' || str[i] == '+') {\n        if (str[i] == '-') sign = -1;\n        i++;\n    }\n    while (str[i] >= '0' && str[i] <= '9') {\n        longVal = longVal * 10 + (str[i] - '0');\n        i++;\n    }\n    doubleVal = (double)longVal;\n    if (str[i] == '.') {\n        i++;\n        while (str[i] >= '0' && str[i] <= '9') {\n            doubleVal += (str[i] - '0') * weight;\n            weight *= 0.1;\n            i++;\n        }\n    }\n    longVal *= sign;\n    doubleVal *= sign;\n    printf(\"intNum = %d\\n\", (int)longVal);\n    printf(\"longNum = %ld\\n\", longVal);\n    printf(\"doubleNum = %.6f\\n\", doubleVal);\n    return 0;\n}",
           "starterCode": "",
           "testCases": [
             {
@@ -1108,7 +1108,7 @@ window.STUDY_C_BOOK = {
               "note": "遇字母abc自动停止"
             }
           ],
-          "note": "反向（数值转字符串）常用标准库函数 <code>sprintf(buf, \"%d\", num)</code>。"
+          "note": "手写解析四步法：① 跳过前导空格；② 读取正负号 <code>sign</code>；③ 整数部分 <code>val = val * 10 + (s[i] - '0')</code>；④ 遇小数点按位权 <code>0.1, 0.01...</code> 累加。只用 <code>&lt;stdio.h&gt;</code> 即可实现完整功能！"
         }
       ]
     },
@@ -1176,7 +1176,7 @@ window.STUDY_C_BOOK = {
           "label": "例 11.4",
           "title": "用字符指针数组实现字符串字典序索引排序（不搬动原字符串）",
           "stemHtml": "<p><strong>题目要求：</strong>使用<strong>字符指针数组</strong>实现字符串的<strong>索引排序</strong>（不搬动原二维数组中的字符串，仅交换指针数组中保存的地址）：输入 <code>n</code> 个单词存入 <code>char name[20][30]</code>，令指针数组 <code>char *pStr[20]</code> 各元素依次指向 <code>name[i]</code>，编写 <code>void SortString(char *ptr[], int n)</code> 对指针数组按所指字符串字典升序排序。最后先按指针数组输出有序结果，再输出原数组首行 <code>name[0]</code> 验证原始存储未被改动。</p>\n<p><strong>输入格式：</strong>第 1 行输入单词数 <code>n</code>（1 ≤ n ≤ 20）；<br>接下来 <code>n</code> 行，每行输入一个不含空格的单词（长度不超过 29）。</p>\n<p><strong>输出格式：</strong>共输出 <code>n + 1</code> 行：<br>• 前 <code>n</code> 行按字典升序输出排序后的单词；<br>• 第 <code>n + 1</code> 行输出 <code>origin[0]=原输入的第1个单词</code>。</p>",
-          "code": "#include <stdio.h>\n#include <string.h>\n\nvoid SortString(char *ptr[], int n) {\n    for (int i = 0; i < n - 1; i++) {\n        for (int j = i + 1; j < n; j++) {\n            if (strcmp(ptr[j], ptr[i]) < 0) {\n                char *temp = ptr[i];\n                ptr[i] = ptr[j];\n                ptr[j] = temp;\n            }\n        }\n    }\n}\n\nint main(void) {\n    int n;\n    char name[20][30];\n    char *pStr[20];\n    if (scanf(\"%d\", &n) != 1) return 0;\n    for (int i = 0; i < n; i++) {\n        scanf(\"%29s\", name[i]);\n        pStr[i] = name[i];\n    }\n    SortString(pStr, n);\n    for (int i = 0; i < n; i++) {\n        printf(\"%s\\n\", pStr[i]);\n    }\n    printf(\"origin[0]=%s\\n\", name[0]);\n    return 0;\n}\n",
+          "code": "#include <stdio.h>\n\nint MyStrcmp(const char *a, const char *b) {\n    while (*a != '\\0' && *a == *b) {\n        a++;\n        b++;\n    }\n    return (unsigned char)*a - (unsigned char)*b;\n}\n\nvoid SortString(char *ptr[], int n) {\n    for (int i = 0; i < n - 1; i++) {\n        for (int j = i + 1; j < n; j++) {\n            if (MyStrcmp(ptr[j], ptr[i]) < 0) {\n                char *temp = ptr[i];\n                ptr[i] = ptr[j];\n                ptr[j] = temp;\n            }\n        }\n    }\n}\n\nint main(void) {\n    int n;\n    char name[20][30];\n    char *pStr[20];\n    if (scanf(\"%d\", &n) != 1) return 0;\n    for (int i = 0; i < n; i++) {\n        scanf(\"%29s\", name[i]);\n        pStr[i] = name[i];\n    }\n    SortString(pStr, n);\n    for (int i = 0; i < n; i++) {\n        printf(\"%s\\n\", pStr[i]);\n    }\n    printf(\"origin[0]=%s\\n\", name[0]);\n    return 0;\n}",
           "starterCode": "",
           "testCases": [
             {
@@ -1195,7 +1195,7 @@ window.STUDY_C_BOOK = {
               "note": "2个单词"
             }
           ],
-          "note": "函数形参 <code>char *ptr[]</code> 等价于二级指针 <code>char **ptr</code>（指向字符指针的指针）。比较字符串内容仍须用 <code>strcmp(ptr[j], ptr[i])</code>，切忌误写成 <code>ptr[j] &lt; ptr[i]</code>（那是在比内存地址大小！）。"
+          "note": "函数形参 <code>char *ptr[]</code> 等价于二级指针 <code>char **ptr</code>（指向字符指针的指针）。比较字符串内容应逐字符比较（如手写 <code>MyStrcmp(ptr[j], ptr[i])</code>），切忌误写成 <code>ptr[j] &lt; ptr[i]</code>（那是在比内存地址大小！）。"
         },
         {
           "id": "cex-11-7",
@@ -1364,8 +1364,8 @@ window.STUDY_C_BOOK = {
           "id": "cex-12-9",
           "label": "例 12.9",
           "title": "用结构体顺序栈计算逆波兰（后缀）表达式的值",
-          "stemHtml": "<p><strong>题目要求：</strong>使用结构体顺序栈（<code>typedef struct { int data[100]; int top; } STACK;</code>）计算<strong>逆波兰（后缀）表达式</strong>的整型值：<br>• 顺序读入 <code>n</code> 个以空格分隔的符号（token），每个 token 要么是一个整型操作数（可能为负数，如 <code>-11</code>），要么是一个四则运算符（<code>+</code>、<code>-</code>、<code>*</code>、<code>/</code>，除法按 C 整数向零截断）；<br>• 遇到数字压栈；遇到运算符时先弹出右操作数 <code>b</code>，再弹出左操作数 <code>a</code>，计算 <code>a op b</code> 后将结果压回栈中；<br>• 全部 token 处理完毕后弹出栈顶并输出最终结果。</p>\n<p><strong>输入格式：</strong>第 1 行输入 token 总个数 <code>n</code>（1 ≤ n ≤ 100）；<br>第 2 行输入 <code>n</code> 个以空格分隔的整数或运算符（例如 <code>3 4 + 2 *</code> 表示 <code>(3 + 4) * 2</code>）。</p>\n<p><strong>输出格式：</strong>一行，输出计算得到的最终整数结果（例如输入 <code>3 4 + 2 *</code> 输出 <code>14</code>）。</p>\n<p><strong>说明：</strong>注意区分负数（如 <code>-11</code>，<code>strlen(tok) &gt; 1</code>）与减号运算符 <code>-</code>（<code>strlen(tok) == 1</code>）。</p>",
-          "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n\ntypedef struct {\n    int data[100];\n    int top;\n} STACK;\n\nvoid Push(STACK *s, int val) {\n    s->data[++(s->top)] = val;\n}\n\nint Pop(STACK *s) {\n    return s->data[(s->top)--];\n}\n\nint main(void) {\n    int n;\n    char tok[32];\n    STACK st;\n    st.top = -1;\n    if (scanf(\"%d\", &n) != 1) return 0;\n    for (int i = 0; i < n; i++) {\n        scanf(\"%31s\", tok);\n        if (strlen(tok) == 1 && (tok[0] == '+' || tok[0] == '-' || tok[0] == '*' || tok[0] == '/')) {\n            int b = Pop(&st); /* 注意：先弹出的是右操作数 b！ */\n            int a = Pop(&st); /* 后弹出的是左操作数 a！ */\n            if (tok[0] == '+') Push(&st, a + b);\n            else if (tok[0] == '-') Push(&st, a - b);\n            else if (tok[0] == '*') Push(&st, a * b);\n            else Push(&st, a / b);\n        } else {\n            Push(&st, atoi(tok));\n        }\n    }\n    printf(\"%d\\n\", Pop(&st));\n    return 0;\n}\n",
+          "stemHtml": "<p><strong>题目要求：</strong>使用结构体顺序栈（<code>typedef struct { int data[100]; int top; } STACK;</code>）计算<strong>逆波兰（后缀）表达式</strong>的整型值：<br>• 顺序读入 <code>n</code> 个以空格分隔的符号（token），每个 token 要么是一个整型操作数（可能为负数，如 <code>-11</code>），要么是一个四则运算符（<code>+</code>、<code>-</code>、<code>*</code>、<code>/</code>，除法按 C 整数向零截断）；<br>• 遇到数字压栈；遇到运算符时先弹出右操作数 <code>b</code>，再弹出左操作数 <code>a</code>，计算 <code>a op b</code> 后将结果压回栈中；<br>• 全部 token 处理完毕后弹出栈顶并输出最终结果。</p>\n<p><strong>输入格式：</strong>第 1 行输入 token 总个数 <code>n</code>（1 ≤ n ≤ 100）；<br>第 2 行输入 <code>n</code> 个以空格分隔的整数或运算符（例如 <code>3 4 + 2 *</code> 表示 <code>(3 + 4) * 2</code>）。</p>\n<p><strong>输出格式：</strong>一行，输出计算得到的最终整数结果（例如输入 <code>3 4 + 2 *</code> 输出 <code>14</code>）。</p>\n<p><strong>说明：</strong>注意区分负数（如 <code>-11</code>，<code>tok[1] != '\\0'</code>）与减号运算符 <code>-</code>（<code>tok[1] == '\\0'</code>）。</p>",
+          "code": "#include <stdio.h>\n\ntypedef struct {\n    int data[100];\n    int top;\n} STACK;\n\nvoid Push(STACK *s, int val) {\n    s->data[++(s->top)] = val;\n}\n\nint Pop(STACK *s) {\n    return s->data[(s->top)--];\n}\n\nint StrToInt(const char s[]) {\n    int i = 0, sign = 1, val = 0;\n    if (s[0] == '-' || s[0] == '+') {\n        if (s[0] == '-') sign = -1;\n        i = 1;\n    }\n    while (s[i] >= '0' && s[i] <= '9') {\n        val = val * 10 + (s[i] - '0');\n        i++;\n    }\n    return sign * val;\n}\n\nint main(void) {\n    int n;\n    char tok[32];\n    STACK st;\n    st.top = -1;\n    if (scanf(\"%d\", &n) != 1) return 0;\n    for (int i = 0; i < n; i++) {\n        scanf(\"%31s\", tok);\n        if (tok[1] == '\\0' && (tok[0] == '+' || tok[0] == '-' || tok[0] == '*' || tok[0] == '/')) {\n            int b = Pop(&st); /* 注意：先弹出的是右操作数 b！ */\n            int a = Pop(&st); /* 后弹出的是左操作数 a！ */\n            if (tok[0] == '+') Push(&st, a + b);\n            else if (tok[0] == '-') Push(&st, a - b);\n            else if (tok[0] == '*') Push(&st, a * b);\n            else Push(&st, a / b);\n        } else {\n            Push(&st, StrToInt(tok));\n        }\n    }\n    printf(\"%d\\n\", Pop(&st));\n    return 0;\n}",
           "starterCode": "",
           "testCases": [
             {
@@ -1384,7 +1384,7 @@ window.STUDY_C_BOOK = {
               "note": "减法与除法左右操作数顺序校验"
             }
           ],
-          "note": "逆波兰求值两大必考细节：① 减法和除法<strong>先弹出的是右操作数 <code>b</code>，后弹出的是左操作数 <code>a</code></strong>，顺序写反必错；② 判断运算符务必检查 <code>strlen(tok) == 1</code>，否则负数 <code>-11</code> 会被误判成减号 <code>'-'</code>！"
+          "note": "逆波兰求值两大必考细节：① 减法和除法<strong>先弹出的是右操作数 <code>b</code>，后弹出的是左操作数 <code>a</code></strong>，顺序写反必错；② 判断单字符运算符只需检查 <code>tok[1] == '\\0'</code>，配合手写 <code>StrToInt</code> 无需引入额外头文件！"
         }
       ]
     }
